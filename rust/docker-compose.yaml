@@ -54,13 +54,13 @@ services:
 
   postgis:
     container_name: postgis
-    image: kartoza/postgis:16-3.4
+    image: postgis/postgis:16-3.5-alpine
     restart: unless-stopped
     env_file:
       - .env
     healthcheck:
       test: pg_isready -d $POSTGRES_DSN
-      interval: 15s
+      interval: 10s
       timeout: 5s
     networks:
       - app-network
