@@ -1,7 +1,7 @@
 import { Container, Service } from 'typedi'
 
 import { Route } from '@/enums'
-import { AuthorizationService, CredentialsService, MarkerService, RouterService } from '@/services'
+import { AuthorizationService, CredentialsService, LayerService, MarkerService, RouterService } from '@/services'
 
 import type { ICredentialsState, IJwtState, IUser } from '@/interfaces'
 
@@ -18,6 +18,7 @@ export default class AuthenticationService {
     }
     this.#setCredentialsState({ ...credentials, isCorrect: true, isValid: true })
     this.#setJwtState(jwtState)
+    await this.#setLayerFeatureCollections(jwtState)
     await this.#setMarkerFeatures(jwtState)
     await this.#setRoute(Route.Mapbox)
   }
@@ -30,6 +31,11 @@ export default class AuthenticationService {
   async #login(credentials: ICredentialsState): Promise<IJwtState> {
     const { login } = Container.get(CredentialsService)
     return login(credentials)
+  }
+
+  async #setLayerFeatureCollections({ jwtToken }: IJwtState): Promise<void> {
+    const { setLayerFeatureCollections } = Container.get(LayerService)
+    await setLayerFeatureCollections(jwtToken)
   }
 
   async #setMarkerFeatures({ jwtToken }: IJwtState): Promise<void> {

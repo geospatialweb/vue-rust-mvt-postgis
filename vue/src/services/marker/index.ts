@@ -1,7 +1,7 @@
 import { Marker } from 'mapbox-gl'
 import { Container, Service } from 'typedi'
 
-import { geoJsonParams } from '@/configuration'
+import { markerParams } from '@/configuration'
 import { Event } from '@/enums'
 import { ApiService, CredentialsService, LogService, PopupService } from '@/services'
 
@@ -12,7 +12,7 @@ import type { MarkersHashmap, MarkersReverseHashmap } from '@/types'
 
 @Service()
 export default class MarkerService {
-  #geoJsonParams = <IGeoJsonParam[]>geoJsonParams
+  #markerParams = <IGeoJsonParam[]>markerParams
   #markers = <Marker[][]>[]
   #markersHashmap: MarkersHashmap = new Map()
   #markersReverseHashmap: MarkersReverseHashmap = new Map()
@@ -30,21 +30,21 @@ export default class MarkerService {
   }
 
   setMarkerFeatures = async (jwtToken: string): Promise<void> => {
-    for (const geoJsonParams of this.#geoJsonParams) {
-      const { features } = await this.#getMarkerFeatureCollection(geoJsonParams, jwtToken)
+    for (const markerParams of this.#markerParams) {
+      const { features } = await this.#getMarkerFeatureCollection(markerParams, jwtToken)
       if (!features?.length) {
         const { logErrorMessage } = Container.get(LogService)
         return logErrorMessage(`no ${this.setMarkerFeatures.name.slice(3)} found`)
       }
-      const { table: id } = geoJsonParams
+      const { table: id } = markerParams
       this.#setMarkers(id, features)
     }
   }
 
-  async #getMarkerFeatureCollection(geoJsonParams: IGeoJsonParam, jwtToken: string): Promise<FeatureCollection> {
+  async #getMarkerFeatureCollection(markerParams: IGeoJsonParam, jwtToken: string): Promise<FeatureCollection> {
     const { credentialsState: credentials } = Container.get(CredentialsService),
       { getGeoJsonFeatureCollection } = Container.get(ApiService)
-    return getGeoJsonFeatureCollection(geoJsonParams, credentials, jwtToken)
+    return getGeoJsonFeatureCollection(markerParams, credentials, jwtToken)
   }
 
   #setMarkers(id: string, features: Feature<Geometry, GeoJsonProperties>[]): void {

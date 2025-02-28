@@ -8,7 +8,7 @@ pub fn validate_layer(layer: &Layer) -> Result<(), ResponseError> {
     if layer.validate().is_err() {
         return Err(ResponseError::LayerValidation);
     }
-    let tables = ["office", "places", "trails"];
+    let tables = ["biosphere", "office", "places", "trails"];
     if !tables.contains(&layer.table.as_str()) {
         return Err(ResponseError::LayerValidation);
     }

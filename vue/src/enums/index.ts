@@ -54,6 +54,15 @@ export enum Layer {
   Trails = 'trails'
 }
 
+export enum LayerSource {
+  GeoJson = 'geojson'
+}
+
+export enum LayerType {
+  Fill = 'fill',
+  Line = 'line'
+}
+
 export enum Role {
   Admin = 'admin',
   User = 'user'

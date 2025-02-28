@@ -25,12 +25,10 @@ import type {
 
 export type CsvData = DSVRowArray<string> | undefined
 export type HexagonLayerData = [] | number[][] | (() => Promise<number[][]>) | undefined
-export type HttpRequest =
-  | AxiosRequestConfig<ICredentialsState>
-  | AxiosRequestConfig<IGeoJsonParam>
-  | AxiosRequestConfig<IMapboxAccessToken>
+export type HttpRequest = AxiosRequestConfig<ICredentialsState> | AxiosRequestConfig<IGeoJsonParam>
 export type HttpResponse = FeatureCollection | IJwtState | IMapboxAccessToken | IUser | undefined
 export type LayerControllerHashmap = Record<string, (id: string) => void>
+export type LayersHashmap = Map<string, number>
 export type MapboxAccessToken = string | null | undefined
 export type MarkersHashmap = Map<string, number>
 export type MarkersReverseHashmap = Map<number, string>

@@ -1,14 +1,10 @@
-import { Layer, URL } from '@/enums'
+import { Layer, LayerType } from '@/enums'
 
 export default [
   {
     id: Layer.Biosphere,
-    type: 'fill',
-    source: {
-      type: 'vector',
-      url: `${URL.MvtBaseUrl}/${Layer.Biosphere}`
-    },
-    'source-layer': Layer.Biosphere,
+    type: LayerType.Fill,
+    source: Layer.Biosphere,
     layout: {
       visibility: 'none'
     },
@@ -20,12 +16,8 @@ export default [
   },
   {
     id: Layer.BiosphereBorder,
-    type: 'line',
-    source: {
-      type: 'vector',
-      url: `${URL.MvtBaseUrl}/${Layer.Biosphere}`
-    },
-    'source-layer': Layer.Biosphere,
+    type: LayerType.Line,
+    source: Layer.BiosphereBorder,
     layout: {
       visibility: 'none'
     },
@@ -36,12 +28,8 @@ export default [
   },
   {
     id: Layer.Trails,
-    type: 'line',
-    source: {
-      type: 'vector',
-      url: `${URL.MvtBaseUrl}/${Layer.Trails}`
-    },
-    'source-layer': Layer.Trails,
+    type: LayerType.Line,
+    source: Layer.Trails,
     layout: {
       visibility: 'none'
     },

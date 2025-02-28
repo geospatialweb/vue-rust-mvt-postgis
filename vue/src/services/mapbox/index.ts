@@ -3,18 +3,18 @@ import { Map, NavigationControl } from 'mapbox-gl'
 import { Container, Service } from 'typedi'
 
 import { mapbox, mapboxDraw } from '@/configuration'
-import { Event, Layer, State, Visibility } from '@/enums'
+import { Event, Layer, LayerSource, State, Visibility } from '@/enums'
 import {
   AppService,
   AuthorizationService,
+  LayerService,
   LayerControllerService,
   LayerVisibilityService,
   MapboxStyleService,
   MarkerVisibilityService,
   ModalService,
   PopupService,
-  StoreService,
-  VectorLayerService
+  StoreService
 } from '@/services'
 
 import type { LayerSpecification, MapMouseEvent, SkyLayerSpecification } from 'mapbox-gl'
@@ -89,9 +89,10 @@ export default class MapboxService {
   }
 
   async #loadMap(): Promise<void> {
+    /* prettier-ignore */
     const { position, visualizePitch } = this.#navigationControl,
-      { setMapboxAccessToken } = Container.get(AuthorizationService)
-    await setMapboxAccessToken()
+      { jwtState: { jwtToken }, setMapboxAccessToken } = Container.get(AuthorizationService)
+    await setMapboxAccessToken(jwtToken)
     this._map = new Map({ ...this.#mapboxOptions, ...this.#mapboxSettingsState })
       .addControl(this.#mapboxDraw)
       .addControl(new NavigationControl({ visualizePitch }), <NavigationControlPosition>position)
@@ -129,8 +130,19 @@ export default class MapboxService {
 
   #setMapLayers(): void {
     this.#addSkyLayer()
+    this.#addLayerSources()
     this.#addLayers()
     this.#setHiddenMarkersVisibility()
+  }
+
+  /* Set layers & hidden markers visibility timeout to allow basemap to finish rendering when switching basemaps */
+  #resetMapLayers(): void {
+    window.setTimeout((): void => {
+      this.#addSkyLayer()
+      this.#addLayerSources()
+      this.#addLayers()
+      this.#setHiddenMarkersVisibility()
+    }, 1000)
   }
 
   #addSkyLayer(): void {
@@ -138,9 +150,19 @@ export default class MapboxService {
     this.#getLayer(id) ?? this.#addLayer(this.#skyLayer)
   }
 
+  #addLayerSources(): void {
+    const { layerFeatureCollections, layers, layersHashmap } = Container.get(LayerService)
+    for (const { id } of layers) {
+      this._map.addSource(id, {
+        type: LayerSource.GeoJson,
+        data: layerFeatureCollections[Number(layersHashmap.get(id))]
+      })
+    }
+  }
+
   #addLayers(): void {
-    const { vectorLayers } = Container.get(VectorLayerService)
-    for (const layer of vectorLayers) {
+    const { layers } = Container.get(LayerService)
+    for (const layer of layers) {
       const { id } = layer
       if (!this.#getLayer(id)) {
         this.#addLayer(layer)
@@ -169,15 +191,6 @@ export default class MapboxService {
     setActiveMapboxStyle()
     const { activeMapboxStyle } = mapboxStyleService
     this._map.setStyle(activeMapboxStyle)
-  }
-
-  /* Set layers & hidden markers visibility timeouts to allow basemap to finish rendering when switching basemaps */
-  #resetMapLayers(): void {
-    window.setTimeout((): void => this.#addSkyLayer(), 100)
-    window.setTimeout((): void => {
-      this.#addLayers()
-      this.#setHiddenMarkersVisibility()
-    }, 1000)
   }
 
   #setMapLayoutProperty(id: string, visibility: Visibility.Visible | Visibility.None): void {
