@@ -9,14 +9,14 @@ describe('AuthenticationService test suite', (): void => {
   const { credentials } = testData as { credentials: ICredentialsState }
 
   beforeEach(async (): Promise<void> => {
-    const credentialsService = Container.get(CredentialsService)
-    await credentialsService.register(credentials)
+    const { register } = Container.get(CredentialsService)
+    await register(credentials)
   })
 
   afterEach(async (): Promise<void> => {
-    const { jwtToken } = window.jwtState,
-      apiService = Container.get(ApiService)
-    await apiService.deleteUser(credentials, jwtToken)
+    const { jwtToken } = testData.jwtState,
+      { deleteUser } = Container.get(ApiService)
+    await deleteUser(credentials, jwtToken)
   })
 
   test('login method should be called', async (): Promise<void> => {

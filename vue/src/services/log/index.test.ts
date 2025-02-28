@@ -5,7 +5,7 @@ import { LogService } from '@/services'
 describe('LogService test suite', (): void => {
   test('logErrorMessage method should be called', (): void => {
     const logService = Container.get(LogService),
-      message = 'mapbox access token is missing',
+      message = 'sample mapbox access token is missing error message log output',
       spy = vi.spyOn(logService, 'logErrorMessage')
     logService.logErrorMessage(message)
     expect(spy).toBeCalled()

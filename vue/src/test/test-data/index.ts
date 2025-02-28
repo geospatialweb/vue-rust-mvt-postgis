@@ -29,10 +29,6 @@ export default {
       }
     }
   ],
-  geoJsonParams: {
-    columns: 'name,description,geom',
-    table: 'office'
-  },
   hexagonLayerData: [],
   hexagonLayerState: {
     coverage: 1,
@@ -42,6 +38,11 @@ export default {
   },
   initialZoom: 10,
   initialZoomFactor: 0.9,
+  jwtState: {
+    jwtExpiry: 1740704719,
+    jwtToken:
+      'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJleHAiOjE3NDA3MDQ3MTksImlzcyI6Imdlb3NwYXRpYWx3ZWIuY2EiLCJyb2xlcyI6InVzZXIiLCJzdWIiOiJmb29AYmFyLmNvbSJ9.LsVOPS3wqbhzAxjZKWUVHQA68w67eTowEDPIci582-I'
+  },
   layerControllerIcons: [
     {
       id: 'satellite',
@@ -167,6 +168,10 @@ export default {
       name: 'Frontenac Arch Biosphere Office',
       description: '19 Reynolds Road, Lansdowne, ON. Open Monday to Friday 8:30am - 4:30pm'
     }
+  },
+  markerParams: {
+    columns: 'name,description,geom',
+    table: 'office'
   },
   markersHashmap: [
     {

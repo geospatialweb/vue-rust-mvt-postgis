@@ -10,9 +10,9 @@ describe('RegistrationService test suite', (): void => {
     const { credentials } = testData as { credentials: ICredentialsState }
 
     afterEach(async (): Promise<void> => {
-      const { jwtToken } = window.jwtState,
-        apiService = Container.get(ApiService)
-      await apiService.deleteUser(credentials, jwtToken)
+      const { jwtToken } = testData.jwtState,
+        { deleteUser } = Container.get(ApiService)
+      await deleteUser(credentials, jwtToken)
     })
 
     const registrationService = Container.get(RegistrationService),
