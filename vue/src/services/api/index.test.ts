@@ -11,7 +11,7 @@ const { credentials } = testData as { credentials: ICredentialsState },
 describe('ApiService test suite 1', (): void => {
   test('getGeoJsonFeatureCollection method should be called with a return', async (): Promise<void> => {
     const { geoJsonParams } = testData as { geoJsonParams: IGeoJsonParam },
-      { jwtToken } = window.jwtState,
+      { jwtToken } = testData.jwtState,
       spy = vi.spyOn(apiService, 'getGeoJsonFeatureCollection')
     await apiService.getGeoJsonFeatureCollection(geoJsonParams, credentials, jwtToken)
     expect(spy).toBeCalled()
@@ -20,7 +20,7 @@ describe('ApiService test suite 1', (): void => {
   })
 
   test('setMapboxAccessToken method should be called with a return', async (): Promise<void> => {
-    const { jwtToken } = window.jwtState,
+    const { jwtToken } = testData.jwtState,
       spy = vi.spyOn(apiService, 'getMapboxAccessToken')
     await apiService.getMapboxAccessToken(credentials, jwtToken)
     expect(spy).toBeCalled()
@@ -31,17 +31,17 @@ describe('ApiService test suite 1', (): void => {
 
 describe('ApiService test suite 2', (): void => {
   beforeEach(async (): Promise<void> => {
-    const credentialsService = Container.get(CredentialsService)
-    await credentialsService.register(credentials)
+    const { register } = Container.get(CredentialsService)
+    await register(credentials)
   })
 
   afterEach(async (): Promise<void> => {
-    const { jwtToken } = window.jwtState
+    const { jwtToken } = testData.jwtState
     await apiService.deleteUser(credentials, jwtToken)
   })
 
   test('getUser method should be called with a return', async (): Promise<void> => {
-    const { jwtToken } = window.jwtState,
+    const { jwtToken } = testData.jwtState,
       spy = vi.spyOn(apiService, 'getUser')
     await apiService.getUser(credentials, jwtToken)
     expect(spy).toBeCalled()
@@ -50,7 +50,7 @@ describe('ApiService test suite 2', (): void => {
   })
 
   test('updatePassword method should be called with a return', async (): Promise<void> => {
-    const { jwtToken } = window.jwtState,
+    const { jwtToken } = testData.jwtState,
       spy = vi.spyOn(apiService, 'updatePassword')
     await apiService.updatePassword(credentials, jwtToken)
     expect(spy).toBeCalled()
@@ -61,12 +61,12 @@ describe('ApiService test suite 2', (): void => {
 
 describe('ApiService test suite 3', (): void => {
   beforeEach(async (): Promise<void> => {
-    const credentialsService = Container.get(CredentialsService)
-    await credentialsService.register(credentials)
+    const { register } = Container.get(CredentialsService)
+    await register(credentials)
   })
 
   test('deleteUser method should be called with a return', async (): Promise<void> => {
-    const { jwtToken } = window.jwtState,
+    const { jwtToken } = testData.jwtState,
       spy = vi.spyOn(apiService, 'deleteUser')
     await apiService.deleteUser(credentials, jwtToken)
     expect(spy).toBeCalled()

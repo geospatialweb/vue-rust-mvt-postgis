@@ -8,27 +8,24 @@ import type { ICredentialsState } from '@/interfaces'
 import type { HttpRequest } from '@/types'
 
 /* prettier-ignore */
-const { credentials: { username, password, role } } = testData as { credentials: ICredentialsState },
-  httpService = Container.get(HttpService)
+const { credentials, credentials: { username, password, role } } = testData as { credentials: ICredentialsState },
+  httpService = Container.get(HttpService),
+  { jwtToken } = testData.jwtState
 
 describe('HttpService test suite 1', (): void => {
   beforeEach(async (): Promise<void> => {
-    const { credentials } = testData as { credentials: ICredentialsState },
-      credentialsService = Container.get(CredentialsService)
-    await credentialsService.register(credentials)
+    const { register } = Container.get(CredentialsService)
+    await register(credentials)
   })
 
   afterEach(async (): Promise<void> => {
-    const { credentials } = testData as { credentials: ICredentialsState },
-      { jwtToken } = window.jwtState,
-      apiService = Container.get(ApiService)
-    await apiService.deleteUser(credentials, jwtToken)
+    const { deleteUser } = Container.get(ApiService)
+    await deleteUser(credentials, jwtToken)
   })
 
   test('get method should be called with a return', async (): Promise<void> => {
     const query = <HttpRequest>{ params: { username, role } },
       endpoint = `${EndpointPrefix.Api}${Endpoint.GetUser}`,
-      { jwtToken } = window.jwtState,
       spy = vi.spyOn(httpService, 'get')
     await httpService.get(endpoint, query, jwtToken)
     expect(spy).toBeCalled()
@@ -39,7 +36,6 @@ describe('HttpService test suite 1', (): void => {
   test('patch method should be called with a return', async (): Promise<void> => {
     const body = <HttpRequest>{ username, password, role },
       endpoint = `${EndpointPrefix.Api}${Endpoint.UpdatePassword}`,
-      { jwtToken } = window.jwtState,
       spy = vi.spyOn(httpService, 'patch')
     await httpService.patch(endpoint, body, jwtToken)
     expect(spy).toBeCalled()
@@ -62,7 +58,6 @@ describe('HttpService test suite 2', (): void => {
   test('delete method should be called with a return', async (): Promise<void> => {
     const query = <HttpRequest>{ params: { username, role } },
       endpoint = `${EndpointPrefix.Api}${Endpoint.DeleteUser}`,
-      { jwtToken } = window.jwtState,
       spy = vi.spyOn(httpService, 'delete')
     await httpService.delete(endpoint, query, jwtToken)
     expect(spy).toBeCalled()

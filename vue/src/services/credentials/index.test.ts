@@ -25,14 +25,14 @@ describe('CredentialsService test suite 1', (): void => {
 
 describe('CredentialsService test suite 2', (): void => {
   beforeEach(async (): Promise<void> => {
-    const credentialsService = Container.get(CredentialsService)
-    await credentialsService.register(credentials)
+    const { register } = credentialsService
+    await register(credentials)
   })
 
   afterEach(async (): Promise<void> => {
-    const { jwtToken } = window.jwtState,
-      apiService = Container.get(ApiService)
-    await apiService.deleteUser(credentials, jwtToken)
+    const { jwtToken } = testData.jwtState,
+      { deleteUser } = Container.get(ApiService)
+    await deleteUser(credentials, jwtToken)
   })
 
   test('login method should be called with a return', async (): Promise<void> => {
@@ -53,9 +53,9 @@ describe('CredentialsService test suite 2', (): void => {
 
 describe('CredentialsService test suite 3', (): void => {
   afterEach(async (): Promise<void> => {
-    const { jwtToken } = window.jwtState,
-      apiService = Container.get(ApiService)
-    await apiService.deleteUser(credentials, jwtToken)
+    const { jwtToken } = testData.jwtState,
+      { deleteUser } = Container.get(ApiService)
+    await deleteUser(credentials, jwtToken)
   })
 
   test('register method should be called with a return', async (): Promise<void> => {

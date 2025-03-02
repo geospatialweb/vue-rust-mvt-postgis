@@ -32,7 +32,7 @@ describe('MarkerService test suite', (): void => {
   })
 
   test('setMarkerFeatures method should be called', async (): Promise<void> => {
-    const { jwtToken } = window.jwtState,
+    const { jwtToken } = testData.jwtState,
       spy = vi.spyOn(markerService, 'setMarkerFeatures')
     await markerService.setMarkerFeatures(jwtToken)
     expect(spy).toBeCalled()

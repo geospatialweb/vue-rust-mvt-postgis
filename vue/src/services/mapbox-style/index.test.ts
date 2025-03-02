@@ -3,7 +3,7 @@ import { Container } from 'typedi'
 import { MapboxStyleService } from '@/services'
 import { testData } from '@/test'
 
-import type { IMapboxStylesState } from '@/interfaces'
+import type { IMapboxStyleState } from '@/interfaces'
 
 describe('MapboxStyleService test suite', (): void => {
   const mapboxStyleService = Container.get(MapboxStyleService)
@@ -16,10 +16,10 @@ describe('MapboxStyleService test suite', (): void => {
     expect(spy).toHaveReturned()
   })
 
-  test('mapboxStylesState getter should be called with a return', (): void => {
-    const { mapboxStyles } = testData as { mapboxStyles: IMapboxStylesState },
-      spy = vi.spyOn(mapboxStyleService, 'mapboxStylesState', 'get').mockReturnValue(mapboxStyles)
-    mapboxStyleService.mapboxStylesState
+  test('mapboxStyleState getter should be called with a return', (): void => {
+    const { mapboxStyles } = testData as { mapboxStyles: IMapboxStyleState },
+      spy = vi.spyOn(mapboxStyleService, 'mapboxStyleState', 'get').mockReturnValue(mapboxStyles)
+    mapboxStyleService.mapboxStyleState
     expect(spy).toBeCalled()
     expect(spy).toHaveReturned()
   })
