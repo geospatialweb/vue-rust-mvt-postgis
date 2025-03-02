@@ -1,6 +1,8 @@
+import { Layer } from '@/enums'
+
 export default {
   props: {
-    id: 'hexagon-layer',
+    id: Layer.Hexagon,
     colorRange: [
       [1, 152, 189],
       [73, 227, 206],

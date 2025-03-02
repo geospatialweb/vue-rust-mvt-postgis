@@ -27,10 +27,9 @@ export default class AuthorizationService {
     mapboxgl.accessToken = token
   }
 
-  setMapboxAccessToken = async (): Promise<void> => {
+  setMapboxAccessToken = async (jwtToken: string): Promise<void> => {
     if (!this.#mapboxAccessToken) {
-      const { jwtToken } = this.jwtState,
-        { credentialsState: credentials } = Container.get(CredentialsService),
+      const { credentialsState: credentials } = Container.get(CredentialsService),
         { getMapboxAccessToken } = Container.get(ApiService),
         { token } = await getMapboxAccessToken(credentials, jwtToken)
       this.#mapboxAccessToken = token

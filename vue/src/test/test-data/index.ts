@@ -1,10 +1,10 @@
-import { Route } from '@/enums'
+import { Layer, MapboxStyle, MapboxStyleURL, Route, State } from '@/enums'
 import { Authentication, Deckgl, Mapbox, PageNotFound, Registration } from '@/views'
 
 const baseURL = import.meta.env.BASE_URL
 
 export default {
-  activeMapboxStyle: 'outdoors',
+  activeMapboxStyle: MapboxStyleURL.Outdoors,
   appState: {
     initialZoom: undefined,
     isMobile: false
@@ -42,44 +42,49 @@ export default {
   },
   initialZoom: 10,
   initialZoomFactor: 0.9,
+  jwtState: {
+    jwtExpiry: 1740862041,
+    jwtToken:
+      'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJleHAiOjE3NDA4NjIwNDEsImlzcyI6Imdlb3NwYXRpYWx3ZWIuY2EiLCJyb2xlcyI6InVzZXIiLCJzdWIiOiJmb29AYmFyLmNvbSJ9.ix0WE2cw8cq2XHwbEc095opHe10OXzJuGOYPZgfuBAg'
+  },
   layerControllerIcons: [
     {
-      id: 'satellite',
+      id: Layer.Satellite,
       name: 'Satellite',
       src: '/assets/icons/satellite.webp',
       height: '20',
       width: '20'
     },
     {
-      id: 'biosphere',
+      id: Layer.Biosphere,
       name: 'Biosphere',
       src: '/assets/icons/biosphere.webp',
       height: '16',
       width: '16'
     },
     {
-      id: 'office',
+      id: Layer.Office,
       name: 'Office',
       src: '/assets/icons/office.webp',
       height: '20',
       width: '18'
     },
     {
-      id: 'places',
+      id: Layer.Places,
       name: 'Places',
       src: '/assets/icons/places.webp',
       height: '20',
       width: '18'
     },
     {
-      id: 'trails',
+      id: Layer.Trails,
       name: 'Trails',
       src: '/assets/icons/trails.webp',
       height: '20',
       width: '18'
     },
     {
-      id: 'deckgl',
+      id: Layer.Deckgl,
       name: 'Deck.GL',
       src: '/assets/icons/deckgl.webp',
       height: '18',
@@ -88,37 +93,37 @@ export default {
   ],
   layerControllerLayers: [
     {
-      id: 'satellite',
+      id: Layer.Satellite,
       name: 'Satellite',
       className: 'inactive',
       isActive: false
     },
     {
-      id: 'biosphere',
+      id: Layer.Biosphere,
       name: 'Biosphere',
       className: 'active',
       isActive: true
     },
     {
-      id: 'office',
+      id: Layer.Office,
       name: 'Office',
       className: 'inactive',
       isActive: false
     },
     {
-      id: 'places',
+      id: Layer.Places,
       name: 'Places',
       className: 'inactive',
       isActive: false
     },
     {
-      id: 'trails',
+      id: Layer.Trails,
       name: 'Trails',
       className: 'inactive',
       isActive: false
     },
     {
-      id: 'deckgl',
+      id: Layer.Deckgl,
       name: 'Deck.GL',
       className: 'inactive',
       isActive: false
@@ -142,19 +147,19 @@ export default {
     maxZoom: 18,
     minZoom: 2,
     pitch: 0,
-    style: 'mapbox://styles/mapbox/outdoors-v12',
+    style: MapboxStyleURL.Outdoors,
     zoom: 7
   },
   mapboxStyles: {
     outdoors: {
-      id: 'outdoors',
+      id: MapboxStyle.Outdoors,
       isActive: true,
-      url: 'mapbox://styles/mapbox/outdoors-v12'
+      url: MapboxStyleURL.Outdoors
     },
     satellite: {
-      id: 'satellite',
+      id: MapboxStyle.Satellite,
       isActive: false,
-      url: 'mapbox://styles/mapbox/satellite-v9'
+      url: MapboxStyle.Satellite
     }
   },
   marker: {
@@ -170,30 +175,30 @@ export default {
   },
   markersHashmap: [
     {
-      key: 'office',
+      key: Layer.Office,
       value: 0
     },
     {
-      key: 'places',
+      key: Layer.Places,
       value: 1
     },
     {
-      key: 'trails',
+      key: Layer.Trails,
       value: 2
     }
   ],
   markersReverseHashmap: [
     {
       key: 0,
-      value: 'office'
+      value: Layer.Office
     },
     {
       key: 1,
-      value: 'places'
+      value: Layer.Places
     },
     {
       key: 2,
-      value: 'trails'
+      value: Layer.Trails
     }
   ],
   modalState: {
@@ -238,7 +243,7 @@ export default {
   },
   sliderValues: ['0.5', '0', '5000', '80'],
   store: {
-    id: 'modal',
+    id: State.Modal,
     state: {
       isActive: false
     }

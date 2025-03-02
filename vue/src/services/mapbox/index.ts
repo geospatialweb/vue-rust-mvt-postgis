@@ -89,9 +89,10 @@ export default class MapboxService {
   }
 
   async #loadMap(): Promise<void> {
+    /* prettier-ignore */
     const { position, visualizePitch } = this.#navigationControl,
-      { setMapboxAccessToken } = Container.get(AuthorizationService)
-    await setMapboxAccessToken()
+      { jwtState: { jwtToken }, setMapboxAccessToken } = Container.get(AuthorizationService)
+    await setMapboxAccessToken(jwtToken)
     this._map = new Map({ ...this.#mapboxOptions, ...this.#mapboxSettingsState })
       .addControl(this.#mapboxDraw)
       .addControl(new NavigationControl({ visualizePitch }), <NavigationControlPosition>position)
@@ -133,6 +134,15 @@ export default class MapboxService {
     this.#setHiddenMarkersVisibility()
   }
 
+  /* Set layers & hidden markers visibility timeout to allow basemap to finish rendering when switching basemaps */
+  #resetMapLayers(): void {
+    window.setTimeout((): void => {
+      this.#addSkyLayer()
+      this.#addLayers()
+      this.#setHiddenMarkersVisibility()
+    }, 1000)
+  }
+
   #addSkyLayer(): void {
     const { id } = this.#skyLayer
     this.#getLayer(id) ?? this.#addLayer(this.#skyLayer)
@@ -169,15 +179,6 @@ export default class MapboxService {
     setActiveMapboxStyle()
     const { activeMapboxStyle } = mapboxStyleService
     this._map.setStyle(activeMapboxStyle)
-  }
-
-  /* Set layers & hidden markers visibility timeouts to allow basemap to finish rendering when switching basemaps */
-  #resetMapLayers(): void {
-    window.setTimeout((): void => this.#addSkyLayer(), 100)
-    window.setTimeout((): void => {
-      this.#addLayers()
-      this.#setHiddenMarkersVisibility()
-    }, 1000)
   }
 
   #setMapLayoutProperty(id: string, visibility: Visibility.Visible | Visibility.None): void {

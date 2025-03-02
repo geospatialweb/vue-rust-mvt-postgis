@@ -48,10 +48,30 @@ export enum Layer {
   Biosphere = 'biosphere',
   BiosphereBorder = 'biosphere-border',
   Deckgl = 'deckgl',
+  Hexagon = 'hexagon',
   Office = 'office',
   Places = 'places',
   Satellite = 'satellite',
+  Sky = 'sky',
   Trails = 'trails'
+}
+
+export enum LayerType {
+  Fill = 'fill',
+  Line = 'line',
+  Sky = 'sky',
+  Vector = 'vector'
+}
+
+export enum MapboxStyle {
+  Outdoors = 'outdoors',
+  Satellite = 'satellite'
+}
+
+export enum MapboxStyleURL {
+  Dark = 'mapbox://styles/mapbox/dark-v11',
+  Outdoors = 'mapbox://styles/mapbox/outdoors-v12',
+  Satellite = 'mapbox://styles/mapbox/satellite-v9'
 }
 
 export enum Role {
@@ -77,7 +97,7 @@ export enum State {
   LayerController = 'layerController',
   LayerVisibility = 'layerVisibility',
   MapboxSettings = 'mapboxSettings',
-  MapboxStyles = 'mapboxStyles',
+  MapboxStyle = 'mapboxStyle',
   MarkerVisibility = 'markerVisibility',
   Modal = 'modal'
 }

@@ -26,7 +26,7 @@ import type {
   ILayerControllerState,
   ILayerVisibilityState,
   IMapboxSettingsState,
-  IMapboxStylesState,
+  IMapboxStyleState,
   IMarkerVisibilityState,
   IModalState,
   IStoreState
@@ -46,7 +46,7 @@ export default class StoreService {
   #layerController = <ILayerControllerState[]>[...layerControllerLayers]
   #layerVisibility = <ILayerVisibilityState>{ ...layerVisibility }
   #mapboxSettings = <IMapboxSettingsState>{ ...mapbox.settings }
-  #mapboxStyles = <IMapboxStylesState>{ ...mapbox.styles }
+  #mapboxStyles = <IMapboxStyleState>{ ...mapbox.styles }
   #markerVisibility = <IMarkerVisibilityState>{ ...markerVisibility }
   #modal = <IModalState>{ ...modal }
   #useStore: UseStoreDefinition = defineStore(Store.State, {})
@@ -75,7 +75,7 @@ export default class StoreService {
         [State.LayerController]: this.#layerController,
         [State.LayerVisibility]: this.#layerVisibility,
         [State.MapboxSettings]: this.#mapboxSettings,
-        [State.MapboxStyles]: this.#mapboxStyles,
+        [State.MapboxStyle]: this.#mapboxStyles,
         [State.MarkerVisibility]: this.#markerVisibility,
         [State.Modal]: this.#modal
       }),

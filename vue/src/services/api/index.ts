@@ -22,7 +22,7 @@ export default class ApiService {
     { role }: ICredentialsState,
     jwtToken: string
   ): Promise<FeatureCollection> => {
-    const query = <HttpRequest>{ params: { columns, table: table.split('-')[0], role } },
+    const query = <HttpRequest>{ params: { columns, table, role } },
       endpoint = `${this.#endpointPrefix}${Endpoint.GetGeoJson}`
     return <FeatureCollection>await this.#httpService.get(endpoint, query, jwtToken)
   }

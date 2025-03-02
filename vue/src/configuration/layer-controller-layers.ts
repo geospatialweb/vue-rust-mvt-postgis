@@ -1,31 +1,33 @@
+import { Layer } from '@/enums'
+
 export default [
   {
-    id: 'satellite',
+    id: Layer.Satellite,
     name: 'Satellite',
     isActive: false
   },
   {
-    id: 'biosphere',
+    id: Layer.Biosphere,
     name: 'Biosphere',
     isActive: true
   },
   {
-    id: 'office',
+    id: Layer.Office,
     name: 'Office',
     isActive: false
   },
   {
-    id: 'places',
+    id: Layer.Places,
     name: 'Places',
     isActive: false
   },
   {
-    id: 'trails',
+    id: Layer.Trails,
     name: 'Trails',
     isActive: false
   },
   {
-    id: 'deckgl',
+    id: Layer.Deckgl,
     name: 'Deck.GL',
     isActive: false
   }

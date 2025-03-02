@@ -95,9 +95,10 @@ export default class DeckglService {
   }
 
   async #loadMap(): Promise<void> {
+    /* prettier-ignore */
     const { container, interactive, style } = this.#deckglOptions,
-      { setMapboxAccessToken } = Container.get(AuthorizationService)
-    await setMapboxAccessToken()
+      { jwtState: { jwtToken }, setMapboxAccessToken } = Container.get(AuthorizationService)
+    await setMapboxAccessToken(jwtToken)
     this._map = new Map({ container, interactive, style, ...this.#deckglSettingsState })
       /* prettier-ignore */
       .on(Event.Load, async (): Promise<void> => {

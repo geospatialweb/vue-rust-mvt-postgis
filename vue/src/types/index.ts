@@ -16,7 +16,7 @@ import type {
   ILayerVisibilityState,
   IMapboxAccessToken,
   IMapboxSettingsState,
-  IMapboxStylesState,
+  IMapboxStyleState,
   IMarkerVisibilityState,
   IModalState,
   IStoreState,
@@ -25,10 +25,7 @@ import type {
 
 export type CsvData = DSVRowArray<string> | undefined
 export type HexagonLayerData = [] | number[][] | (() => Promise<number[][]>) | undefined
-export type HttpRequest =
-  | AxiosRequestConfig<ICredentialsState>
-  | AxiosRequestConfig<IGeoJsonParam>
-  | AxiosRequestConfig<IMapboxAccessToken>
+export type HttpRequest = AxiosRequestConfig<ICredentialsState> | AxiosRequestConfig<IGeoJsonParam>
 export type HttpResponse = FeatureCollection | IJwtState | IMapboxAccessToken | IUser | undefined
 export type LayerControllerHashmap = Record<string, (id: string) => void>
 export type MapboxAccessToken = string | null | undefined
@@ -47,7 +44,7 @@ export type StoreState =
   | ILayerControllerState[]
   | ILayerVisibilityState
   | IMapboxSettingsState
-  | IMapboxStylesState
+  | IMapboxStyleState
   | IMarkerVisibilityState
   | IModalState
 export type UseStoreDefinition = StoreDefinition<
