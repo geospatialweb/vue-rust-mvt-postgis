@@ -3,7 +3,7 @@ import { Container, Service } from 'typedi'
 import { State } from '@/enums'
 import { StoreService } from '@/services'
 
-import type { IMapStyle, IMapboxStylesState } from '@/interfaces'
+import type { IMapboxStyle, IMapboxStyleState } from '@/interfaces'
 
 @Service()
 export default class MapboxStyleService {
@@ -17,26 +17,26 @@ export default class MapboxStyleService {
     return this.#activeMapboxStyle
   }
 
-  get mapboxStylesState(): IMapboxStylesState {
+  get mapboxStyleState(): IMapboxStyleState {
     const { getState } = Container.get(StoreService)
-    return <IMapboxStylesState>getState(State.MapboxStyles)
+    return <IMapboxStyleState>getState(State.MapboxStyle)
   }
 
-  set #mapboxStylesState(state: IMapboxStylesState) {
+  set #mapboxStyleState(state: IMapboxStyleState) {
     const { setState } = Container.get(StoreService)
-    setState(State.MapboxStyles, state)
+    setState(State.MapboxStyle, state)
   }
 
   setActiveMapboxStyle = (): void => {
-    const isActive = ({ isActive }: IMapStyle): boolean => isActive,
-      { url: style } = <IMapStyle>Object.values(this.mapboxStylesState).find(isActive)
+    const isActive = ({ isActive }: IMapboxStyle): boolean => isActive,
+      { url: style } = <IMapboxStyle>Object.values(this.mapboxStyleState).find(isActive)
     this.#activeMapboxStyle = style
   }
 
   setMapboxStyleState = (): void => {
-    const mapboxStylesState = <IMapboxStylesState>{ ...this.mapboxStylesState },
-      isActive = (mapStyle: IMapStyle): boolean => (mapStyle.isActive = !mapStyle.isActive)
-    Object.values(mapboxStylesState).forEach(isActive)
-    this.#mapboxStylesState = mapboxStylesState
+    const mapboxStyleState = <IMapboxStyleState>{ ...this.mapboxStyleState },
+      isActive = (mapboxStyle: IMapboxStyle): boolean => (mapboxStyle.isActive = !mapboxStyle.isActive)
+    Object.values(mapboxStyleState).forEach(isActive)
+    this.#mapboxStyleState = mapboxStyleState
   }
 }

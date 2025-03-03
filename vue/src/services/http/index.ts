@@ -1,6 +1,6 @@
 import { Container, Service } from 'typedi'
 
-import { EndpointPrefix, Header, HTTP, Route } from '@/enums'
+import { Header, HTTP, Route } from '@/enums'
 import { AxiosService, LogService, RouterService } from '@/services'
 
 import type { AxiosInstance } from 'axios'
@@ -25,8 +25,7 @@ export default class HttpService {
   }
 
   async get(endpoint: string, query: HttpRequest, jwtToken?: string): Promise<HttpResponse> {
-    if (endpoint.includes(EndpointPrefix.Api))
-      this.#httpClient.defaults.headers.get[Header.Authorization] = `${Header.Bearer} ${jwtToken}`
+    if (jwtToken) this.#httpClient.defaults.headers.get[Header.Authorization] = `${Header.Bearer} ${jwtToken}`
     return this.#httpClient
       .get<HttpResponse>(endpoint, query)
       .then(({ data }): HttpResponse => data)
@@ -42,8 +41,7 @@ export default class HttpService {
   }
 
   async post(endpoint: string, body: HttpRequest, jwtToken?: string): Promise<HttpResponse> {
-    if (endpoint.includes(EndpointPrefix.Api))
-      this.#httpClient.defaults.headers.post[Header.Authorization] = `${Header.Bearer} ${jwtToken}`
+    if (jwtToken) this.#httpClient.defaults.headers.post[Header.Authorization] = `${Header.Bearer} ${jwtToken}`
     return this.#httpClient
       .post<HttpResponse>(endpoint, body)
       .then(({ data }): HttpResponse => data)

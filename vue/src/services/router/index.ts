@@ -1,11 +1,11 @@
 import { Container, Service } from 'typedi'
-import { createRouter, createWebHistory, Router } from 'vue-router'
+import { createRouter, createWebHistory } from 'vue-router'
 
 import { Route } from '@/enums'
 import { AuthorizationService } from '@/services'
 import { Authentication, Deckgl, Mapbox, PageNotFound, Registration } from '@/views'
 
-import type { RouteRecordRaw } from 'vue-router'
+import type { Router, RouteRecordRaw } from 'vue-router'
 
 @Service()
 export default class RouterService {

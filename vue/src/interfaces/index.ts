@@ -137,12 +137,6 @@ export interface ILayerVisibilityState {
   }
 }
 
-export interface IMapStyle {
-  id: string
-  isActive: boolean
-  url: string
-}
-
 export interface IMapboxAccessToken {
   token: string
 }
@@ -163,9 +157,15 @@ export interface IMapboxSettingsState {
   zoom: number
 }
 
-export interface IMapboxStylesState {
-  outdoors: IMapStyle
-  satellite: IMapStyle
+export interface IMapboxStyle {
+  id: string
+  isActive: boolean
+  url: string
+}
+
+export interface IMapboxStyleState {
+  outdoors: IMapboxStyle
+  satellite: IMapboxStyle
 }
 
 export interface IMarkerVisibilityState {
@@ -202,7 +202,7 @@ export interface IStoreState {
   layerController: ILayerControllerState[]
   layerVisibility: ILayerVisibilityState
   mapboxSettings: IMapboxSettingsState
-  mapboxStyles: IMapboxStylesState
+  mapboxStyle: IMapboxStyleState
   markerVisibility: IMarkerVisibilityState
   modal: IModalState
 }

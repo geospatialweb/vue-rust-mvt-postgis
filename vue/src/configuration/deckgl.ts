@@ -1,11 +1,13 @@
+import { Layer, MapboxStyleURL } from '@/enums'
+
 export default {
   options: {
-    canvas: 'hexagon-layer',
+    canvas: Layer.Hexagon,
     container: 'deckgl',
     controller: true,
-    id: 'hexagon-layer',
+    id: Layer.Hexagon,
     interactive: false,
-    style: 'mapbox://styles/mapbox/dark-v11'
+    style: MapboxStyleURL.Dark
   },
   settings: {
     bearing: -30,

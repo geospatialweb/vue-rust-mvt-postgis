@@ -25,7 +25,8 @@ describe('CredentialsService test suite 1', (): void => {
 
 describe('CredentialsService test suite 2', (): void => {
   beforeEach(async (): Promise<void> => {
-    await credentialsService.register(credentials)
+    const { register } = credentialsService
+    await register(credentials)
   })
 
   afterEach(async (): Promise<void> => {

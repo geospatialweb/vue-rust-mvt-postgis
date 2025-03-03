@@ -1,3 +1,5 @@
+import { Layer, LayerType, MapboxStyle, MapboxStyleURL } from '@/enums'
+
 export default {
   navigationControl: {
     position: 'top-right',
@@ -14,12 +16,12 @@ export default {
     maxZoom: 18,
     minZoom: 2,
     pitch: 0,
-    style: 'mapbox://styles/mapbox/outdoors-v12',
+    style: MapboxStyleURL.Outdoors,
     zoom: 7
   },
   skyLayer: {
-    id: 'sky',
-    type: 'sky',
+    id: Layer.Sky,
+    type: LayerType.Sky,
     paint: {
       'sky-type': 'atmosphere',
       'sky-atmosphere-sun': [0.0, 0.0],
@@ -28,14 +30,14 @@ export default {
   },
   styles: {
     outdoors: {
-      id: 'outdoors',
+      id: MapboxStyle.Outdoors,
       isActive: true,
-      url: 'mapbox://styles/mapbox/outdoors-v12'
+      url: MapboxStyleURL.Outdoors
     },
     satellite: {
-      id: 'satellite',
+      id: MapboxStyle.Satellite,
       isActive: false,
-      url: 'mapbox://styles/mapbox/satellite-v9'
+      url: MapboxStyleURL.Satellite
     }
   }
 }

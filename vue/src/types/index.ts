@@ -16,7 +16,7 @@ import type {
   ILayerVisibilityState,
   IMapboxAccessToken,
   IMapboxSettingsState,
-  IMapboxStylesState,
+  IMapboxStyleState,
   IMarkerVisibilityState,
   IModalState,
   IStoreState,
@@ -45,7 +45,7 @@ export type StoreState =
   | ILayerControllerState[]
   | ILayerVisibilityState
   | IMapboxSettingsState
-  | IMapboxStylesState
+  | IMapboxStyleState
   | IMarkerVisibilityState
   | IModalState
 export type UseStoreDefinition = StoreDefinition<

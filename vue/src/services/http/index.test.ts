@@ -9,7 +9,8 @@ import type { HttpRequest } from '@/types'
 
 /* prettier-ignore */
 const { credentials, credentials: { username, password, role } } = testData as { credentials: ICredentialsState },
-  httpService = Container.get(HttpService)
+  httpService = Container.get(HttpService),
+  { jwtToken } = testData.jwtState
 
 describe('HttpService test suite 1', (): void => {
   beforeEach(async (): Promise<void> => {
@@ -18,15 +19,13 @@ describe('HttpService test suite 1', (): void => {
   })
 
   afterEach(async (): Promise<void> => {
-    const { jwtToken } = testData.jwtState,
-      { deleteUser } = Container.get(ApiService)
+    const { deleteUser } = Container.get(ApiService)
     await deleteUser(credentials, jwtToken)
   })
 
   test('get method should be called with a return', async (): Promise<void> => {
     const query = <HttpRequest>{ params: { username, role } },
       endpoint = `${EndpointPrefix.Api}${Endpoint.GetUser}`,
-      { jwtToken } = testData.jwtState,
       spy = vi.spyOn(httpService, 'get')
     await httpService.get(endpoint, query, jwtToken)
     expect(spy).toBeCalled()
@@ -37,7 +36,6 @@ describe('HttpService test suite 1', (): void => {
   test('patch method should be called with a return', async (): Promise<void> => {
     const body = <HttpRequest>{ username, password, role },
       endpoint = `${EndpointPrefix.Api}${Endpoint.UpdatePassword}`,
-      { jwtToken } = testData.jwtState,
       spy = vi.spyOn(httpService, 'patch')
     await httpService.patch(endpoint, body, jwtToken)
     expect(spy).toBeCalled()
@@ -60,7 +58,6 @@ describe('HttpService test suite 2', (): void => {
   test('delete method should be called with a return', async (): Promise<void> => {
     const query = <HttpRequest>{ params: { username, role } },
       endpoint = `${EndpointPrefix.Api}${Endpoint.DeleteUser}`,
-      { jwtToken } = testData.jwtState,
       spy = vi.spyOn(httpService, 'delete')
     await httpService.delete(endpoint, query, jwtToken)
     expect(spy).toBeCalled()
