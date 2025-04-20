@@ -1,7 +1,9 @@
 use garde::Validate;
 
-use super::model::{Layer, User};
-use super::response::ResponseError;
+use crate::{
+    model::{Layer, User},
+    response::ResponseError,
+};
 
 /// Validate layer query params with `garde` field constraints in Layer struct.
 pub fn validate_layer(layer: &Layer) -> Result<(), ResponseError> {
@@ -35,7 +37,7 @@ pub fn validate_role(role: &str) -> Result<(), ResponseError> {
 }
 
 #[cfg(test)]
-mod test {
+mod tests {
     use super::*;
     use crate::password::TextPassword;
 

@@ -3,7 +3,7 @@ use sqlx::FromRow;
 use std::str::FromStr;
 use tracing::warn;
 
-use super::response::ResponseError;
+use crate::response::ResponseError;
 
 /// Json string formatted as a GeoJSON feature from PostGIS query.
 #[derive(Debug, FromRow, PartialEq)]
@@ -50,12 +50,12 @@ fn create_geojson_features(json_features: &[JsonFeature]) -> Result<Vec<Feature>
 }
 
 #[cfg(test)]
-mod test {
+mod tests {
     use super::*;
 
     fn create_feature() -> String {
         String::from(
-            r#"{"geometry":{"coordinates":[-76.011422,44.384362],"type":"Point"},"properties":{"description":"19 Reynolds Road, Lansdowne, ON. Open Monday to Friday 8:30am - 4:30pm","name":"Frontenac Arch Biosphere Office"},"type":"Feature"}"#
+            r#"{"geometry":{"coordinates":[-76.011422,44.384362],"type":"Point"},"properties":{"description":"19 Reynolds Road, Lansdowne, ON. Open Monday to Friday 8:30am - 4:30pm","name":"Frontenac Arch Biosphere Office"},"type":"Feature"}"#,
         )
     }
 

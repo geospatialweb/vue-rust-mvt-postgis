@@ -55,7 +55,7 @@ impl Debug for HashedPassword {
 }
 
 #[cfg(test)]
-mod test {
+mod tests {
     use super::*;
 
     #[test]
@@ -68,7 +68,8 @@ mod test {
 
     #[test]
     fn new_hashed_password() {
-        let password = "$argon2id$v=19$m=19456,t=2,p=1$bnVMV1RsQVpxTks5c3hNQQ$r4g+fMtNBV5srD2zgiVsTU/8EkWREGgy6epi7Ux6d+c";
+        let password =
+            "$argon2id$v=19$m=19456,t=2,p=1$bnVMV1RsQVpxTks5c3hNQQ$r4g+fMtNBV5srD2zgiVsTU/8EkWREGgy6epi7Ux6d+c";
         let user = HashedPassword(password.to_owned());
         let result = HashedPassword::new(password);
         assert_eq!(result, user);

@@ -2,10 +2,10 @@ use garde::Validate;
 use serde::{Deserialize, Serialize};
 use std::fmt::{Debug, Formatter, Result};
 
-use super::password::TextPassword;
+use crate::password::TextPassword;
 
 /// Layer query URL params with `garde` validation.
-#[derive(Debug, Clone, Deserialize, PartialEq, Validate)]
+#[derive(Debug, Deserialize, PartialEq, Validate)]
 pub struct Layer {
     #[garde(ascii)]
     pub columns: String,
@@ -27,7 +27,7 @@ impl Layer {
 }
 
 /// User struct with username, password and role fields with `garde` validation.
-#[derive(Clone, Deserialize, PartialEq, Serialize, Validate)]
+#[derive(Deserialize, PartialEq, Serialize, Validate)]
 pub struct User {
     #[garde(email)]
     pub username: Option<String>,
@@ -59,7 +59,7 @@ impl Debug for User {
 }
 
 #[cfg(test)]
-mod test {
+mod tests {
     use super::*;
 
     #[test]

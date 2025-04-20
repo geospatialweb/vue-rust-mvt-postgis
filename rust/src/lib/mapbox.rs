@@ -1,7 +1,7 @@
 use serde::Serialize;
 
 /// Mapbox access token originally stored in .env file.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Clone, Serialize)]
 pub struct MapboxAccessToken {
     pub token: String,
 }
