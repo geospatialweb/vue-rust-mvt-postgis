@@ -26,10 +26,16 @@ export default class CredentialsService {
     setState(State.Credentials, state)
   }
 
-  login = async ({ username, password, role }: ICredentialsState): Promise<IJwtState> => {
+  getJwtState = async ({ username, role }: ICredentialsState): Promise<IJwtState> => {
+    const query = <HttpRequest>{ params: { username, role } },
+      endpoint = `${this.#endpointPrefix}${Endpoint.GetJwt}`
+    return <IJwtState>await this.#httpService.get(endpoint, query)
+  }
+
+  login = async ({ username, password, role }: ICredentialsState): Promise<boolean> => {
     const query = <HttpRequest>{ params: { username, password, role } },
       endpoint = `${this.#endpointPrefix}${Endpoint.Login}`
-    return <IJwtState>await this.#httpService.get(endpoint, query)
+    return <boolean>await this.#httpService.get(endpoint, query)
   }
 
   register = async ({ username, password, role }: ICredentialsState): Promise<IUser> => {

@@ -21,6 +21,14 @@ describe('CredentialsService test suite 1', (): void => {
     expect(spy).toBeCalled()
     expect(spy).toBeCalledWith(credentials)
   })
+
+  test('getJwtState method should be called with a return', async (): Promise<void> => {
+    const spy = vi.spyOn(credentialsService, 'getJwtState')
+    await credentialsService.getJwtState(credentials)
+    expect(spy).toBeCalled()
+    expect(spy).toBeCalledWith(credentials)
+    expect(spy).toHaveReturned()
+  })
 })
 
 describe('CredentialsService test suite 2', (): void => {
@@ -30,9 +38,8 @@ describe('CredentialsService test suite 2', (): void => {
   })
 
   afterEach(async (): Promise<void> => {
-    const { jwtToken } = testData.jwtState,
-      { deleteUser } = Container.get(ApiService)
-    await deleteUser(credentials, jwtToken)
+    const { deleteUser } = Container.get(ApiService)
+    await deleteUser(credentials, window.jwtToken)
   })
 
   test('login method should be called with a return', async (): Promise<void> => {
@@ -53,9 +60,8 @@ describe('CredentialsService test suite 2', (): void => {
 
 describe('CredentialsService test suite 3', (): void => {
   afterEach(async (): Promise<void> => {
-    const { jwtToken } = testData.jwtState,
-      { deleteUser } = Container.get(ApiService)
-    await deleteUser(credentials, jwtToken)
+    const { deleteUser } = Container.get(ApiService)
+    await deleteUser(credentials, window.jwtToken)
   })
 
   test('register method should be called with a return', async (): Promise<void> => {

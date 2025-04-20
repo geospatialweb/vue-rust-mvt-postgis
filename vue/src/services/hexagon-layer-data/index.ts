@@ -21,7 +21,7 @@ export default class HexagonLayerDataService {
   async #setHexagonLayerData(data: CsvData): Promise<HexagonLayerData> {
     if (!data?.length) {
       const { logErrorMessage } = Container.get(LogService)
-      return <undefined>logErrorMessage(`no ${this.#setHexagonLayerData.name.slice(4)} found`)
+      return <undefined>logErrorMessage('no hexagon layer data found')
     }
     return new Promise((resolve): void => {
       const hexagonLayerData = data.map((coord): number[] => [Number(coord.lng), Number(coord.lat)])

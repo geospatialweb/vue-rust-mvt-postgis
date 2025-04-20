@@ -1,53 +1,45 @@
-use once_cell::sync::OnceCell;
 use sqlx::{Error, PgPool};
+use std::sync::OnceLock;
 use tracing::info;
 
-use super::env::Env;
+static POOL: OnceLock<PgPool> = OnceLock::new();
 
-static POOL: OnceCell<PgPool> = OnceCell::new();
+/// Postgres unit struct.
+pub struct Postgres {}
 
-/// Postgres Pool unit struct.
-#[derive(Debug)]
-pub struct Pool {}
-
-impl Pool {
+impl Postgres {
     /// Get Postgres pool connection from static POOL and return PgPool static lifetime reference.
     pub fn get_pool() -> &'static PgPool {
         POOL.get().unwrap()
     }
 
     /// Set Postgres pool connection as a static POOL.
-    pub async fn set_pool(env: &Env) -> Result<(), Error> {
-        let dsn = env.postgres_dsn.as_str();
-        let pool = create_pool_connection(dsn).await?;
+    pub async fn set_pool(dsn: &str) -> Result<(), Error> {
+        let pool = PgPool::connect(dsn).await?;
         POOL.set(pool).ok();
+        info!("postgres pool connection ok");
         Ok(())
     }
 }
 
-/// Create Postgres pool connection.
-async fn create_pool_connection(dsn: &str) -> Result<PgPool, Error> {
-    let pool = PgPool::connect(dsn).await?;
-    info!("postgres pool connection ok");
-    Ok(pool)
-}
-
 #[cfg(test)]
-mod test {
+mod tests {
     use super::*;
+    use crate::env::Env;
 
     #[tokio::test]
     async fn set_pool_ok() {
         let env = Env::get_env();
-        let result = Pool::set_pool(env).await;
+        let dsn = &env.postgres_dsn;
+        let result = Postgres::set_pool(dsn).await;
         assert!(result.is_ok());
     }
 
     #[tokio::test]
-    async fn create_pool_connection_err() {
+    async fn set_pool_err() {
         let env = Env::get_env();
-        let dsn = env.postgres_test_dsn.as_str();
-        let result = create_pool_connection(dsn).await;
+        let dsn = &env.postgres_test_dsn;
+        let result = Postgres::set_pool(dsn).await;
         assert!(matches!(result, Err(_)));
     }
 }

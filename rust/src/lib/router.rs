@@ -4,21 +4,21 @@ use salvo::{
     affix_state,
     cors::{Cors, CorsHandler},
     http::Method,
-    jwt_auth::{ConstDecoder, HeaderFinder},
+    jwt_auth::{ConstDecoder, HeaderFinder, JwtAuth},
     logging::Logger,
-    prelude::JwtAuth,
     routing::Router,
 };
 
-use super::auth::JwtClaims;
-use super::env::Env;
-use super::handler;
-use super::mapbox::MapboxAccessToken;
+use crate::{
+    auth::JwtClaims,
+    env::Env,
+    handler,
+    mapbox::MapboxAccessToken,
+};
 
 /// JWT authentication middleware handler.
-fn handle_jwt_auth(env: &Env) -> JwtAuth<JwtClaims, ConstDecoder> {
-    let jwt_secret = env.jwt_secret.as_bytes();
-    JwtAuth::new(ConstDecoder::from_secret(jwt_secret))
+fn handle_jwt_auth(secret: &str) -> JwtAuth<JwtClaims, ConstDecoder> {
+    JwtAuth::new(ConstDecoder::from_secret(secret.as_bytes()))
         .finders(vec![Box::new(HeaderFinder::new())])
         .force_passed(true)
 }
@@ -48,20 +48,19 @@ pub fn handle_cors() -> CorsHandler {
 }
 
 /// Create new Router.
-pub fn new() -> Router {
-    let env = Env::get_env();
+pub fn new(env: &Env) -> Router {
     Router::new()
         .hoop(handle_cors())
         .hoop(Logger::new())
         .push(
             Router::with_path(&env.api_path_prefix)
-                .hoop(handle_jwt_auth(env))
+                .hoop(handle_jwt_auth(&env.jwt_secret))
                 .push(
                     Router::with_path(&env.get_geojson_endpoint)
                         .get(handler::handle_get_geojson_feature_collection))
                 .push(
                     Router::with_path(&env.get_mapbox_access_token_endpoint)
-                        .hoop(affix_state::inject(MapboxAccessToken::new(env.mapbox_access_token.as_str())))
+                        .hoop(affix_state::inject(MapboxAccessToken::new(&env.mapbox_access_token)))
                         .get(handler::handle_get_mapbox_access_token))
                 .push(
                     Router::with_path(&env.get_user_endpoint)
@@ -76,6 +75,9 @@ pub fn new() -> Router {
         .push(
             Router::with_path(&env.credentials_path_prefix)
                 .push(
+                    Router::with_path(&env.get_jwt_endpoint)
+                        .get(handler::handle_get_jwt))
+                .push(
                     Router::with_path(&env.login_endpoint)
                         .get(handler::handle_login))
                 .push(
@@ -88,10 +90,11 @@ pub fn new() -> Router {
 }
 
 #[cfg(test)]
-mod test {
-    use salvo::http::StatusCode;
-    use salvo::test::RequestBuilder;
-    use salvo::Service;
+mod tests {
+    use salvo::{
+        http::StatusCode,
+        test::RequestBuilder,
+    };
 
     use super::*;
     use crate::auth;
@@ -101,11 +104,13 @@ mod test {
     }
 
     fn get_api_url(env: &Env) -> String {
-        format!("{}{}", &get_base_url(env), &env.api_path_prefix)
+        let base_url = get_base_url(env);
+        format!("{}{}", &base_url, &env.api_path_prefix)
     }
 
     fn get_credentials_url(env: &Env) -> String {
-        format!("{}{}", &get_base_url(env), &env.credentials_path_prefix)
+        let base_url = get_base_url(env);
+        format!("{}{}", &base_url, &env.credentials_path_prefix)
     }
 
     fn create_jwt_token() -> String {
@@ -115,20 +120,15 @@ mod test {
         jwt.jwt_token
     }
 
-    fn get_service() -> Service {
-        let router = new();
-        Service::new(router)
-    }
-
     #[tokio::test]
     async fn a_register_endpoint_ok() {
         let env = Env::get_env();
-        let service = get_service();
+        let router = new(env);
         let body = r#"{"username":"foo@bar.com","password":"secretPassword","role":"user"}"#;
         let url = format!("{}{}", &get_credentials_url(env), &env.register_endpoint);
         let res = RequestBuilder::new(&url, Method::POST)
             .raw_json(body)
-            .send(&service)
+            .send(router)
             .await;
         let status_code = res.status_code.unwrap();
         assert_eq!(status_code, StatusCode::CREATED);
@@ -137,12 +137,12 @@ mod test {
     #[tokio::test]
     async fn b_register_endpoint_err() {
         let env = Env::get_env();
-        let service = get_service();
+        let router = new(env);
         let body = r#"{"username":"foo@bar.com","password":"secretPassword","role":"user"}"#;
         let url = format!("{}{}", &get_credentials_url(env), &env.register_endpoint);
         let res = RequestBuilder::new(&url, Method::POST)
             .raw_json(body)
-            .send(&service)
+            .send(router)
             .await;
         let status_code = res.status_code.unwrap();
         assert_eq!(status_code, StatusCode::INTERNAL_SERVER_ERROR);
@@ -151,13 +151,13 @@ mod test {
     #[tokio::test]
     async fn c_validate_user_endpoint_ok() {
         let env = Env::get_env();
-        let service = get_service();
+        let router = new(env);
         let username = "foo@bar.com";
         let role = "user";
         let url = format!("{}{}", &get_credentials_url(env), &env.validate_user_endpoint);
         let res = RequestBuilder::new(&url, Method::GET)
             .queries([("username", username), ("role", role)])
-            .send(&service)
+            .send(router)
             .await;
         let status_code = res.status_code.unwrap();
         assert_eq!(status_code, StatusCode::OK);
@@ -166,13 +166,13 @@ mod test {
     #[tokio::test]
     async fn d_validate_user_endpoint_err() {
         let env = Env::get_env();
-        let service = get_service();
+        let router = new(env);
         let username = "bar@foo.com";
         let role = "user";
         let url = format!("{}{}", &get_credentials_url(env), &env.validate_user_endpoint);
         let res = RequestBuilder::new(&url, Method::GET)
             .queries([("username", username), ("role", role)])
-            .send(&service)
+            .send(router)
             .await;
         let status_code = res.status_code.unwrap();
         assert_eq!(status_code, StatusCode::INTERNAL_SERVER_ERROR);
@@ -181,14 +181,14 @@ mod test {
     #[tokio::test]
     async fn e_login_endpoint_ok() {
         let env = Env::get_env();
-        let service = get_service();
+        let router = new(env);
         let username = "foo@bar.com";
         let password = "secretPassword";
         let role = "user";
         let url = format!("{}{}", &get_credentials_url(env), &env.login_endpoint);
         let res = RequestBuilder::new(&url, Method::GET)
             .queries([("username", username), ("password", password), ("role", role)])
-            .send(&service)
+            .send(router)
             .await;
         let status_code = res.status_code.unwrap();
         assert_eq!(status_code, StatusCode::OK);
@@ -197,23 +197,38 @@ mod test {
     #[tokio::test]
     async fn f_login_endpoint_err() {
         let env = Env::get_env();
-        let service = get_service();
+        let router = new(env);
         let username = "bar@foo.com";
         let password = "secretPassword";
         let role = "user";
         let url = format!("{}{}", &get_credentials_url(env), &env.login_endpoint);
         let res = RequestBuilder::new(&url, Method::GET)
             .queries([("username", username), ("password", password), ("role", role)])
-            .send(&service)
+            .send(router)
             .await;
         let status_code = res.status_code.unwrap();
         assert_eq!(status_code, StatusCode::INTERNAL_SERVER_ERROR);
     }
 
     #[tokio::test]
-    async fn g_get_user_endpoint_ok() {
+    async fn g_get_jwt_ok() {
         let env = Env::get_env();
-        let service = get_service();
+        let router = new(env);
+        let username = "foo@bar.com";
+        let role = "user";
+        let url = format!("{}{}", &get_credentials_url(env), &env.get_jwt_endpoint);
+        let res = RequestBuilder::new(&url, Method::GET)
+            .queries([("username", username), ("role", role)])
+            .send(router)
+            .await;
+        let status_code = res.status_code.unwrap();
+        assert_eq!(status_code, StatusCode::OK);
+    }
+
+    #[tokio::test]
+    async fn h_get_user_endpoint_ok() {
+        let env = Env::get_env();
+        let router = new(env);
         let jwt_token = create_jwt_token();
         let username = "foo@bar.com";
         let role = "user";
@@ -221,16 +236,16 @@ mod test {
         let res = RequestBuilder::new(&url, Method::GET)
             .bearer_auth(&jwt_token)
             .queries([("username", username), ("role", role)])
-            .send(&service)
+            .send(router)
             .await;
         let status_code = res.status_code.unwrap();
         assert_eq!(status_code, StatusCode::OK);
     }
 
     #[tokio::test]
-    async fn h_get_user_endpoint_err() {
+    async fn i_get_user_endpoint_err() {
         let env = Env::get_env();
-        let service = get_service();
+        let router = new(env);
         let jwt_token = create_jwt_token();
         let username = "bar@foo.com";
         let role = "user";
@@ -238,48 +253,48 @@ mod test {
         let res = RequestBuilder::new(&url, Method::GET)
             .bearer_auth(&jwt_token)
             .queries([("username", username), ("role", role)])
-            .send(&service)
+            .send(router)
             .await;
         let status_code = res.status_code.unwrap();
         assert_eq!(status_code, StatusCode::INTERNAL_SERVER_ERROR);
     }
 
     #[tokio::test]
-    async fn i_update_password_endpoint_ok() {
+    async fn j_update_password_endpoint_ok() {
         let env = Env::get_env();
-        let service = get_service();
+        let router = new(env);
         let jwt_token = create_jwt_token();
         let body = r#"{"username":"foo@bar.com","password":"newSecretPassword","role":"user"}"#;
         let url = format!("{}{}", &get_api_url(env), &env.update_password_endpoint);
         let res = RequestBuilder::new(&url, Method::PATCH)
             .bearer_auth(&jwt_token)
             .raw_json(body)
-            .send(&service)
+            .send(router)
             .await;
         let status_code = res.status_code.unwrap();
         assert_eq!(status_code, StatusCode::OK);
     }
 
     #[tokio::test]
-    async fn j_update_password_endpoint_err() {
+    async fn k_update_password_endpoint_err() {
         let env = Env::get_env();
-        let service = get_service();
+        let router = new(env);
         let jwt_token = create_jwt_token();
         let body = r#"{"username":"bar@foo.com","password":"newSecretPassword","role":"user"}"#;
         let url = format!("{}{}", &get_api_url(env), &env.update_password_endpoint);
         let res = RequestBuilder::new(&url, Method::PATCH)
             .bearer_auth(&jwt_token)
             .raw_json(body)
-            .send(&service)
+            .send(router)
             .await;
         let status_code = res.status_code.unwrap();
         assert_eq!(status_code, StatusCode::INTERNAL_SERVER_ERROR);
     }
 
     #[tokio::test]
-    async fn k_delete_user_endpoint_ok() {
+    async fn l_delete_user_endpoint_ok() {
         let env = Env::get_env();
-        let service = get_service();
+        let router = new(env);
         let jwt_token = create_jwt_token();
         let username = "foo@bar.com";
         let role = "user";
@@ -287,16 +302,16 @@ mod test {
         let res = RequestBuilder::new(&url, Method::DELETE)
             .bearer_auth(&jwt_token)
             .queries([("username", username), ("role", role)])
-            .send(&service)
+            .send(router)
             .await;
         let status_code = res.status_code.unwrap();
         assert_eq!(status_code, StatusCode::OK);
     }
 
     #[tokio::test]
-    async fn l_delete_user_endpoint_err() {
+    async fn m_delete_user_endpoint_err() {
         let env = Env::get_env();
-        let service = get_service();
+        let router = new(env);
         let jwt_token = create_jwt_token();
         let username = "bar@foo.com";
         let role = "user";
@@ -304,16 +319,16 @@ mod test {
         let res = RequestBuilder::new(&url, Method::DELETE)
             .bearer_auth(&jwt_token)
             .queries([("username", username), ("role", role)])
-            .send(&service)
+            .send(router)
             .await;
         let status_code = res.status_code.unwrap();
         assert_eq!(status_code, StatusCode::INTERNAL_SERVER_ERROR);
     }
 
     #[tokio::test]
-    async fn m_get_geojson_endpoint_ok() {
+    async fn n_get_geojson_endpoint_ok() {
         let env = Env::get_env();
-        let service = get_service();
+        let router = new(env);
         let jwt_token = create_jwt_token();
         let columns = "name,description,geom";
         let table = "office";
@@ -322,16 +337,16 @@ mod test {
         let res = RequestBuilder::new(&url, Method::GET)
             .bearer_auth(&jwt_token)
             .queries([("columns", columns), ("table", table), ("role", role)])
-            .send(&service)
+            .send(router)
             .await;
         let status_code = res.status_code.unwrap();
         assert_eq!(status_code, StatusCode::OK);
     }
 
     #[tokio::test]
-    async fn n_get_geojson_endpoint_err() {
+    async fn o_get_geojson_endpoint_err() {
         let env = Env::get_env();
-        let service = get_service();
+        let router = new(env);
         let jwt_token = create_jwt_token();
         let columns = "name,description,geom";
         let table = "offices";
@@ -340,63 +355,63 @@ mod test {
         let res = RequestBuilder::new(&url, Method::GET)
             .bearer_auth(&jwt_token)
             .queries([("columns", columns), ("table", table), ("role", role)])
-            .send(&service)
+            .send(router)
             .await;
         let status_code = res.status_code.unwrap();
         assert_eq!(status_code, StatusCode::BAD_REQUEST);
     }
 
     #[tokio::test]
-    async fn o_get_mapbox_access_token_endpoint_ok() {
+    async fn p_get_mapbox_access_token_endpoint_ok() {
         let env = Env::get_env();
-        let service = get_service();
+        let router = new(env);
         let jwt_token = create_jwt_token();
         let role = "user";
         let url = format!("{}{}", &get_api_url(env), &env.get_mapbox_access_token_endpoint);
         let res = RequestBuilder::new(&url, Method::GET)
             .bearer_auth(&jwt_token)
             .queries([("role", role)])
-            .send(&service)
+            .send(router)
             .await;
         let status_code = res.status_code.unwrap();
         assert_eq!(status_code, StatusCode::OK);
     }
 
     #[tokio::test]
-    async fn p_get_mapbox_access_token_endpoint_unauthorized_no_bearer_auth() {
+    async fn q_get_mapbox_access_token_endpoint_unauthorized_no_bearer_auth() {
         let env = Env::get_env();
-        let service = get_service();
+        let router = new(env);
         let url = format!("{}{}", &get_api_url(env), &env.get_mapbox_access_token_endpoint);
         let res = RequestBuilder::new(&url, Method::GET)
-            .send(&service)
+            .send(router)
             .await;
         let status_code = res.status_code.unwrap();
         assert_eq!(status_code, StatusCode::UNAUTHORIZED);
     }
 
     #[tokio::test]
-    async fn q_get_mapbox_access_token_endpoint_forbidden_expired_token() {
+    async fn r_get_mapbox_access_token_endpoint_forbidden_expired_token() {
         let env = Env::get_env();
-        let service = get_service();
+        let router = new(env);
         let url = format!("{}{}", &get_api_url(env), &env.get_mapbox_access_token_endpoint);
         let expired_token = "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJleHAiOjE3Mzg4NzE0NzMsImlzcyI6Imdlb3NwYXRpYWx3ZWIuY2EiLCJyb2xlcyI6InVzZXIiLCJzdWIiOiJmb29AYmFyLmNvbSJ9.9yzeOAb8R8z8woQSi44NXtKS2uZhBQ7qOnAqmg5XYTo";
         let res = RequestBuilder::new(&url, Method::GET)
             .bearer_auth(expired_token)
-            .send(&service)
+            .send(router)
             .await;
         let status_code = res.status_code.unwrap();
         assert_eq!(status_code, StatusCode::FORBIDDEN);
     }
 
     #[tokio::test]
-    async fn r_get_mapbox_access_token_endpoint_forbidden_invalid_token() {
+    async fn s_get_mapbox_access_token_endpoint_forbidden_invalid_token() {
         let env = Env::get_env();
-        let service = get_service();
+        let router = new(env);
         let url = format!("{}{}", &get_api_url(env), &env.get_mapbox_access_token_endpoint);
         let invalid_token = "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJleHAiOjE3Mzg4NzE0NzMsImlzcyI6Imdlb3NwYXRpYWx3ZWIuY2EiLCJyb2xlcyI6InVzZXIiLCJzdWIiOiJmb29AYmFyLmNvbSJ9.9yzeOAb8R8z8woQSi44NXtKS2uZhBQ7qOnAqmg5XYTo";
         let res = RequestBuilder::new(&url, Method::GET)
             .bearer_auth(invalid_token)
-            .send(&service)
+            .send(router)
             .await;
         let status_code = res.status_code.unwrap();
         assert_eq!(status_code, StatusCode::FORBIDDEN);

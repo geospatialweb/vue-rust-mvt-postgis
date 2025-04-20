@@ -2,8 +2,7 @@ use chrono::{Duration, Utc};
 use jsonwebtoken::{EncodingKey, Header};
 use serde::{Deserialize, Serialize};
 
-use super::env::Env;
-use super::response::ResponseError;
+use crate::{env::Env, response::ResponseError};
 
 /// JWT struct with token and expiry fields.
 #[derive(Debug, PartialEq, Serialize)]
@@ -23,22 +22,22 @@ impl Jwt {
     }
 }
 
-/// JWT claims struct with expiry, issuer, roles and subject fields.
+/// JWT claims struct with expiry, issuer, role and subject fields.
 #[derive(Debug, Deserialize, PartialEq, Serialize)]
 pub struct JwtClaims {
     exp: i64,
     iss: String,
-    roles: String,
+    role: String,
     sub: String,
 }
 
 impl JwtClaims {
     /// Create new JwtClaims.
-    fn new(exp: &i64, iss: &str, roles: &str, sub: &str) -> Self {
+    fn new(exp: &i64, iss: &str, role: &str, sub: &str) -> Self {
         Self {
             exp: exp.to_owned(),
             iss: iss.to_owned(),
-            roles: roles.to_owned(),
+            role: role.to_owned(),
             sub: sub.to_owned(),
         }
     }
@@ -58,17 +57,20 @@ pub fn create_jwt(username: &str, role: &str) -> Result<Jwt, ResponseError> {
 }
 
 #[cfg(test)]
-mod test {
+mod tests {
     use super::*;
+    use crate::postgres::Postgres;
 
-    fn test_init() {
+    async fn test_init() {
         dotenvy::dotenv().unwrap();
         Env::set_env().unwrap();
+        let env = Env::get_env();
+        Postgres::set_pool(&env.postgres_dsn).await.unwrap();
     }
 
-    #[test]
-    fn auth_create_jwt_ok() {
-        test_init();
+    #[tokio::test]
+    async fn auth_create_jwt_ok() {
+        test_init().await;
         let role = "user";
         let username = "foo@bar.com";
         let result = create_jwt(username, role);
@@ -93,15 +95,15 @@ mod test {
         let minutes = 30;
         let expiry = (Utc::now() + Duration::minutes(minutes)).timestamp();
         let issuer = "bar.com";
-        let roles = "user";
+        let role = "user";
         let subject = "foo@bar.com";
         let jwt_claims = JwtClaims {
             exp: expiry,
             iss: issuer.to_owned(),
-            roles: roles.to_owned(),
+            role: role.to_owned(),
             sub: subject.to_owned(),
         };
-        let result = JwtClaims::new(&expiry, issuer, roles, subject);
+        let result = JwtClaims::new(&expiry, issuer, role, subject);
         assert_eq!(result, jwt_claims);
     }
 }

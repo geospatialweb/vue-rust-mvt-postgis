@@ -31,13 +31,13 @@ export default class MarkerService {
 
   setMarkerFeatures = async (jwtToken: string): Promise<void> => {
     for (const geoJsonParams of this.#geoJsonParams) {
-      const { features } = await this.#getMarkerFeatureCollection(geoJsonParams, jwtToken)
-      if (!features?.length) {
+      const fc = await this.#getMarkerFeatureCollection(geoJsonParams, jwtToken)
+      if (!fc?.features?.length) {
         const { logErrorMessage } = Container.get(LogService)
-        return logErrorMessage(`no ${this.setMarkerFeatures.name.slice(3)} found`)
+        return logErrorMessage('no marker features found')
       }
       const { table: id } = geoJsonParams
-      this.#setMarkers(id, features)
+      this.#setMarkers(id, fc.features)
     }
   }
 

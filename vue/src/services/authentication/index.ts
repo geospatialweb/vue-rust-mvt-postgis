@@ -12,14 +12,17 @@ export default class AuthenticationService {
     if (!user) {
       return this.#setCredentialsState({ ...credentials, isCorrect: true, isValid: false })
     }
-    const jwtState = await this.#login(credentials)
-    if (!jwtState) {
+    const login = await this.#login(credentials)
+    if (!login) {
       return this.#setCredentialsState({ ...credentials, isCorrect: false, isValid: true })
     }
     this.#setCredentialsState({ ...credentials, isCorrect: true, isValid: true })
-    this.#setJwtState(jwtState)
-    await this.#setMarkerFeatures(jwtState)
-    await this.#setRoute(Route.Mapbox)
+    const jwtState = await this.#getJwtState(credentials)
+    if (jwtState) {
+      this.#setJwtState(jwtState)
+      await this.#setMarkerFeatures(jwtState)
+      await this.#setRoute(Route.Mapbox)
+    }
   }
 
   async #validateUser(credentials: ICredentialsState): Promise<IUser> {
@@ -27,9 +30,15 @@ export default class AuthenticationService {
     return validateUser(credentials)
   }
 
-  async #login(credentials: ICredentialsState): Promise<IJwtState> {
+  async #login(credentials: ICredentialsState): Promise<boolean> {
     const { login } = Container.get(CredentialsService)
     return login(credentials)
+  }
+
+  async #getJwtState(credentials: ICredentialsState): Promise<IJwtState> {
+    const { getJwtState } = Container.get(CredentialsService),
+      jwtState = await getJwtState(credentials)
+    return jwtState
   }
 
   async #setMarkerFeatures({ jwtToken }: IJwtState): Promise<void> {

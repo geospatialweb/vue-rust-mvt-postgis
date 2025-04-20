@@ -19,7 +19,7 @@ export default class AuthorizationService {
     setState(State.Jwt, state)
   }
 
-  get #mapboxAccessToken(): MapboxAccessToken {
+  get mapboxAccessToken(): MapboxAccessToken {
     return mapboxgl.accessToken
   }
 
@@ -27,12 +27,11 @@ export default class AuthorizationService {
     mapboxgl.accessToken = token
   }
 
-  setMapboxAccessToken = async (jwtToken: string): Promise<void> => {
-    if (!this.#mapboxAccessToken) {
-      const { credentialsState: credentials } = Container.get(CredentialsService),
-        { getMapboxAccessToken } = Container.get(ApiService),
-        { token } = await getMapboxAccessToken(credentials, jwtToken)
-      this.#mapboxAccessToken = token
-    }
+  setMapboxAccessToken = async (): Promise<void> => {
+    const { credentialsState: credentials } = Container.get(CredentialsService),
+      { jwtToken } = this.jwtState,
+      { getMapboxAccessToken } = Container.get(ApiService),
+      { token } = await getMapboxAccessToken(credentials, jwtToken)
+    this.#mapboxAccessToken = token
   }
 }

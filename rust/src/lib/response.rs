@@ -2,8 +2,8 @@ use argon2::Error as Argon2Error;
 use geojson::Error as GeoJsonError;
 use jsonwebtoken::errors::Error as JwtError;
 use salvo::{
-    http::{ParseError, Response, StatusCode},
-    prelude::Scribe,
+    Scribe,
+    http::{HeaderValue, ParseError, Response, StatusCode, header},
 };
 use serde::Serialize;
 use serde_json::json;
@@ -12,7 +12,7 @@ use std::num::ParseIntError;
 use thiserror::Error;
 
 /// Response generic types.
-#[derive(Debug, Serialize)]
+#[derive(Serialize)]
 #[serde(untagged)]
 pub enum ResponseType<T> {
     Type(T),
@@ -26,7 +26,6 @@ impl<T> From<T> for ResponseType<T> {
 }
 
 /// ResponseType<T> payload and response status code.
-#[derive(Debug)]
 pub struct ResponsePayload<T> {
     payload: ResponseType<T>,
     status_code: StatusCode,
@@ -34,8 +33,11 @@ pub struct ResponsePayload<T> {
 
 impl<T> ResponsePayload<T> {
     /// Create new ResponsePayload.
-    pub fn new(payload: ResponseType<T>, status_code: StatusCode) -> Self {
-        Self { payload, status_code }
+    pub fn new(payload: ResponseType<T>, status_code: &StatusCode) -> Self {
+        Self {
+            payload,
+            status_code: status_code.to_owned(),
+        }
     }
 }
 
@@ -43,6 +45,8 @@ impl<T> ResponsePayload<T> {
 impl<T: Serialize> Scribe for ResponsePayload<T> {
     /// Write response payload and status code.
     fn render(self, res: &mut Response) {
+        res.headers_mut()
+           .insert(header::CONTENT_TYPE, HeaderValue::from_static("application/json"));
         res.status_code(self.status_code)
            .render(json!(&self.payload).to_string());
     }
@@ -75,13 +79,13 @@ pub enum ResponseError {
     #[error("jwt unauthorized")]
     JwtUnauthorized,
 
-    #[error("layer query params validation error")]
+    #[error("layer validation error")]
     LayerValidation,
 
     #[error("role validation error")]
     RoleValidation,
 
-    #[error("user query params validation error")]
+    #[error("user validation error")]
     UserValidation,
 }
 
@@ -108,6 +112,8 @@ impl ResponseError {
 impl Scribe for ResponseError {
     /// Write response status code and response error message.
     fn render(self, res: &mut Response) {
+        res.headers_mut()
+           .insert(header::CONTENT_TYPE, HeaderValue::from_static("application/json"));
         res.status_code(self.as_status_code())
            .render(json!(format!("{}", &self)).to_string());
     }

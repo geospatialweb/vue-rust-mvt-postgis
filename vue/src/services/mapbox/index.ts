@@ -89,10 +89,9 @@ export default class MapboxService {
   }
 
   async #loadMap(): Promise<void> {
-    /* prettier-ignore */
     const { position, visualizePitch } = this.#navigationControl,
-      { jwtState: { jwtToken }, setMapboxAccessToken } = Container.get(AuthorizationService)
-    await setMapboxAccessToken(jwtToken)
+      { mapboxAccessToken, setMapboxAccessToken } = Container.get(AuthorizationService)
+    if (!mapboxAccessToken) await setMapboxAccessToken()
     this._map = new Map({ ...this.#mapboxOptions, ...this.#mapboxSettingsState })
       .addControl(this.#mapboxDraw)
       .addControl(new NavigationControl({ visualizePitch }), <NavigationControlPosition>position)

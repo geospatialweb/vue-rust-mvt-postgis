@@ -1,9 +1,9 @@
 use envy::Error;
-use once_cell::sync::OnceCell;
 use serde::Deserialize;
+use std::sync::OnceLock;
 use tracing::info;
 
-static ENV: OnceCell<Env> = OnceCell::new();
+static ENV: OnceLock<Env> = OnceLock::new();
 
 /// Environment variables parsed from .env file.
 #[derive(Debug, Deserialize, PartialEq)]
@@ -14,6 +14,7 @@ pub struct Env {
     pub delete_user_endpoint: String,
     pub dev_env: String,
     pub get_geojson_endpoint: String,
+    pub get_jwt_endpoint: String,
     pub get_mapbox_access_token_endpoint: String,
     pub get_user_endpoint: String,
     pub hash_salt: String,
@@ -50,7 +51,7 @@ impl Env {
 }
 
 #[cfg(test)]
-mod test {
+mod tests {
     use super::*;
 
     #[test]

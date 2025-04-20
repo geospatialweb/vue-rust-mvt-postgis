@@ -10,6 +10,7 @@ export enum Color {
 export enum Endpoint {
   DeleteUser = '/deleteuser',
   GetGeoJson = '/geojson',
+  GetJwt = '/getjwt',
   GetMapboxAccessToken = '/mapbox-access-token',
   GetUser = '/getuser',
   Login = '/login',

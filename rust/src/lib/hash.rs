@@ -1,8 +1,10 @@
-use argon2::{Config, Error};
+use argon2::{Config, Error::DecodingFail};
 
-use super::env::Env;
-use super::password::{HashedPassword, TextPassword};
-use super::response::ResponseError;
+use crate::{
+    env::Env,
+    password::{HashedPassword, TextPassword},
+    response::ResponseError,
+};
 
 /// Generate HS256 hashed password from text password.
 pub fn generate_hashed_password(password: &TextPassword) -> Result<HashedPassword, ResponseError> {
@@ -19,17 +21,17 @@ pub fn generate_hashed_password(password: &TextPassword) -> Result<HashedPasswor
 pub fn verify_hashed_password_and_password(
     hashed_password: &HashedPassword,
     password: &TextPassword,
-) -> Result<(), ResponseError> {
+) -> Result<bool, ResponseError> {
     let verify = argon2::verify_encoded(hashed_password.as_str(), password.as_str().as_bytes());
     match verify {
-        Ok(true) => Ok(()),
-        Ok(false) => Err(ResponseError::Argon2(Error::DecodingFail)),
+        Ok(true) => Ok(true),
+        Ok(false) => Err(ResponseError::Argon2(DecodingFail)),
         Err(err) => Err(ResponseError::Argon2(err)),
     }
 }
 
 #[cfg(test)]
-mod test {
+mod tests {
     use super::*;
 
     #[test]
@@ -55,6 +57,6 @@ mod test {
         let text_password = TextPassword::new(password);
         let hashed_password = "$2b$12$OaGlXlV/drI7Zdf4kX32YOU6OZIO9I4hWWkx/TNybgI9tBsP/6EM6";
         let result = verify_hashed_password_and_password(&HashedPassword::new(hashed_password), &text_password);
-        assert!(matches!(result, Err(ResponseError::Argon2(_))));
+        assert!(matches!(result, Err(ResponseError::Argon2(DecodingFail))));
     }
 }

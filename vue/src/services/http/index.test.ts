@@ -9,8 +9,7 @@ import type { HttpRequest } from '@/types'
 
 /* prettier-ignore */
 const { credentials, credentials: { username, password, role } } = testData as { credentials: ICredentialsState },
-  httpService = Container.get(HttpService),
-  { jwtToken } = testData.jwtState
+  httpService = Container.get(HttpService)
 
 describe('HttpService test suite 1', (): void => {
   beforeEach(async (): Promise<void> => {
@@ -20,16 +19,16 @@ describe('HttpService test suite 1', (): void => {
 
   afterEach(async (): Promise<void> => {
     const { deleteUser } = Container.get(ApiService)
-    await deleteUser(credentials, jwtToken)
+    await deleteUser(credentials, window.jwtToken)
   })
 
   test('get method should be called with a return', async (): Promise<void> => {
     const query = <HttpRequest>{ params: { username, role } },
       endpoint = `${EndpointPrefix.Api}${Endpoint.GetUser}`,
       spy = vi.spyOn(httpService, 'get')
-    await httpService.get(endpoint, query, jwtToken)
+    await httpService.get(endpoint, query, window.jwtToken)
     expect(spy).toBeCalled()
-    expect(spy).toBeCalledWith(endpoint, query, jwtToken)
+    expect(spy).toBeCalledWith(endpoint, query, window.jwtToken)
     expect(spy).toHaveReturned()
   })
 
@@ -37,9 +36,9 @@ describe('HttpService test suite 1', (): void => {
     const body = <HttpRequest>{ username, password, role },
       endpoint = `${EndpointPrefix.Api}${Endpoint.UpdatePassword}`,
       spy = vi.spyOn(httpService, 'patch')
-    await httpService.patch(endpoint, body, jwtToken)
+    await httpService.patch(endpoint, body, window.jwtToken)
     expect(spy).toBeCalled()
-    expect(spy).toBeCalledWith(endpoint, body, jwtToken)
+    expect(spy).toBeCalledWith(endpoint, body, window.jwtToken)
     expect(spy).toHaveReturned()
   })
 })
@@ -59,9 +58,9 @@ describe('HttpService test suite 2', (): void => {
     const query = <HttpRequest>{ params: { username, role } },
       endpoint = `${EndpointPrefix.Api}${Endpoint.DeleteUser}`,
       spy = vi.spyOn(httpService, 'delete')
-    await httpService.delete(endpoint, query, jwtToken)
+    await httpService.delete(endpoint, query, window.jwtToken)
     expect(spy).toBeCalled()
-    expect(spy).toBeCalledWith(endpoint, query, jwtToken)
+    expect(spy).toBeCalledWith(endpoint, query, window.jwtToken)
     expect(spy).toHaveReturned()
   })
 })

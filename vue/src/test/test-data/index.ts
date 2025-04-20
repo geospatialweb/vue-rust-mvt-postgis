@@ -42,11 +42,6 @@ export default {
   },
   initialZoom: 10,
   initialZoomFactor: 0.9,
-  jwtState: {
-    jwtExpiry: 1740862041,
-    jwtToken:
-      'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJleHAiOjE3NDA4NjIwNDEsImlzcyI6Imdlb3NwYXRpYWx3ZWIuY2EiLCJyb2xlcyI6InVzZXIiLCJzdWIiOiJmb29AYmFyLmNvbSJ9.ix0WE2cw8cq2XHwbEc095opHe10OXzJuGOYPZgfuBAg'
-  },
   layerControllerIcons: [
     {
       id: Layer.Satellite,
