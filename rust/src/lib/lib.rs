@@ -12,4 +12,5 @@ pub mod repository;
 pub mod response;
 pub mod router;
 pub mod server;
+pub mod testcontainers;
 pub mod validation;
