@@ -18,19 +18,19 @@ services:
   #     - vue/static:/var/www/geospatialweb.ca/static:ro
   #     - logs:/var/log/nginx:rw
 
-  rust:
-    container_name: rust
-    build:
-      context: .
-      target: app
-    restart: unless-stopped
-    depends_on:
-      postgis:
-        condition: service_healthy
-    networks:
-      - app-network
-    ports:
-      - "8000:8000"
+  # rust:
+  #   container_name: rust
+  #   build:
+  #     context: .
+  #     target: app
+  #   restart: unless-stopped
+  #   depends_on:
+  #     postgis:
+  #       condition: service_healthy
+  #   networks:
+  #     - app-network
+  #   ports:
+  #     - "8000:8000"
     # volumes:
     #   - /etc/letsencrypt:/etc/letsencrypt:rw
 
@@ -54,7 +54,7 @@ services:
 
   postgis:
     container_name: postgis
-    image: postgis/postgis:16-3.5-alpine
+    image: postgis/postgis:16-3.5
     restart: unless-stopped
     env_file:
       - .env
