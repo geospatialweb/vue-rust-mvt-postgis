@@ -2,16 +2,12 @@
 pub mod postgres {
     use sqlx::{Error as DatabaseError, PgPool};
     use std::{io::Error as IOError, num::ParseIntError};
-    use testcontainers::{
-        ContainerAsync, GenericImage, ImageExt, TestcontainersError,
-        core::{ContainerPort, WaitFor},
-        runners::AsyncRunner,
+    use testcontainers_modules::{
+        postgres::Postgres,
+        testcontainers::{ContainerAsync, ImageExt, TestcontainersError, runners::AsyncRunner},
     };
     use thiserror::Error;
-    use tokio::{
-        fs,
-        time::{Duration, sleep},
-    };
+    use tokio::fs;
 
     use crate::env::Env;
 
@@ -34,37 +30,29 @@ pub mod postgres {
     /// Get Postgres pool connection resident within a temporary Docker container for testing purposes.
     pub async fn get_test_pool() -> Result<PgPool, Error> {
         let env = Env::get_env();
-        let port = env.postgres_test_container_port.parse::<u16>()?; // 5432
-        let container = create_container(env, &port).await?;
-        let dsn = create_dsn(&container, &port).await?;
-        let test_pool = create_connection(env, &dsn).await?;
+        let container = create_container(env).await?;
+        let dsn = create_dsn(env, &container).await?;
+        let test_pool = create_connection(&dsn).await?;
         Ok(test_pool)
     }
 
     /// Create a Postgres Docker container.
-    async fn create_container(env: &Env, port: &u16) -> Result<ContainerAsync<GenericImage>, Error> {
-        let container_port = ContainerPort::from(port.to_owned());
-        // let entrypoint = fs::read_to_string(&env.postgres_test_container_entrypoint).await?; // ../postgis/migration.sql
-        let entrypoint = fs::read_to_string("./users.sql").await?;
-        // let container = GenericImage::new(&env.postgres_test_container, &env.postgres_test_container_tag)
-        let container = GenericImage::new("postgis/postgis", "16-3.5-alpine")
-            .with_exposed_port(container_port)
-            .with_wait_for(WaitFor::message_on_stdout(
-                "database system is ready to accept connections",
-            ))
-            .with_entrypoint(&entrypoint)
-            .with_env_var("POSTGRES_DB", &env.postgres_db)
-            .with_env_var("POSTGRES_PASSWORD", &env.postgres_password)
-            .with_env_var("POSTGRES_USER", &env.postgres_user)
+    async fn create_container(env: &Env) -> Result<ContainerAsync<Postgres>, Error> {
+        let init_sql = fs::read_to_string(&env.postgres_test_container_init_sql).await?;
+        let container = Postgres::default()
+            .with_init_sql(init_sql.into_bytes())
+            .with_name(&env.postgres_test_container)
+            .with_tag(&env.postgres_test_container_tag)
             .start()
             .await?;
         Ok(container)
     }
 
     /// Create a PgPool connection dsn.
-    async fn create_dsn(container: &ContainerAsync<GenericImage>, port: &u16) -> Result<String, Error> {
+    async fn create_dsn(env: &Env, container: &ContainerAsync<Postgres>) -> Result<String, Error> {
+        let port = env.postgres_test_container_port.parse::<u16>()?;
         let host = container.get_host().await?;
-        let host_port = container.get_host_port_ipv4(port.to_owned()).await?;
+        let host_port = container.get_host_port_ipv4(port).await?;
         let dsn = format!(
             "postgres://postgres:postgres@{}:{}/postgres?sslmode=disable",
             &host, &host_port
@@ -73,9 +61,7 @@ pub mod postgres {
     }
 
     /// Create a PgPool connection.
-    async fn create_connection(env: &Env, dsn: &str) -> Result<PgPool, Error> {
-        let seconds = env.postgres_test_container_sleep.parse::<u64>()?; // 5
-        sleep(Duration::from_secs(seconds)).await;
+    async fn create_connection(dsn: &str) -> Result<PgPool, Error> {
         let connection = PgPool::connect(dsn).await?;
         Ok(connection)
     }
@@ -85,6 +71,7 @@ pub mod postgres {
         use super::*;
         use crate::{
             model::User,
+            password::TextPassword,
             query,
             repository::{QuerySQL, Repository},
         };
@@ -93,13 +80,14 @@ pub mod postgres {
         async fn testcontainers_ok() {
             let role = "user";
             let username = String::from("foo@bar.com");
-            let sql = Repository::get_user_sql();
+            let password = "secretPassword";
+            let text_password = TextPassword::new(password);
+            let sql = Repository::insert_user_sql();
             let test_pool = get_test_pool().await.unwrap();
             let repo = Repository::new(&test_pool, &sql);
-            let mut user = User::new(&Some(&username), &None, "");
-            let result = query::get_user(&repo, &user).await;
-            user = User::new(&Some(&username), &None, role);
-            assert!(result.is_ok());
+            let mut user = User::new(&Some(&username), &Some(&text_password), role);
+            let result = query::insert_user(&repo, &user).await;
+            user = User::new(&Some(&username), &None, "");
             assert_eq!(result.unwrap(), user);
         }
     }
