@@ -121,21 +121,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn a_register_endpoint_ok() {
-        let env = Env::get_env();
-        let router = new(env);
-        let body = r#"{"username":"foo@bar.com","password":"secretPassword","role":"user"}"#;
-        let url = format!("{}{}", &get_credentials_url(env), &env.register_endpoint);
-        let res = RequestBuilder::new(&url, Method::POST)
-            .raw_json(body)
-            .send(router)
-            .await;
-        let status_code = res.status_code.unwrap();
-        assert_eq!(status_code, StatusCode::CREATED);
-    }
-
-    #[tokio::test]
-    async fn b_register_endpoint_err() {
+    async fn a_register_endpoint_err() {
         let env = Env::get_env();
         let router = new(env);
         let body = r#"{"username":"foo@bar.com","password":"secretPassword","role":"user"}"#;
@@ -146,6 +132,20 @@ mod tests {
             .await;
         let status_code = res.status_code.unwrap();
         assert_eq!(status_code, StatusCode::INTERNAL_SERVER_ERROR);
+    }
+
+    #[tokio::test]
+    async fn b_register_endpoint_ok() {
+        let env = Env::get_env();
+        let router = new(env);
+        let body = r#"{"username":"foo@bar.com","password":"secretPassword","role":"user"}"#;
+        let url = format!("{}{}", &get_credentials_url(env), &env.register_endpoint);
+        let res = RequestBuilder::new(&url, Method::POST)
+            .raw_json(body)
+            .send(router)
+            .await;
+        let status_code = res.status_code.unwrap();
+        assert_eq!(status_code, StatusCode::CREATED);
     }
 
     #[tokio::test]

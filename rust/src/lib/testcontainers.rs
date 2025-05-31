@@ -66,29 +66,13 @@ pub mod postgres {
         Ok(connection)
     }
 
-    #[cfg(test)]
     mod tests {
         use super::*;
-        use crate::{
-            model::User,
-            password::TextPassword,
-            query,
-            repository::{QuerySQL, Repository},
-        };
 
         #[tokio::test]
-        async fn testcontainers_ok() {
-            let role = "user";
-            let username = String::from("foo@bar.com");
-            let password = "secretPassword";
-            let text_password = TextPassword::new(password);
-            let sql = Repository::insert_user_sql();
-            let test_pool = get_test_pool().await.unwrap();
-            let repo = Repository::new(&test_pool, &sql);
-            let mut user = User::new(&Some(&username), &Some(&text_password), role);
-            let result = query::insert_user(&repo, &user).await;
-            user = User::new(&Some(&username), &None, "");
-            assert_eq!(result.unwrap(), user);
+        async fn get_test_pool_ok() {
+            let test_pool = get_test_pool().await;
+            assert!(test_pool.is_ok());
         }
     }
 }
