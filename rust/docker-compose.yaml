@@ -18,25 +18,26 @@ services:
   #     - vue/static:/var/www/geospatialweb.ca/static:ro
   #     - logs:/var/log/nginx:rw
 
-  # rust:
-  #   container_name: rust
-  #   build:
-  #     context: .
-  #     target: app
-  #   restart: unless-stopped
-  #   depends_on:
-  #     postgis:
-  #       condition: service_healthy
-  #   networks:
-  #     - app-network
-  #   ports:
-  #     - "8000:8000"
+  rust:
+    container_name: rust
+    # build:
+    #   context: .
+    #   target: app
+    image: geospatialweb/vue-rust-mvt-postgis:local
+    restart: unless-stopped
+    depends_on:
+      postgis:
+        condition: service_healthy
+    networks:
+      - app-network
+    ports:
+      - "8000:8000"
     # volumes:
     #   - /etc/letsencrypt:/etc/letsencrypt:rw
 
   mvt:
     container_name: martin
-    image: ghcr.io/maplibre/martin:v0.14.2
+    image: ghcr.io/maplibre/martin:latest
     command: ["--config", "./config/martin.yaml"]
     restart: unless-stopped
     depends_on:
