@@ -16,8 +16,8 @@ envy = "0.4.2"
 garde = { version = "0.22.0", features = ["derive", "email"] }
 geojson = "0.24.2"
 jsonwebtoken = "9.3.1"
-rust-argon2 = "2.1.0"
-salvo = { version = "0.79.0", features = [
+rust-argon2 = "3.0.0"
+salvo = { version = "0.83.0", features = [
     "affix-state",
     "cors",
     "jwt-auth",
@@ -26,15 +26,15 @@ salvo = { version = "0.79.0", features = [
     "test",
 ] }
 serde = { version = "1.0.219", features = ["derive"] }
-serde_json = "1.0.140"
+serde_json = "1.0.143"
 sqlx = { version = "0.8.6", features = ["postgres", "runtime-tokio"] }
-thiserror = "2.0.12"
-tokio = { version = "1.45.1", features = ["macros", "signal"] }
+thiserror = "2.0.16"
+tokio = { version = "1.47.1", features = ["macros", "signal"] }
 tracing = "0.1.41"
-tracing-subscriber = "0.3.19"
+tracing-subscriber = "0.3.20"
 
 [dev-dependencies]
-testcontainers-modules = { version = "0.12.1", features = ["postgres"] }
+testcontainers-modules = { version = "0.13.0", features = ["postgres"] }
 
 [lib]
 name = "lib"
