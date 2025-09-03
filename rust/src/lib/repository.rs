@@ -33,7 +33,7 @@ impl QuerySQL for Repository {
     fn get_json_features_sql(layer: &Layer) -> String {
         format!(
             "SELECT ST_AsGeoJSON(feature.*) AS feature FROM (SELECT {} FROM {}) AS feature",
-            layer.columns, layer.table
+            &layer.columns, &layer.table
         )
     }
 

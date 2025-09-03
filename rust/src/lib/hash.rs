@@ -3,30 +3,32 @@ use argon2::{Config, Error::DecodingFail};
 use crate::{
     env::Env,
     password::{HashedPassword, TextPassword},
-    response::ResponseError,
+    response::Error::{self, Argon2},
 };
 
+type HashResult<T> = Result<T, Error>;
+
 /// Generate HS256 hashed password from text password.
-pub fn generate_hashed_password(password: &TextPassword) -> Result<HashedPassword, ResponseError> {
+pub fn generate_hashed_password(password: &TextPassword) -> HashResult<HashedPassword> {
     let env = Env::get_env();
-    let config = Config::default();
-    let password = password.as_str().as_bytes();
-    let salt = env.hash_salt.as_bytes();
-    let hash = argon2::hash_encoded(password, salt, &config)?;
-    let hashed_password = HashedPassword::new(&hash);
-    Ok(hashed_password)
+    let hash = argon2::hash_encoded(
+        password.as_str().as_bytes(),
+        env.hash_salt.as_bytes(),
+        &Config::default(),
+    )?;
+    Ok(HashedPassword::new(&hash))
 }
 
 /// Verify password submitted by user at login with HS256 hashed password stored in db.
 pub fn verify_hashed_password_and_password(
     hashed_password: &HashedPassword,
     password: &TextPassword,
-) -> Result<bool, ResponseError> {
+) -> HashResult<bool> {
     let verify = argon2::verify_encoded(hashed_password.as_str(), password.as_str().as_bytes());
     match verify {
         Ok(true) => Ok(true),
-        Ok(false) => Err(ResponseError::Argon2(DecodingFail)),
-        Err(err) => Err(ResponseError::Argon2(err)),
+        Ok(false) => Err(Argon2(DecodingFail)),
+        Err(err) => Err(Argon2(err)),
     }
 }
 
@@ -57,6 +59,6 @@ mod tests {
         let text_password = TextPassword::new(password);
         let hashed_password = "$2b$12$OaGlXlV/drI7Zdf4kX32YOU6OZIO9I4hWWkx/TNybgI9tBsP/6EM6";
         let result = verify_hashed_password_and_password(&HashedPassword::new(hashed_password), &text_password);
-        assert!(matches!(result, Err(ResponseError::Argon2(DecodingFail))));
+        assert!(matches!(result, Err(Argon2(DecodingFail))));
     }
 }

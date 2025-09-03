@@ -1,9 +1,9 @@
-use geojson::{Error, Feature, FeatureCollection};
+use geojson::{Feature, FeatureCollection};
 use sqlx::FromRow;
 use std::str::FromStr;
 use tracing::warn;
 
-use crate::response::ResponseError;
+use crate::response::Error;
 
 /// Json string formatted as a GeoJSON feature from PostGIS query.
 #[derive(Debug, FromRow, PartialEq)]
@@ -21,7 +21,7 @@ impl JsonFeature {
 }
 
 /// Create GeoJSON feature collection from a vector of GeoJSON features.
-pub fn create_feature_collection(json_features: &[JsonFeature]) -> Result<FeatureCollection, ResponseError> {
+pub fn create_feature_collection(json_features: &[JsonFeature]) -> Result<FeatureCollection, Error> {
     if !json_features.is_empty() {
         let features = create_geojson_features(json_features)?;
         let fc = FeatureCollection {
@@ -42,7 +42,7 @@ pub fn create_feature_collection(json_features: &[JsonFeature]) -> Result<Featur
 }
 
 /// Create vector of GeoJSON features from a slice of json feature strings formatted as a GeoJSON feature.
-fn create_geojson_features(json_features: &[JsonFeature]) -> Result<Vec<Feature>, Error> {
+fn create_geojson_features(json_features: &[JsonFeature]) -> Result<Vec<Feature>, geojson::Error> {
     json_features
         .iter()
         .map(|json_feature| Feature::from_str(&json_feature.feature))

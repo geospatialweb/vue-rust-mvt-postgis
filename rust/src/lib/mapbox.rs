@@ -1,5 +1,7 @@
 use serde::Serialize;
 
+use crate::env::Env;
+
 /// Mapbox access token originally stored in .env file.
 #[derive(Clone, Serialize)]
 pub struct MapboxAccessToken {
@@ -8,9 +10,9 @@ pub struct MapboxAccessToken {
 
 impl MapboxAccessToken {
     /// Create new MapboxAccessToken.
-    pub fn new(token: &str) -> Self {
+    pub fn new(env: &'static Env) -> Self {
         Self {
-            token: token.to_owned(),
+            token: env.mapbox_access_token.to_owned(),
         }
     }
 }

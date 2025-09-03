@@ -5,7 +5,7 @@ use tracing::info;
 static POOL: OnceLock<PgPool> = OnceLock::new();
 
 /// Postgres unit struct.
-pub struct Postgres {}
+pub struct Postgres();
 
 impl Postgres {
     /// Get Postgres pool connection from static POOL and return PgPool static lifetime reference.

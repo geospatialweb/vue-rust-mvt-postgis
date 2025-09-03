@@ -2,36 +2,38 @@ use garde::Validate;
 
 use crate::{
     model::{Layer, User},
-    response::ResponseError,
+    response::Error::{self, LayerValidation, RoleValidation, UserValidation},
 };
 
+type ValidationResult = Result<(), Error>;
+
 /// Validate layer query params with `garde` field constraints in Layer struct.
-pub fn validate_layer(layer: &Layer) -> Result<(), ResponseError> {
+pub fn validate_layer(layer: &Layer) -> ValidationResult {
     if layer.validate().is_err() {
-        return Err(ResponseError::LayerValidation);
+        return Err(LayerValidation);
     }
     let tables = ["office", "places", "trails"];
     if !tables.contains(&layer.table.as_str()) {
-        return Err(ResponseError::LayerValidation);
+        return Err(LayerValidation);
     }
     validate_role(&layer.role)?;
     Ok(())
 }
 
 /// Validate user query params with `garde` field constraints in User struct.
-pub fn validate_user(user: &User) -> Result<(), ResponseError> {
+pub fn validate_user(user: &User) -> ValidationResult {
     if user.validate().is_err() {
-        return Err(ResponseError::UserValidation);
+        return Err(UserValidation);
     }
     validate_role(&user.role)?;
     Ok(())
 }
 
 /// Validate role with a vector of valid roles.
-pub fn validate_role(role: &str) -> Result<(), ResponseError> {
+pub fn validate_role(role: &str) -> ValidationResult {
     let roles = ["admin", "user"];
     if !roles.contains(&role) {
-        return Err(ResponseError::RoleValidation);
+        return Err(RoleValidation);
     }
     Ok(())
 }
@@ -58,7 +60,7 @@ mod tests {
         let role = "user";
         let layer = Layer::new(columns, table, role);
         let result = validate_layer(&layer);
-        assert!(matches!(result, Err(ResponseError::LayerValidation)));
+        assert!(matches!(result, Err(LayerValidation)));
     }
 
     #[test]
@@ -80,7 +82,7 @@ mod tests {
         let text_password = TextPassword::new(password);
         let user = User::new(&Some(&username), &Some(&text_password), role);
         let result = validate_user(&user);
-        assert!(matches!(result, Err(ResponseError::UserValidation)));
+        assert!(matches!(result, Err(UserValidation)));
     }
 
     #[test]
@@ -102,6 +104,6 @@ mod tests {
         let text_password = TextPassword::new(password);
         let user = User::new(&Some(&username), &Some(&text_password), role);
         let result = validate_user(&user);
-        assert!(matches!(result, Err(ResponseError::RoleValidation)));
+        assert!(matches!(result, Err(RoleValidation)));
     }
 }

@@ -8,42 +8,42 @@ use crate::{
     model::User,
     password::HashedPassword,
     repository::Repository,
-    response::ResponseError,
+    response::Error,
 };
 
+type QueryResult<T> = Result<T, Error>;
+
 /// Return vector of JsonFeature structs.
-pub async fn get_json_features(repo: &Repository) -> Result<Vec<JsonFeature>, ResponseError> {
-    let json_features = sqlx::query_as(&repo.sql)
+pub async fn get_json_features(repo: &Repository) -> QueryResult<Vec<JsonFeature>> {
+    let json_features = sqlx::query_as::<_, JsonFeature>(&repo.sql)
         .fetch_all(&repo.pool)
         .await?;
     Ok(json_features)
 }
 
 /// Get user returning username.
-pub async fn get_user(repo: &Repository, user: &User) -> Result<User, ResponseError> {
+pub async fn get_user(repo: &Repository, user: &User) -> QueryResult<User> {
     let row = sqlx::query(&repo.sql)
         .bind(&user.username)
         .fetch_one(&repo.pool)
         .await?;
     let role = row.get("role");
     let username = row.get("username");
-    let user = User::new(&Some(&username), &None, role);
-    Ok(user)
+    Ok(User::new(&Some(&username), &None, role))
 }
 
 /// Delete user returning username.
-pub async fn delete_user(repo: &Repository, user: &User) -> Result<User, ResponseError> {
+pub async fn delete_user(repo: &Repository, user: &User) -> QueryResult<User> {
     let row = sqlx::query(&repo.sql)
         .bind(&user.username)
         .fetch_one(&repo.pool)
         .await?;
     let username = row.get("username");
-    let user = User::new(&Some(&username), &None, "");
-    Ok(user)
+    Ok(User::new(&Some(&username), &None, ""))
 }
 
 /// Insert user returning username.
-pub async fn insert_user(repo: &Repository, user: &User) -> Result<User, ResponseError> {
+pub async fn insert_user(repo: &Repository, user: &User) -> QueryResult<User> {
     let text_password = user.password.as_ref().unwrap();
     let hashed_password = hash::generate_hashed_password(text_password)?;
     let row = sqlx::query(&repo.sql)
@@ -53,24 +53,22 @@ pub async fn insert_user(repo: &Repository, user: &User) -> Result<User, Respons
         .fetch_one(&repo.pool)
         .await?;
     let username = row.get("username");
-    let user = User::new(&Some(&username), &None, "");
-    Ok(user)
+    Ok(User::new(&Some(&username), &None, ""))
 }
 
 /// Return HS256 hashed password.
-pub async fn get_password(repo: &Repository, user: &User) -> Result<HashedPassword, ResponseError> {
+pub async fn get_password(repo: &Repository, user: &User) -> QueryResult<HashedPassword> {
     let row = sqlx::query(&repo.sql)
         .bind(&user.username)
         .fetch_one(&repo.pool)
         .await?;
     let password = row.get("password");
-    let hashed_password = HashedPassword::new(password);
-    Ok(hashed_password)
+    Ok(HashedPassword::new(password))
 }
 
 
 /// Update HS256 hashed password returning username.
-pub async fn update_password(repo: &Repository, user: &User) -> Result<User, ResponseError> {
+pub async fn update_password(repo: &Repository, user: &User) -> QueryResult<User> {
     let text_password = user.password.as_ref().unwrap();
     let hashed_password = hash::generate_hashed_password(text_password)?;
     let row = sqlx::query(&repo.sql)
@@ -79,15 +77,14 @@ pub async fn update_password(repo: &Repository, user: &User) -> Result<User, Res
         .fetch_one(&repo.pool)
         .await?;
     let username = row.get("username");
-    let user = User::new(&Some(&username), &None, "");
-    Ok(user)
+    Ok(User::new(&Some(&username), &None, ""))
 }
 
 #[cfg(test)]
 mod tests {
-    use super::*;
     use sqlx::PgPool;
 
+    use super::*;
     use crate::{
         model::Layer,
         password::TextPassword,
@@ -100,8 +97,7 @@ mod tests {
         let username = String::from("foo@bar.com");
         let password = "secretPassword";
         let text_password = TextPassword::new(password);
-        let sql = Repository::insert_user_sql();
-        let repo = Repository::new(test_pool, &sql);
+        let repo = Repository::new(test_pool, &Repository::insert_user_sql());
         let user = User::new(&Some(&username), &Some(&text_password), role);
         let _ = insert_user(&repo, &user).await;
     }
@@ -115,8 +111,7 @@ mod tests {
         let table = "office";
         let role = "user";
         let layer = Layer::new(columns, table, role);
-        let sql = Repository::get_json_features_sql(&layer);
-        let repo = Repository::new(&test_pool, &sql);
+        let repo = Repository::new(&test_pool, &Repository::get_json_features_sql(&layer));
         let result = get_json_features(&repo).await;
         assert!(result.is_ok());
         assert_eq!(result.unwrap(), json_features);
@@ -128,8 +123,7 @@ mod tests {
         insert_test_user(&test_pool).await;
         let role = "user";
         let username = String::from("foo@bar.com");
-        let sql = Repository::get_user_sql();
-        let repo = Repository::new(&test_pool, &sql);
+        let repo = Repository::new(&test_pool, &Repository::get_user_sql());
         let mut user = User::new(&Some(&username), &None, "");
         let result = get_user(&repo, &user).await;
         user = User::new(&Some(&username), &None, role);
@@ -142,8 +136,7 @@ mod tests {
         let test_pool = postgres::get_test_pool().await.unwrap();
         insert_test_user(&test_pool).await;
         let username = String::from("foo@bar.com");
-        let sql = Repository::delete_user_sql();
-        let repo = Repository::new(&test_pool, &sql);
+        let repo = Repository::new(&test_pool, &Repository::delete_user_sql());
         let user = User::new(&Some(&username), &None, "");
         let result = delete_user(&repo, &user).await;
         assert!(result.is_ok());
@@ -157,8 +150,7 @@ mod tests {
         let username = String::from("foo@bar.com");
         let password = "secretPassword";
         let text_password = TextPassword::new(password);
-        let sql = Repository::insert_user_sql();
-        let repo = Repository::new(&test_pool, &sql);
+        let repo = Repository::new(&test_pool, &Repository::insert_user_sql());
         let mut user = User::new(&Some(&username), &Some(&text_password), role);
         let result = insert_user(&repo, &user).await;
         user = User::new(&Some(&username), &None, "");
@@ -173,8 +165,7 @@ mod tests {
         let username = String::from("foo@bar.com");
         let password = "$argon2id$v=19$m=19456,t=2,p=1$bnVMV1RsQVpxTks5c3hNQQ$r4g+fMtNBV5srD2zgiVsTU/8EkWREGgy6epi7Ux6d+c";
         let hashed_password = HashedPassword::new(password);
-        let sql = Repository::get_password_sql();
-        let repo = Repository::new(&test_pool, &sql);
+        let repo = Repository::new(&test_pool, &Repository::get_password_sql());
         let user = User::new(&Some(&username), &None, "");
         let result = get_password(&repo, &user).await;
         assert!(result.is_ok());
@@ -188,8 +179,7 @@ mod tests {
         let username = String::from("foo@bar.com");
         let password = "newSecretPassword";
         let text_password = TextPassword::new(password);
-        let sql = Repository::update_password_sql();
-        let repo = Repository::new(&test_pool, &sql);
+        let repo = Repository::new(&test_pool, &Repository::update_password_sql());
         let mut user = User::new(&Some(&username), &Some(&text_password), "");
         let result = update_password(&repo, &user).await;
         user = User::new(&Some(&username), &None, "");

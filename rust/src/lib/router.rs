@@ -2,65 +2,31 @@
 
 use salvo::{
     affix_state,
-    cors::{Cors, CorsHandler},
-    http::Method,
-    jwt_auth::{ConstDecoder, HeaderFinder, JwtAuth},
     logging::Logger,
     routing::Router,
 };
 
 use crate::{
-    auth::JwtClaims,
     env::Env,
     handler,
     mapbox::MapboxAccessToken,
+    middleware,
 };
 
-/// JWT authentication middleware handler.
-fn handle_jwt_auth(secret: &str) -> JwtAuth<JwtClaims, ConstDecoder> {
-    JwtAuth::new(ConstDecoder::from_secret(secret.as_bytes()))
-        .finders(vec![Box::new(HeaderFinder::new())])
-        .force_passed(true)
-}
-
-/// Create new CORS middleware handler.
-pub fn handle_cors() -> CorsHandler {
-    Cors::new()
-        .allow_origin(vec![
-            "https://www.geospatialweb.ca",
-            "http://localhost:4173",
-            "http://localhost:5173",
-            "http://localhost:3000",
-        ])
-        .allow_methods(vec![
-            Method::DELETE,
-            Method::GET,
-            Method::OPTIONS,
-            Method::PATCH,
-            Method::POST,
-        ])
-        .allow_headers(vec![
-            "Accept",
-            "Authorization",
-            "Content-Type",
-        ])
-        .into_handler()
-}
-
 /// Create new Router.
-pub fn new(env: &Env) -> Router {
+pub fn new(env: &'static Env) -> Router {
     Router::new()
-        .hoop(handle_cors())
+        .hoop(middleware::handle_cors())
         .hoop(Logger::new())
         .push(
             Router::with_path(&env.api_path_prefix)
-                .hoop(handle_jwt_auth(&env.jwt_secret))
+                .hoop(middleware::handle_jwt_auth(env))
                 .push(
                     Router::with_path(&env.get_geojson_endpoint)
                         .get(handler::handle_get_geojson_feature_collection))
                 .push(
                     Router::with_path(&env.get_mapbox_access_token_endpoint)
-                        .hoop(affix_state::inject(MapboxAccessToken::new(&env.mapbox_access_token)))
+                        .hoop(affix_state::inject(MapboxAccessToken::new(env)))
                         .get(handler::handle_get_mapbox_access_token))
                 .push(
                     Router::with_path(&env.get_user_endpoint)
@@ -92,23 +58,23 @@ pub fn new(env: &Env) -> Router {
 #[cfg(test)]
 mod tests {
     use salvo::{
-        http::StatusCode,
+        http::{Method, StatusCode},
         test::RequestBuilder,
     };
 
     use super::*;
     use crate::auth;
 
-    fn get_base_url(env: &Env) -> String {
+    fn get_base_url(env: &'static Env) -> String {
         format!("http://{}:{}", &env.server_host, &env.server_port)
     }
 
-    fn get_api_url(env: &Env) -> String {
+    fn get_api_url(env: &'static Env) -> String {
         let base_url = get_base_url(env);
         format!("{}{}", &base_url, &env.api_path_prefix)
     }
 
-    fn get_credentials_url(env: &Env) -> String {
+    fn get_credentials_url(env: &'static Env) -> String {
         let base_url = get_base_url(env);
         format!("{}{}", &base_url, &env.credentials_path_prefix)
     }
