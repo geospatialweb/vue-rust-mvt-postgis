@@ -55,7 +55,7 @@ services:
 
   postgis:
     container_name: postgis
-    image: postgis/postgis:16-3.5
+    image: postgis/postgis:16-3.5-alpine
     restart: unless-stopped
     env_file:
       - .env

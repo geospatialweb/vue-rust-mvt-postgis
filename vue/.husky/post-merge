@@ -1,2 +1,2 @@
 cd vue
-bun install
+npm i

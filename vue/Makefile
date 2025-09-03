@@ -1,23 +1,23 @@
 build:
-	@bun run build
+	@npm run build
 
 dev:
-	@bun run dev
+	@npm run dev
 
 prod:
-	@bun run prod
+	@npm run prod
 
 start:
-	@bun run start
+	@npm run start
 
 lint:
-	@bun run lint
+	@npm run lint
 
 stylelint:
-	@bun run stylelint
+	@npm run stylelint
 
 test:
-	@bun run test
+	@npm test
 
 test-watch:
-	@bun run test:watch
+	@npm run test:watch
