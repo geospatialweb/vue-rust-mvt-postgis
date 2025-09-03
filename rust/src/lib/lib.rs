@@ -4,6 +4,7 @@ pub mod geojson;
 pub mod handler;
 pub mod hash;
 pub mod mapbox;
+pub mod middleware;
 pub mod model;
 pub mod password;
 pub mod postgres;
