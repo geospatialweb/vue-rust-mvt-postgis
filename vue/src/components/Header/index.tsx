@@ -14,7 +14,7 @@ export default defineComponent({
           Geospatial Web
         </div>
         <div id="title" class={title} aria-labelledby="title">
-          Vue&ensp;TSX&ensp;&#45;&ensp;Rust&ensp;REST&thinsp;API&ensp;&#45;&ensp;MVT&ensp;Tile&thinsp;Server&ensp;&#45;&ensp;PostGIS
+          Vue&ensp;TSX&ensp;&#45;&ensp;Rust&ensp;REST&thinsp;API&ensp;&#45;&ensp;MVT&thinsp;&thinsp;Tile&thinsp;&thinsp;Server&ensp;&#45;&ensp;PostGIS
         </div>
         <div id="repo" class={repo} aria-labelledby="repo">
           <a
