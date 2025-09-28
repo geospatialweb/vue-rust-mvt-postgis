@@ -66,7 +66,7 @@ mod tests {
     use crate::auth;
 
     fn get_base_url(env: &'static Env) -> String {
-        format!("http://{}:{}", &env.server_host, &env.server_port)
+        format!("http://{}:{}", &env.dev_server_host, &env.server_port)
     }
 
     fn get_api_url(env: &'static Env) -> String {

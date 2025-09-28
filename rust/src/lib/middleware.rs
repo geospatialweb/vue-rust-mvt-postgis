@@ -13,7 +13,6 @@ pub fn handle_cors() -> CorsHandler {
             "https://www.geospatialweb.ca",
             "http://localhost:4173",
             "http://localhost:5173",
-            "http://localhost:3000",
         ])
         .allow_methods(vec![Method::DELETE, Method::GET, Method::PATCH, Method::POST])
         .allow_headers(vec!["Accept", "Authorization", "Content-Type"])
