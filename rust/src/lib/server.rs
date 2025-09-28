@@ -13,7 +13,7 @@ use tokio::signal::{
     self,
     unix::{self, SignalKind},
 };
-use tracing::{error, info};
+use tracing::info;
 
 use crate::{env::Env, middleware, router};
 
@@ -27,48 +27,34 @@ fn create_service(env: &'static Env) -> Service {
         )
 }
 
-/// Set server host with http request service.
-pub async fn set_server(env: &'static Env) -> ServerResult {
-    let host = format!("{}:{}", &env.server_host, &env.server_port);
-    let service = create_service(env);
-    if env.app_env == env.dev_env {
-        set_http_server(host, service).await?;
-    } else if env.app_env == env.prod_env {
-        set_https_server(host, service, &env.tls_cert, &env.tls_key).await?;
-    } else {
-        error!("app environment set incorrctly: {}", &env.app_env);
-    }
-    Ok(())
-}
-
 /// Set development HTTP/1.1 server.
-async fn set_http_server(host: String, service: Service) -> ServerResult {
-    let acceptor = TcpListener::new(host)
+pub async fn set_http_server(env: &'static Env, host: &str) -> ServerResult {
+    let acceptor = TcpListener::new(host.to_owned())
         .bind()
         .await;
     let server = Server::new(acceptor);
     tokio::spawn(listen_shutdown_signal(server.handle()));
     server
-        .serve(service)
+        .serve(create_service(env))
         .await;
     Ok(())
 }
 
 /// Set production HTTPS/1.1 server.
-async fn set_https_server(host: String, service: Service, tls_cert: &str, tls_key: &str) -> ServerResult {
+pub async fn set_https_server(env: &'static Env, host: &str, tls_cert: &str, tls_key: &str) -> ServerResult {
     let tls_config = RustlsConfig::new(
         Keycert::new()
             .cert_from_path(tls_cert)?
             .key_from_path(tls_key)?
     );
-    let acceptor = TcpListener::new(host)
+    let acceptor = TcpListener::new(host.to_owned())
         .rustls(tls_config)
         .bind()
         .await;
     let server = Server::new(acceptor);
     tokio::spawn(listen_shutdown_signal(server.handle()));
     server
-        .serve(service)
+        .serve(create_service(env))
         .await;
     Ok(())
 }
@@ -111,20 +97,18 @@ mod tests {
     #[tokio::test]
     async fn tls_cert_err() {
         let env = Env::get_env();
-        let host = format!("{}:{}", &env.server_host, &env.server_port);
-        let service = create_service(env);
+        let host = format!("{}:{}", &env.dev_server_host, &env.server_port);
         let tls_cert = "/etc/letsencrypt/fullchain.pem";
-        let result = set_https_server(host, service, tls_cert, &env.tls_key).await;
+        let result = set_https_server(env, &host, tls_cert, &env.tls_key).await;
         assert!(matches!(result, Err(_)));
     }
 
     #[tokio::test]
     async fn tls_key_err() {
         let env = Env::get_env();
-        let host = format!("{}:{}", &env.server_host, &env.server_port);
-        let service = create_service(env);
+        let host = format!("{}:{}", &env.dev_server_host, &env.server_port);
         let tls_key = "/etc/letsencrypt/privkey.pem";
-        let result = set_https_server(host, service, &env.tls_cert, tls_key).await;
+        let result = set_https_server(env, &host, &env.tls_cert, tls_key).await;
         assert!(matches!(result, Err(_)));
     }
 }
