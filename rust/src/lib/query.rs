@@ -3,15 +3,15 @@
 use sqlx::Row;
 
 use crate::{
+    error::ResponseError,
     geojson::JsonFeature,
     hash,
     model::User,
     password::HashedPassword,
     repository::Repository,
-    response::Error,
 };
 
-type QueryResult<T> = Result<T, Error>;
+type QueryResult<T> = Result<T, ResponseError>;
 
 /// Return vector of JsonFeature structs.
 pub async fn get_json_features(repo: &Repository) -> QueryResult<Vec<JsonFeature>> {

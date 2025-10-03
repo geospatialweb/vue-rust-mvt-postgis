@@ -10,20 +10,18 @@ use salvo::{
 
 use crate::{
     auth::{self, Jwt},
+    error::ResponseError::{self, JwtForbidden, JwtUnauthorized},
     hash,
     mapbox::MapboxAccessToken,
     model::{Layer, User},
     postgres::Postgres,
     query,
     repository::{QuerySQL, Repository},
-    response::{
-        Error::{self, JwtForbidden, JwtUnauthorized},
-        Payload,
-    },
+    response::Payload,
     validation,
 };
 
-type HandlerResult<T> = Result<Payload<T>, Error>;
+type HandlerResult<T> = Result<Payload<T>, ResponseError>;
 
 /// Return GeoJSON feature collection.
 #[handler]

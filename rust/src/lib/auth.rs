@@ -2,7 +2,9 @@ use chrono::{Duration, Utc};
 use jsonwebtoken::{EncodingKey, Header};
 use serde::{Deserialize, Serialize};
 
-use crate::{env::Env, response::Error};
+use crate::{env::Env, error::ResponseError};
+
+type JwtResult = Result<Jwt, ResponseError>;
 
 /// JWT struct with token and expiry fields.
 #[derive(Debug, PartialEq, Serialize)]
@@ -44,7 +46,7 @@ impl JwtClaims {
 }
 
 /// Return JWT HS256 token and expiry.
-pub fn create_jwt(username: &str, role: &str) -> Result<Jwt, Error> {
+pub fn create_jwt(username: &str, role: &str) -> JwtResult {
     let env = Env::get_env();
     let minutes = env.jwt_expiry.parse::<i64>()?;
     let jwt_expiry = (Utc::now() + Duration::minutes(minutes)).timestamp();

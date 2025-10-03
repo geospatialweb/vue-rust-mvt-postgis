@@ -1,7 +1,7 @@
 #![cfg_attr(rustfmt, rustfmt_skip)]
 
 use salvo::{
-    Error, Listener, Service,
+    Listener, Service,
     catcher::Catcher,
     conn::{
         TcpListener,
@@ -15,9 +15,9 @@ use tokio::signal::{
 };
 use tracing::info;
 
-use crate::{env::Env, middleware, router};
+use crate::{env::Env, error::AppError, middleware, router};
 
-type ServerResult = Result<(), Error>;
+type ServerResult = Result<(), AppError>;
 
 /// Create http request service.
 fn create_service(env: &'static Env) -> Service {

@@ -1,11 +1,11 @@
 use garde::Validate;
 
 use crate::{
+    error::ResponseError::{self, LayerValidation, RoleValidation, UserValidation},
     model::{Layer, User},
-    response::Error::{self, LayerValidation, RoleValidation, UserValidation},
 };
 
-type ValidationResult = Result<(), Error>;
+type ValidationResult = Result<(), ResponseError>;
 
 /// Validate layer query params with `garde` field constraints in Layer struct.
 pub fn validate_layer(layer: &Layer) -> ValidationResult {

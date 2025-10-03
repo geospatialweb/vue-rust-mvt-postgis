@@ -1,6 +1,10 @@
-use sqlx::{Error, PgPool};
+use sqlx::PgPool;
 use std::sync::OnceLock;
 use tracing::info;
+
+use crate::error::AppError;
+
+type PostgresResult = Result<(), AppError>;
 
 static POOL: OnceLock<PgPool> = OnceLock::new();
 
@@ -14,7 +18,7 @@ impl Postgres {
     }
 
     /// Set Postgres pool connection as a static POOL.
-    pub async fn set_pool(dsn: &str) -> Result<(), Error> {
+    pub async fn set_pool(dsn: &str) -> PostgresResult {
         let pool = PgPool::connect(dsn).await?;
         POOL.set(pool).ok();
         info!("postgres pool connection ok");

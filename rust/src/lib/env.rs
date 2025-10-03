@@ -1,7 +1,10 @@
-use envy::Error;
 use serde::Deserialize;
 use std::sync::OnceLock;
 use tracing::info;
+
+use crate::error::AppError;
+
+type EnvResult = Result<(), AppError>;
 
 static ENV: OnceLock<Env> = OnceLock::new();
 
@@ -47,7 +50,7 @@ impl Env {
     }
 
     /// Deserialize .env file in root dir into Env struct and set static ENV.
-    pub fn set_env() -> Result<(), Error> {
+    pub fn set_env() -> EnvResult {
         let env = envy::from_env::<Self>()?;
         ENV.set(env).ok();
         info!("env ok");

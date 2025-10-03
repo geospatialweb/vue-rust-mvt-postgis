@@ -1,32 +1,40 @@
-use dotenvy::dotenv;
 use tracing::error;
 
-use lib::{env::Env, postgres::Postgres, server};
+use lib::{env::Env, error::AppError, postgres::Postgres, server};
+
+type AppResult = Result<(), AppError>;
 
 #[tokio::main]
-async fn main() {
+async fn main() -> AppResult {
     tracing_subscriber::fmt().init();
-    if let Err(err) = dotenv() {
-        return error!("dotenv error: {}", &err);
-    }
-    if let Err(err) = Env::set_env() {
-        return error!("env error: {}", &err);
-    }
+    set_env()?;
+    set_pool().await?;
+    set_server().await?;
+    Ok(())
+}
+
+fn set_env() -> AppResult {
+    dotenvy::dotenv()?;
+    Env::set_env()?;
+    Ok(())
+}
+
+async fn set_pool() -> AppResult {
     let env = Env::get_env();
-    if let Err(err) = Postgres::set_pool(&env.postgres_dsn).await {
-        return error!("postgres error: {}", &err);
-    }
+    Postgres::set_pool(&env.postgres_dsn).await?;
+    Ok(())
+}
+
+async fn set_server() -> AppResult {
+    let env = Env::get_env();
     if env.app_env == env.dev_env {
         let host = format!("{}:{}", &env.dev_server_host, &env.server_port);
-        if let Err(err) = server::set_http_server(env, &host).await {
-            return error!("http server error: {}", &err);
-        }
+        server::set_http_server(env, &host).await?;
     } else if env.app_env == env.prod_env {
         let host = format!("{}:{}", &env.prod_server_host, &env.server_port);
-        if let Err(err) = server::set_https_server(env, &host, &env.tls_cert, &env.tls_key).await {
-            return error!("https server error: {}", &err);
-        }
+        server::set_https_server(env, &host, &env.tls_cert, &env.tls_key).await?;
     } else {
-        return error!("app environment set incorrctly: {}", &env.app_env);
+        error!("app environment set incorrctly: {}", &env.app_env);
     }
+    Ok(())
 }
