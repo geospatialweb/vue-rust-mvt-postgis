@@ -2,6 +2,7 @@
 
 use salvo::{
     affix_state,
+    catch_panic::CatchPanic,
     logging::Logger,
     routing::Router,
 };
@@ -16,42 +17,40 @@ use crate::{
 /// Create new Router.
 pub fn new(env: &'static Env) -> Router {
     Router::new()
+        .hoop(CatchPanic::new())
         .hoop(middleware::handle_cors())
+        .hoop(middleware::handle_response_header)
         .hoop(Logger::new())
         .push(
-            Router::with_path(&env.api_path_prefix)
-                .hoop(middleware::handle_jwt_auth(env))
+            Router::with_hoop(middleware::handle_jwt_auth(env.jwt_secret.as_bytes()))
                 .push(
-                    Router::with_path(&env.get_geojson_endpoint)
-                        .get(handler::handle_get_geojson_feature_collection))
+                    Router::with_path(&env.admin_path_prefix)
+                        .push(Router::with_path(&env.delete_user_endpoint)
+                            .delete(handler::handle_delete_user))
+                        .push(Router::with_path(&env.get_user_endpoint)
+                            .get(handler::handle_get_user))
+                        .push(Router::with_path(&env.update_password_endpoint)
+                            .patch(handler::handle_update_password)),
+                )
                 .push(
-                    Router::with_path(&env.get_mapbox_access_token_endpoint)
-                        .hoop(affix_state::inject(MapboxAccessToken::new(env)))
-                        .get(handler::handle_get_mapbox_access_token))
-                .push(
-                    Router::with_path(&env.get_user_endpoint)
-                        .get(handler::handle_get_user))
-                .push(
-                    Router::with_path(&env.delete_user_endpoint)
-                        .delete(handler::handle_delete_user))
-                .push(
-                    Router::with_path(&env.update_password_endpoint)
-                        .patch(handler::handle_update_password)),
+                    Router::with_path(&env.api_path_prefix)
+                        .push(Router::with_path(&env.get_geojson_endpoint)
+                            .get(handler::handle_get_geojson_feature_collection))
+                        .push(Router::with_path(&env.get_mapbox_access_token_endpoint)
+                            .hoop(affix_state::inject(MapboxAccessToken::new(&env.mapbox_access_token)))
+                            .get(handler::handle_get_mapbox_access_token)),
+                )
         )
         .push(
             Router::with_path(&env.credentials_path_prefix)
-                .push(
-                    Router::with_path(&env.get_jwt_endpoint)
-                        .get(handler::handle_get_jwt))
-                .push(
-                    Router::with_path(&env.login_endpoint)
-                        .get(handler::handle_login))
-                .push(
-                    Router::with_path(&env.register_endpoint)
-                        .post(handler::handle_register))
-                .push(
-                    Router::with_path(&env.validate_user_endpoint)
-                        .get(handler::handle_validate_user)),
+                .push(Router::with_path(&env.get_jwt_endpoint)
+                    .get(handler::handle_get_jwt))
+                .push(Router::with_path(&env.login_endpoint)
+                    .get(handler::handle_login))
+                .push(Router::with_path(&env.register_endpoint)
+                    .post(handler::handle_register))
+                .push(Router::with_path(&env.validate_user_endpoint)
+                    .get(handler::handle_validate_user)),
         )
 }
 
@@ -67,6 +66,11 @@ mod tests {
 
     fn get_base_url(env: &'static Env) -> String {
         format!("http://{}:{}", &env.dev_server_host, &env.server_port)
+    }
+
+    fn get_admin_url(env: &'static Env) -> String {
+        let base_url = get_base_url(env);
+        format!("{}{}", &base_url, &env.admin_path_prefix)
     }
 
     fn get_api_url(env: &'static Env) -> String {
@@ -198,7 +202,7 @@ mod tests {
         let jwt_token = create_jwt_token();
         let username = "foo@bar.com";
         let role = "user";
-        let url = format!("{}{}", &get_api_url(env), &env.get_user_endpoint);
+        let url = format!("{}{}", &get_admin_url(env), &env.get_user_endpoint);
         let res = RequestBuilder::new(&url, Method::GET)
             .bearer_auth(&jwt_token)
             .queries([("username", username), ("role", role)])
@@ -215,7 +219,7 @@ mod tests {
         let jwt_token = create_jwt_token();
         let username = "bar@foo.com";
         let role = "user";
-        let url = format!("{}{}", &get_api_url(env), &env.get_user_endpoint);
+        let url = format!("{}{}", &get_admin_url(env), &env.get_user_endpoint);
         let res = RequestBuilder::new(&url, Method::GET)
             .bearer_auth(&jwt_token)
             .queries([("username", username), ("role", role)])
@@ -231,7 +235,7 @@ mod tests {
         let router = new(env);
         let jwt_token = create_jwt_token();
         let body = r#"{"username":"foo@bar.com","password":"newSecretPassword","role":"user"}"#;
-        let url = format!("{}{}", &get_api_url(env), &env.update_password_endpoint);
+        let url = format!("{}{}", &get_admin_url(env), &env.update_password_endpoint);
         let res = RequestBuilder::new(&url, Method::PATCH)
             .bearer_auth(&jwt_token)
             .raw_json(body)
@@ -247,7 +251,7 @@ mod tests {
         let router = new(env);
         let jwt_token = create_jwt_token();
         let body = r#"{"username":"bar@foo.com","password":"newSecretPassword","role":"user"}"#;
-        let url = format!("{}{}", &get_api_url(env), &env.update_password_endpoint);
+        let url = format!("{}{}", &get_admin_url(env), &env.update_password_endpoint);
         let res = RequestBuilder::new(&url, Method::PATCH)
             .bearer_auth(&jwt_token)
             .raw_json(body)
@@ -264,7 +268,7 @@ mod tests {
         let jwt_token = create_jwt_token();
         let username = "foo@bar.com";
         let role = "user";
-        let url = format!("{}{}", &get_api_url(env), &env.delete_user_endpoint);
+        let url = format!("{}{}", &get_admin_url(env), &env.delete_user_endpoint);
         let res = RequestBuilder::new(&url, Method::DELETE)
             .bearer_auth(&jwt_token)
             .queries([("username", username), ("role", role)])
@@ -281,7 +285,7 @@ mod tests {
         let jwt_token = create_jwt_token();
         let username = "bar@foo.com";
         let role = "user";
-        let url = format!("{}{}", &get_api_url(env), &env.delete_user_endpoint);
+        let url = format!("{}{}", &get_admin_url(env), &env.delete_user_endpoint);
         let res = RequestBuilder::new(&url, Method::DELETE)
             .bearer_auth(&jwt_token)
             .queries([("username", username), ("role", role)])
