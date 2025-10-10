@@ -1,12 +1,12 @@
 use salvo::{
     Scribe,
-    http::{HeaderValue, Response, StatusCode, header},
+    http::{Response, StatusCode},
 };
 use serde::Serialize;
 use serde_json::json;
 
 /// Payload data generic types.
-#[derive(Serialize)]
+#[derive(Debug, PartialEq, Serialize)]
 #[serde(untagged)]
 pub enum PayloadType<T> {
     Type(T),
@@ -14,12 +14,14 @@ pub enum PayloadType<T> {
 
 impl<T> From<T> for PayloadType<T> {
     /// Convert source type into Payload generic type <T>.
+    #[inline]
     fn from(r#type: T) -> Self {
         PayloadType::Type(r#type)
     }
 }
 
 /// Response PayloadType<T> data and status code.
+#[derive(Debug, PartialEq)]
 pub struct Payload<T> {
     data: PayloadType<T>,
     status_code: StatusCode,
@@ -27,6 +29,7 @@ pub struct Payload<T> {
 
 impl<T> Payload<T> {
     /// Create new Payload.
+    #[inline]
     pub fn new(data: PayloadType<T>, status_code: StatusCode) -> Self {
         Self { data, status_code }
     }
@@ -34,11 +37,28 @@ impl<T> Payload<T> {
 
 #[rustfmt::skip]
 impl<T: Serialize> Scribe for Payload<T> {
-    /// Set response header & status code and write Payload data.
+    /// Set response status code and write Payload data.
+    #[inline]
     fn render(self, res: &mut Response) {
-        res.headers_mut()
-           .insert(header::CONTENT_TYPE, HeaderValue::from_static("application/json"));
         res.status_code(self.status_code)
            .render(json!(&self.data).to_string());
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::model::User;
+
+    #[test]
+    fn new_payload() {
+        let username = String::from("foo@bar.com");
+        let user = User::new(&Some(&username), &None, "");
+        let payload = Payload {
+            data: PayloadType::Type(user.clone()),
+            status_code: StatusCode::OK,
+        };
+        let result = Payload::new(user.into(), StatusCode::OK);
+        assert_eq!(result, payload);
     }
 }
