@@ -7,15 +7,6 @@ check:
 clippy:
 	@cargo clippy
 
-coverage:
-	@cargo llvm-cov -j=1
-
-coverage_report_browser:
-	@cargo llvm-cov --open
-
-coverage_report_stdout:
-	@cargo llvm-cov report
-
 docker:
 	@docker compose up -d
 
@@ -30,6 +21,15 @@ run:
 
 test:
 	@cargo test --lib -- --test-threads=1
+
+test_coverage:
+	@cargo llvm-cov -j=1
+
+test_coverage_html:
+	@cargo llvm-cov --open
+
+test_coverage_report:
+	@cargo llvm-cov report
 
 update:
 	@cargo update --verbose

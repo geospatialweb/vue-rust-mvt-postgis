@@ -69,7 +69,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn auth_create_jwt_ok() {
+    async fn create_jwt_ok() {
         test_init().await;
         let role = String::from("user");
         let username = String::from("foo@bar.com");
@@ -78,7 +78,7 @@ mod tests {
     }
 
     #[test]
-    fn auth_new_jwt() {
+    fn new_jwt() {
         let minutes = 30;
         let expiry = minutes as usize;
         let token = String::from("eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJleHAiOjE3Mzg4NzE0NzMsImlzcyI6Imdlb3NwYXRpYWx3ZWIuY2EiLCJyb2xlcyI6InVzZXIiLCJzdWIiOiJmb29AYmFyLmNvbSJ9.9yzeOAb8R8z8woQSi44NXtKS2uZhBQ7qOnAqmg5XYTo");
@@ -91,7 +91,7 @@ mod tests {
     }
 
     #[test]
-    fn auth_new_jwt_claims() {
+    fn new_jwt_claims() {
         let minutes = 30;
         let expiry = (Utc::now() + Duration::minutes(minutes)).timestamp() as usize;
         let issuer = String::from("bar.com");

@@ -89,7 +89,7 @@ mod tests {
     use super::*;
 
     #[tokio::test]
-    async fn tls_cert_err() {
+    async fn cert_err() {
         let env = Env::get_env();
         let cert = String::from("/etc/letsencrypt/fullchain.pem");
         let result = set_https_server(env, &cert, &env.key).await;
@@ -97,7 +97,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn tls_key_err() {
+    async fn key_err() {
         let env = Env::get_env();
         let key = String::from("/etc/letsencrypt/privkey.pem");
         let result = set_https_server(env, &env.cert, &key).await;

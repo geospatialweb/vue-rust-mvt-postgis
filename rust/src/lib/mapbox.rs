@@ -20,7 +20,7 @@ mod tests {
     use crate::env::Env;
 
     #[test]
-    fn get_new_mapbox_access_token() {
+    fn new_mapbox_access_token() {
         let env = Env::get_env();
         let token = String::from("pk.abc123");
         let mapbox_access_token = MapboxAccessToken { token };

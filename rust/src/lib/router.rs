@@ -84,9 +84,9 @@ mod tests {
     }
 
     fn create_jwt_token() -> String {
-        let role = "user";
-        let username = "foo@bar.com";
-        let jwt = auth::create_jwt(username, role).unwrap();
+        let role = String::from("user");
+        let username = String::from("foo@bar.com");
+        let jwt = auth::create_jwt(&username, &role).unwrap();
         jwt.jwt_token
     }
 
@@ -94,10 +94,10 @@ mod tests {
     async fn a_register_endpoint_err() {
         let env = Env::get_env();
         let router = new(env);
-        let body = r#"{"username":"foo@bar.com","password":"secretPassword","role":"user"}"#;
+        let body = String::from(r#"{"username":"foo@bar.com","password":"secretPassword","role":"user"}"#);
         let url = format!("{}{}", &get_credentials_url(env), &env.register_endpoint);
         let res = RequestBuilder::new(&url, Method::POST)
-            .raw_json(body)
+            .raw_json(&body)
             .send(router)
             .await;
         let status_code = res.status_code.unwrap();
@@ -108,10 +108,10 @@ mod tests {
     async fn b_register_endpoint_ok() {
         let env = Env::get_env();
         let router = new(env);
-        let body = r#"{"username":"foo@bar.com","password":"secretPassword","role":"user"}"#;
+        let body = String::from(r#"{"username":"foo@bar.com","password":"secretPassword","role":"user"}"#);
         let url = format!("{}{}", &get_credentials_url(env), &env.register_endpoint);
         let res = RequestBuilder::new(&url, Method::POST)
-            .raw_json(body)
+            .raw_json(&body)
             .send(router)
             .await;
         let status_code = res.status_code.unwrap();
@@ -122,11 +122,11 @@ mod tests {
     async fn c_validate_user_endpoint_ok() {
         let env = Env::get_env();
         let router = new(env);
-        let username = "foo@bar.com";
-        let role = "user";
+        let username = String::from("foo@bar.com");
+        let role = String::from("user");
         let url = format!("{}{}", &get_credentials_url(env), &env.validate_user_endpoint);
         let res = RequestBuilder::new(&url, Method::GET)
-            .queries([("username", username), ("role", role)])
+            .queries([("username", &username), ("role", &role)])
             .send(router)
             .await;
         let status_code = res.status_code.unwrap();
@@ -137,11 +137,11 @@ mod tests {
     async fn d_validate_user_endpoint_err() {
         let env = Env::get_env();
         let router = new(env);
-        let username = "bar@foo.com";
-        let role = "user";
+        let username = String::from("bar@foo.com");
+        let role = String::from("user");
         let url = format!("{}{}", &get_credentials_url(env), &env.validate_user_endpoint);
         let res = RequestBuilder::new(&url, Method::GET)
-            .queries([("username", username), ("role", role)])
+            .queries([("username", &username), ("role", &role)])
             .send(router)
             .await;
         let status_code = res.status_code.unwrap();
@@ -152,12 +152,12 @@ mod tests {
     async fn e_login_endpoint_ok() {
         let env = Env::get_env();
         let router = new(env);
-        let username = "foo@bar.com";
-        let password = "secretPassword";
-        let role = "user";
+        let username = String::from("foo@bar.com");
+        let password = String::from("secretPassword");
+        let role = String::from("user");
         let url = format!("{}{}", &get_credentials_url(env), &env.login_endpoint);
         let res = RequestBuilder::new(&url, Method::GET)
-            .queries([("username", username), ("password", password), ("role", role)])
+            .queries([("username", &username), ("password", &password), ("role", &role)])
             .send(router)
             .await;
         let status_code = res.status_code.unwrap();
@@ -168,12 +168,12 @@ mod tests {
     async fn f_login_endpoint_err() {
         let env = Env::get_env();
         let router = new(env);
-        let username = "bar@foo.com";
-        let password = "secretPassword";
-        let role = "user";
+        let username = String::from("bar@foo.com");
+        let password = String::from("secretPassword");
+        let role = String::from("user");
         let url = format!("{}{}", &get_credentials_url(env), &env.login_endpoint);
         let res = RequestBuilder::new(&url, Method::GET)
-            .queries([("username", username), ("password", password), ("role", role)])
+            .queries([("username", &username), ("password", &password), ("role", &role)])
             .send(router)
             .await;
         let status_code = res.status_code.unwrap();
@@ -184,11 +184,11 @@ mod tests {
     async fn g_get_jwt_ok() {
         let env = Env::get_env();
         let router = new(env);
-        let username = "foo@bar.com";
-        let role = "user";
+        let username = String::from("foo@bar.com");
+        let role = String::from("user");
         let url = format!("{}{}", &get_credentials_url(env), &env.get_jwt_endpoint);
         let res = RequestBuilder::new(&url, Method::GET)
-            .queries([("username", username), ("role", role)])
+            .queries([("username", &username), ("role", &role)])
             .send(router)
             .await;
         let status_code = res.status_code.unwrap();
@@ -200,12 +200,12 @@ mod tests {
         let env = Env::get_env();
         let router = new(env);
         let jwt_token = create_jwt_token();
-        let username = "foo@bar.com";
-        let role = "user";
+        let username = String::from("foo@bar.com");
+        let role = String::from("user");
         let url = format!("{}{}", &get_admin_url(env), &env.get_user_endpoint);
         let res = RequestBuilder::new(&url, Method::GET)
             .bearer_auth(&jwt_token)
-            .queries([("username", username), ("role", role)])
+            .queries([("username", &username), ("role", &role)])
             .send(router)
             .await;
         let status_code = res.status_code.unwrap();
@@ -217,12 +217,12 @@ mod tests {
         let env = Env::get_env();
         let router = new(env);
         let jwt_token = create_jwt_token();
-        let username = "bar@foo.com";
-        let role = "user";
+        let username = String::from("bar@foo.com");
+        let role = String::from("user");
         let url = format!("{}{}", &get_admin_url(env), &env.get_user_endpoint);
         let res = RequestBuilder::new(&url, Method::GET)
             .bearer_auth(&jwt_token)
-            .queries([("username", username), ("role", role)])
+            .queries([("username", &username), ("role", &role)])
             .send(router)
             .await;
         let status_code = res.status_code.unwrap();
@@ -234,11 +234,11 @@ mod tests {
         let env = Env::get_env();
         let router = new(env);
         let jwt_token = create_jwt_token();
-        let body = r#"{"username":"foo@bar.com","password":"newSecretPassword","role":"user"}"#;
+        let body = String::from(r#"{"username":"foo@bar.com","password":"newSecretPassword","role":"user"}"#);
         let url = format!("{}{}", &get_admin_url(env), &env.update_password_endpoint);
         let res = RequestBuilder::new(&url, Method::PATCH)
             .bearer_auth(&jwt_token)
-            .raw_json(body)
+            .raw_json(&body)
             .send(router)
             .await;
         let status_code = res.status_code.unwrap();
@@ -250,11 +250,11 @@ mod tests {
         let env = Env::get_env();
         let router = new(env);
         let jwt_token = create_jwt_token();
-        let body = r#"{"username":"bar@foo.com","password":"newSecretPassword","role":"user"}"#;
+        let body = String::from(r#"{"username":"bar@foo.com","password":"newSecretPassword","role":"user"}"#);
         let url = format!("{}{}", &get_admin_url(env), &env.update_password_endpoint);
         let res = RequestBuilder::new(&url, Method::PATCH)
             .bearer_auth(&jwt_token)
-            .raw_json(body)
+            .raw_json(&body)
             .send(router)
             .await;
         let status_code = res.status_code.unwrap();
@@ -266,12 +266,12 @@ mod tests {
         let env = Env::get_env();
         let router = new(env);
         let jwt_token = create_jwt_token();
-        let username = "foo@bar.com";
-        let role = "user";
+        let username = String::from("foo@bar.com");
+        let role = String::from("user");
         let url = format!("{}{}", &get_admin_url(env), &env.delete_user_endpoint);
         let res = RequestBuilder::new(&url, Method::DELETE)
             .bearer_auth(&jwt_token)
-            .queries([("username", username), ("role", role)])
+             .queries([("username", &username), ("role", &role)])
             .send(router)
             .await;
         let status_code = res.status_code.unwrap();
@@ -283,12 +283,12 @@ mod tests {
         let env = Env::get_env();
         let router = new(env);
         let jwt_token = create_jwt_token();
-        let username = "bar@foo.com";
-        let role = "user";
+        let username = String::from("bar@foo.com");
+        let role = String::from("user");
         let url = format!("{}{}", &get_admin_url(env), &env.delete_user_endpoint);
         let res = RequestBuilder::new(&url, Method::DELETE)
             .bearer_auth(&jwt_token)
-            .queries([("username", username), ("role", role)])
+            .queries([("username", &username), ("role", &role)])
             .send(router)
             .await;
         let status_code = res.status_code.unwrap();
@@ -300,13 +300,13 @@ mod tests {
         let env = Env::get_env();
         let router = new(env);
         let jwt_token = create_jwt_token();
-        let columns = "name,description,geom";
-        let table = "office";
-        let role = "user";
+        let columns = String::from("name,description,geom");
+        let table = String::from("office");
+        let role = String::from("user");
         let url = format!("{}{}", &get_api_url(env), &env.get_geojson_endpoint);
         let res = RequestBuilder::new(&url, Method::GET)
             .bearer_auth(&jwt_token)
-            .queries([("columns", columns), ("table", table), ("role", role)])
+            .queries([("columns", &columns), ("table", &table), ("role", &role)])
             .send(router)
             .await;
         let status_code = res.status_code.unwrap();
@@ -318,13 +318,13 @@ mod tests {
         let env = Env::get_env();
         let router = new(env);
         let jwt_token = create_jwt_token();
-        let columns = "name,description,geom";
-        let table = "offices";
-        let role = "user";
+        let columns = String::from("name,description,geom");
+        let table = String::from("offices");
+        let role = String::from("user");
         let url = format!("{}{}", &get_api_url(env), &env.get_geojson_endpoint);
         let res = RequestBuilder::new(&url, Method::GET)
             .bearer_auth(&jwt_token)
-            .queries([("columns", columns), ("table", table), ("role", role)])
+            .queries([("columns", &columns), ("table", &table), ("role", &role)])
             .send(router)
             .await;
         let status_code = res.status_code.unwrap();
@@ -336,11 +336,11 @@ mod tests {
         let env = Env::get_env();
         let router = new(env);
         let jwt_token = create_jwt_token();
-        let role = "user";
+        let role = String::from("user");
         let url = format!("{}{}", &get_api_url(env), &env.get_mapbox_access_token_endpoint);
         let res = RequestBuilder::new(&url, Method::GET)
             .bearer_auth(&jwt_token)
-            .queries([("role", role)])
+            .queries([("role", &role)])
             .send(router)
             .await;
         let status_code = res.status_code.unwrap();
@@ -364,9 +364,9 @@ mod tests {
         let env = Env::get_env();
         let router = new(env);
         let url = format!("{}{}", &get_api_url(env), &env.get_mapbox_access_token_endpoint);
-        let expired_token = "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJleHAiOjE3Mzg4NzE0NzMsImlzcyI6Imdlb3NwYXRpYWx3ZWIuY2EiLCJyb2xlcyI6InVzZXIiLCJzdWIiOiJmb29AYmFyLmNvbSJ9.9yzeOAb8R8z8woQSi44NXtKS2uZhBQ7qOnAqmg5XYTo";
+        let expired_token = String::from("eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJleHAiOjE3Mzg4NzE0NzMsImlzcyI6Imdlb3NwYXRpYWx3ZWIuY2EiLCJyb2xlcyI6InVzZXIiLCJzdWIiOiJmb29AYmFyLmNvbSJ9.9yzeOAb8R8z8woQSi44NXtKS2uZhBQ7qOnAqmg5XYTo");
         let res = RequestBuilder::new(&url, Method::GET)
-            .bearer_auth(expired_token)
+            .bearer_auth(&expired_token)
             .send(router)
             .await;
         let status_code = res.status_code.unwrap();
@@ -378,9 +378,9 @@ mod tests {
         let env = Env::get_env();
         let router = new(env);
         let url = format!("{}{}", &get_api_url(env), &env.get_mapbox_access_token_endpoint);
-        let invalid_token = "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJleHAiOjE3Mzg4NzE0NzMsImlzcyI6Imdlb3NwYXRpYWx3ZWIuY2EiLCJyb2xlcyI6InVzZXIiLCJzdWIiOiJmb29AYmFyLmNvbSJ9.9yzeOAb8R8z8woQSi44NXtKS2uZhBQ7qOnAqmg5XYTo";
+        let invalid_token = String::from("eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJleHAiOjE3Mzg4NzE0NzMsImlzcyI6Imdlb3NwYXRpYWx3ZWIuY2EiLCJyb2xlcyI6InVzZXIiLCJzdWIiOiJmb29AYmFyLmNvbSJ9.9yzeOAb8R8z8woQSi44NXtKS2uZhBQ7qOnAqmg5XYTo");
         let res = RequestBuilder::new(&url, Method::GET)
-            .bearer_auth(invalid_token)
+            .bearer_auth(&invalid_token)
             .send(router)
             .await;
         let status_code = res.status_code.unwrap();

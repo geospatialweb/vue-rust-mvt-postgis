@@ -37,7 +37,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn generate_hashed_password_from_password_ok() {
+    fn generate_hashed_password_ok() {
         let password = "secretPassword";
         let text_password = TextPassword::new(password);
         let result = generate_hashed_password(&text_password);
@@ -45,7 +45,7 @@ mod tests {
     }
 
     #[test]
-    fn verify_password_and_hashed_password_ok() {
+    fn verify_hashed_password_and_password_ok() {
         let password = "secretPassword";
         let text_password = TextPassword::new(password);
         let hashed_password = generate_hashed_password(&text_password).unwrap();
@@ -54,7 +54,7 @@ mod tests {
     }
 
     #[test]
-    fn verify_password_and_hashed_password_err() {
+    fn verify_hashed_password_and_password_err() {
         let password = "secretPassword";
         let text_password = TextPassword::new(password);
         let hashed_password = "$2b$12$OaGlXlV/drI7Zdf4kX32YOU6OZIO9I4hWWkx/TNybgI9tBsP/6EM6";

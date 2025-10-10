@@ -70,7 +70,7 @@ mod tests {
     }
 
     #[test]
-    fn create_geojson_feature_collection_ok() {
+    fn create_feature_collection_ok() {
         let feature = create_feature();
         let json_features = vec![JsonFeature::new(&feature)];
         let fc = String::from(r#"{"features":[{"geometry":{"coordinates":[-76.011422,44.384362],"type":"Point"},"properties":{"description":"19 Reynolds Road, Lansdowne, ON. Open Monday to Friday 8:30am - 4:30pm","name":"Frontenac Arch Biosphere Office"},"type":"Feature"}],"type":"FeatureCollection"}"#);
@@ -81,7 +81,7 @@ mod tests {
     }
 
     #[test]
-    fn create_geojson_feature_collection_no_features() {
+    fn create_feature_collection_no_features() {
         let json_features = vec![];
         let expected_fc = FeatureCollection {
             bbox: None,
