@@ -3,7 +3,7 @@ import '@testing-library/jest-dom/vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { Container } from 'typedi'
 
-import { ApiService, CredentialsService } from '@/services'
+import { AdminService, CredentialsService } from '@/services'
 import { testData } from '@/test'
 
 import type { ICredentialsState, IJwtState } from '@/interfaces'
@@ -27,7 +27,7 @@ beforeAll(async (): Promise<void> => {
 
 afterAll(async (): Promise<void> => {
   const { credentials } = testData as { credentials: ICredentialsState },
-    { deleteUser } = Container.get(ApiService)
+    { deleteUser } = Container.get(AdminService)
   await deleteUser(credentials, window.jwtToken)
 })
 

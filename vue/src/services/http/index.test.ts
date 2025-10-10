@@ -1,7 +1,7 @@
 import { Container } from 'typedi'
 
 import { Endpoint, EndpointPrefix } from '@/enums'
-import { ApiService, CredentialsService, HttpService } from '@/services'
+import { AdminService, CredentialsService, HttpService } from '@/services'
 import { testData } from '@/test'
 
 import type { ICredentialsState } from '@/interfaces'
@@ -18,13 +18,13 @@ describe('HttpService test suite 1', (): void => {
   })
 
   afterEach(async (): Promise<void> => {
-    const { deleteUser } = Container.get(ApiService)
+    const { deleteUser } = Container.get(AdminService)
     await deleteUser(credentials, window.jwtToken)
   })
 
   test('get method should be called with a return', async (): Promise<void> => {
-    const query = <HttpRequest>{ params: { username, role } },
-      endpoint = `${EndpointPrefix.Api}${Endpoint.GetUser}`,
+    const query = <HttpRequest>{ params: { role } },
+      endpoint = `${EndpointPrefix.Api}${Endpoint.GetMapboxAccessToken}`,
       spy = vi.spyOn(httpService, 'get')
     await httpService.get(endpoint, query, window.jwtToken)
     expect(spy).toBeCalled()
@@ -34,7 +34,7 @@ describe('HttpService test suite 1', (): void => {
 
   test('patch method should be called with a return', async (): Promise<void> => {
     const body = <HttpRequest>{ username, password, role },
-      endpoint = `${EndpointPrefix.Api}${Endpoint.UpdatePassword}`,
+      endpoint = `${EndpointPrefix.Admin}${Endpoint.UpdatePassword}`,
       spy = vi.spyOn(httpService, 'patch')
     await httpService.patch(endpoint, body, window.jwtToken)
     expect(spy).toBeCalled()
@@ -56,7 +56,7 @@ describe('HttpService test suite 2', (): void => {
 
   test('delete method should be called with a return', async (): Promise<void> => {
     const query = <HttpRequest>{ params: { username, role } },
-      endpoint = `${EndpointPrefix.Api}${Endpoint.DeleteUser}`,
+      endpoint = `${EndpointPrefix.Admin}${Endpoint.DeleteUser}`,
       spy = vi.spyOn(httpService, 'delete')
     await httpService.delete(endpoint, query, window.jwtToken)
     expect(spy).toBeCalled()

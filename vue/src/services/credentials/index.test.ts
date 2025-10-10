@@ -1,7 +1,7 @@
 import { Container } from 'typedi'
 
 import { ICredentialsState } from '@/interfaces'
-import { ApiService, CredentialsService } from '@/services'
+import { AdminService, CredentialsService } from '@/services'
 import { testData } from '@/test'
 
 const { credentials } = testData as { credentials: ICredentialsState },
@@ -38,7 +38,7 @@ describe('CredentialsService test suite 2', (): void => {
   })
 
   afterEach(async (): Promise<void> => {
-    const { deleteUser } = Container.get(ApiService)
+    const { deleteUser } = Container.get(AdminService)
     await deleteUser(credentials, window.jwtToken)
   })
 
@@ -60,7 +60,7 @@ describe('CredentialsService test suite 2', (): void => {
 
 describe('CredentialsService test suite 3', (): void => {
   afterEach(async (): Promise<void> => {
-    const { deleteUser } = Container.get(ApiService)
+    const { deleteUser } = Container.get(AdminService)
     await deleteUser(credentials, window.jwtToken)
   })
 

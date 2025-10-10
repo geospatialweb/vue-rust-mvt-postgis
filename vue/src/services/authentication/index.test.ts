@@ -1,6 +1,6 @@
 import { Container } from 'typedi'
 
-import { ApiService, AuthenticationService, CredentialsService } from '@/services'
+import { AdminService, AuthenticationService, CredentialsService } from '@/services'
 import { testData } from '@/test'
 
 import type { ICredentialsState } from '@/interfaces'
@@ -14,7 +14,7 @@ describe('AuthenticationService test suite', (): void => {
   })
 
   afterEach(async (): Promise<void> => {
-    const { deleteUser } = Container.get(ApiService)
+    const { deleteUser } = Container.get(AdminService)
     await deleteUser(credentials, window.jwtToken)
   })
 
