@@ -4,12 +4,10 @@ use tracing::info;
 
 use crate::error::AppError;
 
-type PostgresResult = Result<(), AppError>;
-
 static POOL: OnceLock<PgPool> = OnceLock::new();
 
 /// Postgres unit struct.
-pub struct Postgres();
+pub struct Postgres;
 
 impl Postgres {
     /// Get Postgres pool connection from static POOL and return PgPool static lifetime reference.
@@ -18,7 +16,7 @@ impl Postgres {
     }
 
     /// Set Postgres pool connection as a static POOL.
-    pub async fn set_pool(dsn: &str) -> PostgresResult {
+    pub async fn set_pool(dsn: &str) -> Result<(), AppError> {
         let pool = PgPool::connect(dsn).await?;
         POOL.set(pool).ok();
         info!("postgres pool connection ok");

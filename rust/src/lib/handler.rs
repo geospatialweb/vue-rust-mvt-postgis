@@ -45,8 +45,9 @@ pub async fn handle_get_geojson_feature_collection(
 
 /// Return JWT.
 #[handler]
-pub async fn handle_get_jwt(req: &mut Request) -> HandlerResult<Jwt> {
+pub fn handle_get_jwt(req: &mut Request) -> HandlerResult<Jwt> {
     let user = req.parse_queries::<User>()?;
+    validation::validate_user(&user)?;
     let jwt = auth::create_jwt(&user.username.unwrap(), &user.role)?;
     Ok(Payload::new(jwt.into(), StatusCode::OK))
 }
@@ -58,7 +59,7 @@ pub fn handle_get_mapbox_access_token(depot: &mut Depot, req: &mut Request) -> H
         Authorized => {
             let user = req.parse_queries::<User>()?;
             validation::validate_user(&user)?;
-            let token = depot.obtain::<MapboxAccessToken>().unwrap().to_owned();
+            let token = depot.obtain::<MapboxAccessToken>().unwrap().clone();
             Ok(Payload::new(token.into(), StatusCode::OK))
         }
         Unauthorized => Err(JwtUnauthorized),

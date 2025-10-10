@@ -19,6 +19,7 @@ jsonwebtoken = { version = "10.0.0", features = ["rust_crypto"] }
 rust-argon2 = "3.0.0"
 salvo = { version = "0.84.1", features = [
     "affix-state",
+    "catch-panic",
     "cors",
     "jwt-auth",
     "logging",
@@ -28,13 +29,11 @@ salvo = { version = "0.84.1", features = [
 serde = { version = "1.0.228", features = ["derive"] }
 serde_json = "1.0.145"
 sqlx = { version = "0.8.6", features = ["postgres", "runtime-tokio"] }
+testcontainers-modules = { version = "0.13.0", features = ["postgres"] }
 thiserror = "2.0.17"
 tokio = { version = "1.47.1", features = ["macros", "signal"] }
 tracing = "0.1.41"
 tracing-subscriber = "0.3.20"
-
-[dev-dependencies]
-testcontainers-modules = { version = "0.13.0", features = ["postgres"] }
 
 [lib]
 name = "lib"

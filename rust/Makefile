@@ -7,8 +7,20 @@ check:
 clippy:
 	@cargo clippy
 
+coverage:
+	@cargo llvm-cov -j=1
+
+coverage_report_browser:
+	@cargo llvm-cov --open
+
+coverage_report_stdout:
+	@cargo llvm-cov report
+
 docker:
 	@docker compose up -d
+
+format:
+	@cargo fmt
 
 release:
 	@cargo build --bin main --release

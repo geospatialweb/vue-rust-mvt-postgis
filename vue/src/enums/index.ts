@@ -20,6 +20,7 @@ export enum Endpoint {
 }
 
 export enum EndpointPrefix {
+  Admin = '/admin',
   Api = '/api',
   Credentials = '/credentials'
 }

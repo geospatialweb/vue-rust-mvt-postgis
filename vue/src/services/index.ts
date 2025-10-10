@@ -1,3 +1,4 @@
+export { default as AdminService } from './admin'
 export { default as ApiService } from './api'
 export { default as AppService } from './app'
 export { default as AuthenticationService } from './authentication'
