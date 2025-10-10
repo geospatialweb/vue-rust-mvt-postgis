@@ -89,28 +89,28 @@ mod tests {
         model::Layer,
         password::TextPassword,
         repository::QuerySQL,
-        testcontainers::postgres,
+        testcontainers,
     };
 
     async fn insert_test_user(test_pool: &PgPool) {
-        let role = "user";
+        let role = String::from("user");
         let username = String::from("foo@bar.com");
-        let password = "secretPassword";
-        let text_password = TextPassword::new(password);
+        let password = String::from("secretPassword");
+        let text_password = TextPassword::new(&password);
         let repo = Repository::new(test_pool, &Repository::insert_user_sql());
-        let user = User::new(&Some(&username), &Some(&text_password), role);
+        let user = User::new(&Some(&username), &Some(&text_password), &role);
         let _ = insert_user(&repo, &user).await;
     }
 
     #[tokio::test]
     async fn get_json_features_ok() {
-        let test_pool = postgres::get_test_pool().await.unwrap();
-        let feature = r#"{"type": "Feature", "geometry": {"type":"Point","coordinates":[-76.011422,44.384362]}, "properties": {"name": "Frontenac Arch Biosphere Office", "description": "19 Reynolds Road, Lansdowne, ON. Open Monday to Friday 8:30am - 4:30pm"}}"#;
-        let json_features = vec![JsonFeature::new(feature)];
-        let columns = "name,description,geom";
-        let table = "office";
-        let role = "user";
-        let layer = Layer::new(columns, table, role);
+        let test_pool = testcontainers::get_test_pool().await.unwrap();
+        let feature = String::from(r#"{"type": "Feature", "geometry": {"type":"Point","coordinates":[-76.011422,44.384362]}, "properties": {"name": "Frontenac Arch Biosphere Office", "description": "19 Reynolds Road, Lansdowne, ON. Open Monday to Friday 8:30am - 4:30pm"}}"#);
+        let json_features = vec![JsonFeature::new(&feature)];
+        let columns = String::from("name,description,geom");
+        let table = String::from("office");
+        let role = String::from("user");
+        let layer = Layer::new(&columns, &table, &role);
         let repo = Repository::new(&test_pool, &Repository::get_json_features_sql(&layer));
         let result = get_json_features(&repo).await;
         assert!(result.is_ok());
@@ -119,21 +119,20 @@ mod tests {
 
     #[tokio::test]
     async fn get_user_ok() {
-        let test_pool = postgres::get_test_pool().await.unwrap();
+        let test_pool = testcontainers::get_test_pool().await.unwrap();
         insert_test_user(&test_pool).await;
-        let role = "user";
+        let role = String::from("user");
         let username = String::from("foo@bar.com");
         let repo = Repository::new(&test_pool, &Repository::get_user_sql());
-        let mut user = User::new(&Some(&username), &None, "");
+        let user = User::new(&Some(&username), &None, &role);
         let result = get_user(&repo, &user).await;
-        user = User::new(&Some(&username), &None, role);
         assert!(result.is_ok());
         assert_eq!(result.unwrap(), user);
     }
 
     #[tokio::test]
     async fn delete_user_ok() {
-        let test_pool = postgres::get_test_pool().await.unwrap();
+        let test_pool = testcontainers::get_test_pool().await.unwrap();
         insert_test_user(&test_pool).await;
         let username = String::from("foo@bar.com");
         let repo = Repository::new(&test_pool, &Repository::delete_user_sql());
@@ -145,13 +144,13 @@ mod tests {
 
     #[tokio::test]
     async fn insert_user_ok() {
-        let test_pool = postgres::get_test_pool().await.unwrap();
-        let role = "user";
+        let test_pool = testcontainers::get_test_pool().await.unwrap();
+        let role = String::from("user");
         let username = String::from("foo@bar.com");
-        let password = "secretPassword";
-        let text_password = TextPassword::new(password);
+        let password = String::from("secretPassword");
+        let text_password = TextPassword::new(&password);
         let repo = Repository::new(&test_pool, &Repository::insert_user_sql());
-        let mut user = User::new(&Some(&username), &Some(&text_password), role);
+        let mut user = User::new(&Some(&username), &Some(&text_password), &role);
         let result = insert_user(&repo, &user).await;
         user = User::new(&Some(&username), &None, "");
         assert!(result.is_ok());
@@ -160,11 +159,11 @@ mod tests {
 
     #[tokio::test]
     async fn get_password_ok() {
-        let test_pool = postgres::get_test_pool().await.unwrap();
+        let test_pool = testcontainers::get_test_pool().await.unwrap();
         insert_test_user(&test_pool).await;
         let username = String::from("foo@bar.com");
-        let password = "$argon2id$v=19$m=19456,t=2,p=1$bnVMV1RsQVpxTks5c3hNQQ$r4g+fMtNBV5srD2zgiVsTU/8EkWREGgy6epi7Ux6d+c";
-        let hashed_password = HashedPassword::new(password);
+        let password = String::from("$argon2id$v=19$m=19456,t=2,p=1$bnVMV1RsQVpxTks5c3hNQQ$r4g+fMtNBV5srD2zgiVsTU/8EkWREGgy6epi7Ux6d+c");
+        let hashed_password = HashedPassword::new(&password);
         let repo = Repository::new(&test_pool, &Repository::get_password_sql());
         let user = User::new(&Some(&username), &None, "");
         let result = get_password(&repo, &user).await;
@@ -174,11 +173,11 @@ mod tests {
 
     #[tokio::test]
     async fn update_password_ok() {
-        let test_pool = postgres::get_test_pool().await.unwrap();
+        let test_pool = testcontainers::get_test_pool().await.unwrap();
         insert_test_user(&test_pool).await;
         let username = String::from("foo@bar.com");
-        let password = "newSecretPassword";
-        let text_password = TextPassword::new(password);
+        let password = String::from("newSecretPassword");
+        let text_password = TextPassword::new(&password);
         let repo = Repository::new(&test_pool, &Repository::update_password_sql());
         let mut user = User::new(&Some(&username), &Some(&text_password), "");
         let result = update_password(&repo, &user).await;

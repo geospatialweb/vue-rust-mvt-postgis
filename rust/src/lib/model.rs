@@ -27,7 +27,7 @@ impl Layer {
 }
 
 /// User struct with username, password and role fields with `garde` validation.
-#[derive(Deserialize, PartialEq, Serialize, Validate)]
+#[derive(Clone, Deserialize, PartialEq, Serialize, Validate)]
 pub struct User {
     #[garde(email)]
     pub username: Option<String>,
@@ -64,43 +64,43 @@ mod tests {
 
     #[test]
     fn new_layer() {
-        let columns = "name,description,geom";
-        let table = "office";
-        let role = "user";
+        let columns = String::from("name,description,geom");
+        let table = String::from("office");
+        let role = String::from("user");
         let layer = Layer {
             columns: columns.to_owned(),
             table: table.to_owned(),
             role: role.to_owned(),
         };
-        let result = Layer::new(columns, table, role);
+        let result = Layer::new(&columns, &table, &role);
         assert_eq!(result, layer);
     }
 
     #[test]
     fn new_user_with_password() {
-        let role = "user";
+        let role = String::from("user");
         let username = String::from("foo@bar.com");
-        let password = "secretPassword";
-        let text_password = TextPassword::new(password);
+        let password = String::from("secretPassword");
+        let text_password = TextPassword::new(&password);
         let user = User {
             username: Some(username.to_owned()),
             password: Some(text_password.to_owned()),
             role: role.to_owned(),
         };
-        let result = User::new(&Some(&username), &Some(&text_password), role);
+        let result = User::new(&Some(&username), &Some(&text_password), &role);
         assert_eq!(result, user);
     }
 
     #[test]
     fn new_user_without_password() {
-        let role = "user";
+        let role = String::from("user");
         let username = String::from("foo@bar.com");
         let user = User {
             username: Some(username.to_owned()),
             password: None,
             role: role.to_owned(),
         };
-        let result = User::new(&Some(&username), &None, role);
+        let result = User::new(&Some(&username), &None, &role);
         assert_eq!(result, user);
     }
 }
