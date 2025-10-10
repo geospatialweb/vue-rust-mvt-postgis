@@ -8,8 +8,9 @@ type AppResult = Result<(), AppError>;
 async fn main() -> AppResult {
     tracing_subscriber::fmt().init();
     set_env()?;
-    set_pool().await?;
-    set_server().await?;
+    let env = Env::get_env();
+    set_pool(env).await?;
+    set_server(env).await?;
     Ok(())
 }
 
@@ -19,20 +20,16 @@ fn set_env() -> AppResult {
     Ok(())
 }
 
-async fn set_pool() -> AppResult {
-    let env = Env::get_env();
+async fn set_pool(env: &'static Env) -> AppResult {
     Postgres::set_pool(&env.postgres_dsn).await?;
     Ok(())
 }
 
-async fn set_server() -> AppResult {
-    let env = Env::get_env();
+async fn set_server(env: &'static Env) -> AppResult {
     if env.app_env == env.dev_env {
-        let host = format!("{}:{}", &env.dev_server_host, &env.server_port);
-        server::set_http_server(env, &host).await?;
+        server::set_http_server(env).await;
     } else if env.app_env == env.prod_env {
-        let host = format!("{}:{}", &env.prod_server_host, &env.server_port);
-        server::set_https_server(env, &host, &env.tls_cert, &env.tls_key).await?;
+        server::set_https_server(env, &env.cert, &env.key).await?;
     } else {
         error!("app environment set incorrctly: {}", &env.app_env);
     }

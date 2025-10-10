@@ -1,10 +1,15 @@
 use salvo::{
+    Response,
     cors::{Cors, CorsHandler},
-    http::Method,
+    handler,
+    http::{
+        Method,
+        header::{self, HeaderValue},
+    },
     jwt_auth::{ConstDecoder, HeaderFinder, JwtAuth},
 };
 
-use crate::{auth::JwtClaims, env::Env};
+use crate::auth::JwtClaims;
 
 /// Create new CORS middleware handler.
 pub fn handle_cors() -> CorsHandler {
@@ -20,8 +25,16 @@ pub fn handle_cors() -> CorsHandler {
 }
 
 /// Create new JWT authentication middleware handler.
-pub fn handle_jwt_auth(env: &'static Env) -> JwtAuth<JwtClaims, ConstDecoder> {
-    JwtAuth::new(ConstDecoder::from_secret(env.jwt_secret.as_bytes()))
+pub fn handle_jwt_auth(secret: &[u8]) -> JwtAuth<JwtClaims, ConstDecoder> {
+    JwtAuth::new(ConstDecoder::from_secret(secret))
         .finders(vec![Box::new(HeaderFinder::new())])
         .force_passed(true)
+}
+
+/// Set response header handler.
+#[handler]
+#[rustfmt::skip]
+pub fn handle_response_header(res: &mut Response) {
+    res.headers_mut()
+       .insert(header::CONTENT_TYPE, HeaderValue::from_static("application/json"));
 }

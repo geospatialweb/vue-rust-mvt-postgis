@@ -4,15 +4,15 @@ use tracing::info;
 
 use crate::error::AppError;
 
-type EnvResult = Result<(), AppError>;
-
 static ENV: OnceLock<Env> = OnceLock::new();
 
 /// Environment variables parsed from .env file.
 #[derive(Debug, Deserialize, PartialEq)]
 pub struct Env {
+    pub admin_path_prefix: String,
     pub api_path_prefix: String,
     pub app_env: String,
+    pub cert: String,
     pub credentials_path_prefix: String,
     pub delete_user_endpoint: String,
     pub dev_env: String,
@@ -25,8 +25,10 @@ pub struct Env {
     pub jwt_expiry: String,
     pub jwt_issuer: String,
     pub jwt_secret: String,
+    pub key: String,
     pub login_endpoint: String,
     pub mapbox_access_token: String,
+    pub mapbox_access_token_test: String,
     pub postgres_dsn: String,
     pub postgres_test_container: String,
     pub postgres_test_container_init_sql: String,
@@ -37,20 +39,18 @@ pub struct Env {
     pub prod_server_host: String,
     pub register_endpoint: String,
     pub server_port: String,
-    pub tls_cert: String,
-    pub tls_key: String,
     pub update_password_endpoint: String,
     pub validate_user_endpoint: String,
 }
 
 impl Env {
     /// Get env variables from static ENV and return Env struct static lifetime reference.
-    pub fn get_env() -> &'static Self {
+    pub fn get_env() -> &'static Env {
         ENV.get().unwrap()
     }
 
     /// Deserialize .env file in root dir into Env struct and set static ENV.
-    pub fn set_env() -> EnvResult {
+    pub fn set_env() -> Result<(), AppError> {
         let env = envy::from_env::<Self>()?;
         ENV.set(env).ok();
         info!("env ok");

@@ -2,34 +2,27 @@
 
 use salvo::{
     Listener, Service,
-    catcher::Catcher,
     conn::{
         TcpListener,
         rustls::{Keycert, RustlsConfig},
     },
     server::{Server, ServerHandle},
 };
-use tokio::signal::{
-    self,
-    unix::{self, SignalKind},
-};
+use tokio::signal::{self, unix};
 use tracing::info;
 
 use crate::{env::Env, error::AppError, middleware, router};
 
-type ServerResult = Result<(), AppError>;
-
 /// Create http request service.
 fn create_service(env: &'static Env) -> Service {
     Service::new(router::new(env))
-        .catcher(Catcher::default()
-            .hoop(middleware::handle_cors())
-        )
+        .hoop(middleware::handle_cors())
 }
 
 /// Set development HTTP/1.1 server.
-pub async fn set_http_server(env: &'static Env, host: &str) -> ServerResult {
-    let acceptor = TcpListener::new(host.to_owned())
+pub async fn set_http_server(env: &'static Env) {
+    let host = format!("{}:{}", &env.dev_server_host, &env.server_port);
+    let acceptor = TcpListener::new(host)
         .bind()
         .await;
     let server = Server::new(acceptor);
@@ -37,18 +30,18 @@ pub async fn set_http_server(env: &'static Env, host: &str) -> ServerResult {
     server
         .serve(create_service(env))
         .await;
-    Ok(())
 }
 
 /// Set production HTTPS/1.1 server.
-pub async fn set_https_server(env: &'static Env, host: &str, tls_cert: &str, tls_key: &str) -> ServerResult {
-    let tls_config = RustlsConfig::new(
+pub async fn set_https_server(env: &'static Env, cert: &str, key: &str) -> Result<(), AppError> {
+    let host = format!("{}:{}", &env.prod_server_host, &env.server_port);
+    let config = RustlsConfig::new(
         Keycert::new()
-            .cert_from_path(tls_cert)?
-            .key_from_path(tls_key)?
+            .cert_from_path(cert)?
+            .key_from_path(key)?
     );
-    let acceptor = TcpListener::new(host.to_owned())
-        .rustls(tls_config)
+    let acceptor = TcpListener::new(host)
+        .rustls(config)
         .bind()
         .await;
     let server = Server::new(acceptor);
@@ -69,7 +62,7 @@ async fn listen_shutdown_signal(handle: ServerHandle) {
 
     #[cfg(unix)]
     let terminate = async {
-        unix::signal(SignalKind::terminate())
+        unix::signal(unix::SignalKind::terminate())
             .expect("failed to install signal handler")
             .recv()
             .await;
@@ -87,6 +80,7 @@ async fn listen_shutdown_signal(handle: ServerHandle) {
         _ = ctrl_c => info!("ctrl_c signal received"),
         _ = terminate => info!("terminate signal received"),
     };
+
     handle.stop_graceful(None);
 }
 
@@ -97,18 +91,16 @@ mod tests {
     #[tokio::test]
     async fn tls_cert_err() {
         let env = Env::get_env();
-        let host = format!("{}:{}", &env.dev_server_host, &env.server_port);
-        let tls_cert = "/etc/letsencrypt/fullchain.pem";
-        let result = set_https_server(env, &host, tls_cert, &env.tls_key).await;
+        let cert = String::from("/etc/letsencrypt/fullchain.pem");
+        let result = set_https_server(env, &cert, &env.key).await;
         assert!(matches!(result, Err(_)));
     }
 
     #[tokio::test]
     async fn tls_key_err() {
         let env = Env::get_env();
-        let host = format!("{}:{}", &env.dev_server_host, &env.server_port);
-        let tls_key = "/etc/letsencrypt/privkey.pem";
-        let result = set_https_server(env, &host, &env.tls_cert, tls_key).await;
+        let key = String::from("/etc/letsencrypt/privkey.pem");
+        let result = set_https_server(env, &env.cert, &key).await;
         assert!(matches!(result, Err(_)));
     }
 }

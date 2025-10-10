@@ -1,9 +1,10 @@
 use salvo::{
     Scribe,
-    http::{HeaderValue, ParseError, Response, StatusCode, header},
+    http::{ParseError, Response, StatusCode},
 };
 use serde_json::json;
 use std::num::ParseIntError;
+use testcontainers_modules::testcontainers::TestcontainersError;
 use thiserror::Error;
 
 // App error types.
@@ -19,7 +20,7 @@ pub enum AppError {
     Postgres(#[from] sqlx::Error),
 
     #[error("server tls error: {0}")]
-    Server(#[from] std::io::Error),
+    ServerTls(#[from] std::io::Error),
 }
 
 /// Response error types.
@@ -60,13 +61,13 @@ pub enum ResponseError {
 }
 
 impl ResponseError {
-    /// Set response status code for respective response error type.
+    /// Assign response status code to respective response error type.
     fn as_status_code(&self) -> StatusCode {
         match self {
             Self::Argon2(_) => StatusCode::UNAUTHORIZED,
             Self::GeoJson(_) => StatusCode::INTERNAL_SERVER_ERROR,
             Self::HttpRequest(_) => StatusCode::BAD_REQUEST,
-            Self::Jwt(_) => StatusCode::UNAUTHORIZED,
+            Self::Jwt(_) => StatusCode::INTERNAL_SERVER_ERROR,
             Self::ParseInt(_) => StatusCode::INTERNAL_SERVER_ERROR,
             Self::Postgres(_) => StatusCode::INTERNAL_SERVER_ERROR,
             Self::JwtForbidden => StatusCode::FORBIDDEN,
@@ -80,11 +81,25 @@ impl ResponseError {
 
 #[rustfmt::skip]
 impl Scribe for ResponseError {
-    /// Set response header & status code and write response error message.
+    /// Set response status code and write response error message.
     fn render(self, res: &mut Response) {
-        res.headers_mut()
-           .insert(header::CONTENT_TYPE, HeaderValue::from_static("application/json"));
         res.status_code(self.as_status_code())
            .render(json!(&self.to_string()).to_string());
     }
+}
+
+/// Testcontainer error types.
+#[derive(Debug, Error)]
+pub enum TestcontainerError {
+    #[error("io error: {0}")]
+    Io(#[from] std::io::Error),
+
+    #[error("parse int error: {0}")]
+    ParseInt(#[from] ParseIntError),
+
+    #[error("postgres error: {0}")]
+    Postgres(#[from] sqlx::Error),
+
+    #[error("testcontainers error: {0}")]
+    Testcontainers(#[from] TestcontainersError),
 }
