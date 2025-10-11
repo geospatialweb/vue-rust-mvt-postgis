@@ -1,11 +1,6 @@
 #![cfg_attr(rustfmt, rustfmt_skip)]
 
-use salvo::{
-    affix_state,
-    catch_panic::CatchPanic,
-    logging::Logger,
-    routing::Router,
-};
+use salvo::{affix_state, routing::Router};
 
 use crate::{
     env::Env,
@@ -17,10 +12,6 @@ use crate::{
 /// Create new Router.
 pub fn new(env: &'static Env) -> Router {
     Router::new()
-        .hoop(CatchPanic::new())
-        .hoop(middleware::handle_cors())
-        .hoop(middleware::handle_response_header)
-        .hoop(Logger::new())
         .push(
             Router::with_hoop(middleware::handle_jwt_auth(env.jwt_secret.as_bytes()))
                 .push(

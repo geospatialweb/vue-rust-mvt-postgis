@@ -2,10 +2,12 @@
 
 use salvo::{
     Listener, Service,
+    catch_panic::CatchPanic,
     conn::{
         TcpListener,
         rustls::{Keycert, RustlsConfig},
     },
+    logging::Logger,
     server::{Server, ServerHandle},
 };
 use tokio::signal::{self, unix};
@@ -13,14 +15,19 @@ use tracing::info;
 
 use crate::{env::Env, error::AppError, middleware, router};
 
+type ServerResult = Result<(), AppError>;
+
 /// Create http request service.
 fn create_service(env: &'static Env) -> Service {
     Service::new(router::new(env))
+        .hoop(CatchPanic::new())
+        .hoop(Logger::new())
         .hoop(middleware::handle_cors())
+        .hoop(middleware::handle_response_header)
 }
 
 /// Set development HTTP/1.1 server.
-pub async fn set_http_server(env: &'static Env) {
+pub async fn set_http_server(env: &'static Env) -> ServerResult {
     let host = format!("{}:{}", &env.dev_server_host, &env.server_port);
     let acceptor = TcpListener::new(host)
         .bind()
@@ -30,10 +37,11 @@ pub async fn set_http_server(env: &'static Env) {
     server
         .serve(create_service(env))
         .await;
+    Ok(())
 }
 
 /// Set production HTTPS/1.1 server.
-pub async fn set_https_server(env: &'static Env, cert: &str, key: &str) -> Result<(), AppError> {
+pub async fn set_https_server(env: &'static Env, cert: &str, key: &str) -> ServerResult {
     let host = format!("{}:{}", &env.prod_server_host, &env.server_port);
     let config = RustlsConfig::new(
         Keycert::new()

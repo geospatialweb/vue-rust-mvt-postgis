@@ -27,7 +27,7 @@ async fn set_pool(env: &'static Env) -> AppResult {
 
 async fn set_server(env: &'static Env) -> AppResult {
     if env.app_env == env.dev_env {
-        server::set_http_server(env).await;
+        server::set_http_server(env).await?;
     } else if env.app_env == env.prod_env {
         server::set_https_server(env, &env.cert, &env.key).await?;
     } else {
