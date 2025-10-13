@@ -23,7 +23,7 @@ test:
 	@cargo test --lib -- --test-threads=1
 
 test_coverage:
-	@cargo llvm-cov -j=1
+	@cargo llvm-cov --jobs=1
 
 test_coverage_html:
 	@cargo llvm-cov --open
