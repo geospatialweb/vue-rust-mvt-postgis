@@ -16,7 +16,6 @@ use crate::{
     model::{Layer, User},
     postgres::Postgres,
     query,
-    repository::{QuerySQL, Repository},
     response::Payload,
     validation,
 };
@@ -33,8 +32,7 @@ pub async fn handle_get_geojson_feature_collection(
         Authorized => {
             let layer = req.parse_queries::<Layer>()?;
             validation::validate_layer(&layer)?;
-            let repo = Repository::new(Postgres::get_pool(), &Repository::get_json_features_sql(&layer));
-            let json_features = query::get_json_features(&repo).await?;
+            let json_features = query::get_json_features(Postgres::get_pool(), &layer).await?;
             let fc = crate::geojson::create_feature_collection(&json_features)?;
             Ok(Payload::new(fc.into(), StatusCode::OK))
         }
@@ -72,8 +70,7 @@ pub fn handle_get_mapbox_access_token(depot: &mut Depot, req: &mut Request) -> H
 pub async fn handle_login(req: &mut Request) -> HandlerResult<bool> {
     let user = req.parse_queries::<User>()?;
     validation::validate_user(&user)?;
-    let repo = Repository::new(Postgres::get_pool(), &Repository::get_password_sql());
-    let hashed_password = query::get_password(&repo, &user).await?;
+    let hashed_password = query::get_password(Postgres::get_pool(), &user).await?;
     let login = hash::verify_hashed_password_and_password(&hashed_password, &user.password.unwrap())?;
     Ok(Payload::new(login.into(), StatusCode::OK))
 }
@@ -83,8 +80,7 @@ pub async fn handle_login(req: &mut Request) -> HandlerResult<bool> {
 pub async fn handle_register(req: &mut Request) -> HandlerResult<User> {
     let mut user = req.parse_json::<User>().await?;
     validation::validate_user(&user)?;
-    let repo = Repository::new(Postgres::get_pool(), &Repository::insert_user_sql());
-    user = query::insert_user(&repo, &user).await?;
+    user = query::insert_user(Postgres::get_pool(), &user).await?;
     Ok(Payload::new(user.into(), StatusCode::CREATED))
 }
 
@@ -95,8 +91,7 @@ pub async fn handle_get_user(depot: &mut Depot, req: &mut Request) -> HandlerRes
         Authorized => {
             let mut user = req.parse_queries::<User>()?;
             validation::validate_user(&user)?;
-            let repo = Repository::new(Postgres::get_pool(), &Repository::get_user_sql());
-            user = query::get_user(&repo, &user).await?;
+            user = query::get_user(Postgres::get_pool(), &user).await?;
             Ok(Payload::new(user.into(), StatusCode::OK))
         }
         Unauthorized => Err(JwtUnauthorized),
@@ -111,8 +106,7 @@ pub async fn handle_delete_user(depot: &mut Depot, req: &mut Request) -> Handler
         Authorized => {
             let mut user = req.parse_queries::<User>()?;
             validation::validate_user(&user)?;
-            let repo = Repository::new(Postgres::get_pool(), &Repository::delete_user_sql());
-            user = query::delete_user(&repo, &user).await?;
+            user = query::delete_user(Postgres::get_pool(), &user).await?;
             Ok(Payload::new(user.into(), StatusCode::OK))
         }
         Unauthorized => Err(JwtUnauthorized),
@@ -125,8 +119,7 @@ pub async fn handle_delete_user(depot: &mut Depot, req: &mut Request) -> Handler
 pub async fn handle_validate_user(req: &mut Request) -> HandlerResult<User> {
     let mut user = req.parse_queries::<User>()?;
     validation::validate_user(&user)?;
-    let repo = Repository::new(Postgres::get_pool(), &Repository::get_user_sql());
-    user = query::get_user(&repo, &user).await?;
+    user = query::get_user(Postgres::get_pool(), &user).await?;
     Ok(Payload::new(user.into(), StatusCode::OK))
 }
 
@@ -137,8 +130,7 @@ pub async fn handle_update_password(depot: &mut Depot, req: &mut Request) -> Han
         Authorized => {
             let mut user = req.parse_json::<User>().await?;
             validation::validate_user(&user)?;
-            let repo = Repository::new(Postgres::get_pool(), &Repository::update_password_sql());
-            user = query::update_password(&repo, &user).await?;
+            user = query::update_password(Postgres::get_pool(), &user).await?;
             Ok(Payload::new(user.into(), StatusCode::OK))
         }
         Unauthorized => Err(JwtUnauthorized),

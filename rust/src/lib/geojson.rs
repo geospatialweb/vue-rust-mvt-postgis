@@ -7,18 +7,7 @@ use crate::error::ResponseError;
 
 /// Json string formatted as a GeoJSON feature from PostGIS query.
 #[derive(Debug, FromRow, PartialEq)]
-pub struct JsonFeature {
-    pub feature: String,
-}
-
-impl JsonFeature {
-    /// Create new JsonFeature.
-    pub fn new(feature: &str) -> Self {
-        Self {
-            feature: feature.to_owned(),
-        }
-    }
-}
+pub struct JsonFeature (pub String);
 
 /// Create GeoJSON feature collection from a vector of GeoJSON features.
 pub fn create_feature_collection(json_features: &[JsonFeature]) -> Result<FeatureCollection, ResponseError> {
@@ -45,7 +34,7 @@ pub fn create_feature_collection(json_features: &[JsonFeature]) -> Result<Featur
 fn create_geojson_features(json_features: &[JsonFeature]) -> Result<Vec<Feature>, Error> {
     json_features
         .iter()
-        .map(|json_feature| Feature::from_str(&json_feature.feature))
+        .map(|json_feature| Feature::from_str(&json_feature.0))
         .collect()
 }
 
@@ -60,19 +49,9 @@ mod tests {
     }
 
     #[test]
-    fn new_json_feature() {
-        let feature = create_feature();
-        let json_feature = JsonFeature {
-            feature: feature.to_owned(),
-        };
-        let result = JsonFeature::new(&feature);
-        assert_eq!(result, json_feature);
-    }
-
-    #[test]
     fn create_feature_collection_ok() {
         let feature = create_feature();
-        let json_features = vec![JsonFeature::new(&feature)];
+        let json_features = vec![JsonFeature(feature)];
         let fc = String::from(r#"{"features":[{"geometry":{"coordinates":[-76.011422,44.384362],"type":"Point"},"properties":{"description":"19 Reynolds Road, Lansdowne, ON. Open Monday to Friday 8:30am - 4:30pm","name":"Frontenac Arch Biosphere Office"},"type":"Feature"}],"type":"FeatureCollection"}"#);
         let expected_fc = FeatureCollection::from_str(&fc).unwrap();
         let result = create_feature_collection(&json_features);
@@ -96,7 +75,7 @@ mod tests {
     #[test]
     fn create_geojson_features_ok() {
         let feature = create_feature();
-        let json_features = vec![JsonFeature::new(&feature)];
+        let json_features = vec![JsonFeature(feature.to_owned())];
         let geojson_feature = Feature::from_str(&feature).unwrap();
         let expected_geojson_features = vec![geojson_feature];
         let result = create_geojson_features(&json_features);
@@ -107,7 +86,7 @@ mod tests {
     #[test]
     fn create_geojson_features_err() {
         let feature = create_feature().replace("Feature", "FeatureCollection");
-        let json_features = vec![JsonFeature::new(&feature)];
+        let json_features = vec![JsonFeature(feature)];
         let result = create_geojson_features(&json_features);
         assert!(matches!(result, Err(_)));
     }
