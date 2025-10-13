@@ -81,7 +81,7 @@ mod tests {
         let role = String::from("user");
         let username = String::from("foo@bar.com");
         let password = String::from("secretPassword");
-        let text_password = TextPassword::new(&password);
+        let text_password = TextPassword(password);
         let user = User {
             username: Some(username.to_owned()),
             password: Some(text_password.to_owned()),

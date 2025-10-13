@@ -68,7 +68,7 @@ mod tests {
         let role = String::from("user");
         let username = String::from("foo@bar.com");
         let password = String::from("secretPassword");
-        let text_password = TextPassword::new(&password);
+        let text_password = TextPassword(password);
         let user = User::new(&Some(&username), &Some(&text_password), &role);
         let result = validate_user(&user);
         assert!(result.is_ok());
@@ -88,7 +88,7 @@ mod tests {
         let role = String::from("user");
         let username = String::from("foobar.com"); // must be email format
         let password = String::from("secretPassword");
-        let text_password = TextPassword::new(&password);
+        let text_password = TextPassword(password);
         let user = User::new(&Some(&username), &Some(&text_password), &role);
         let result = validate_user(&user);
         assert!(matches!(result, Err(UserValidation)));

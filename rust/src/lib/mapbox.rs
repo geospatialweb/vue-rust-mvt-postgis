@@ -2,7 +2,7 @@ use serde::Serialize;
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct MapboxAccessToken {
-    pub token: String,
+    token: String,
 }
 
 impl MapboxAccessToken {

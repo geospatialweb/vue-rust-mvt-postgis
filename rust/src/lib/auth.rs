@@ -25,7 +25,7 @@ impl Jwt {
 /// JWT claims struct with expiry, issuer, role and subject fields.
 #[derive(Debug, Deserialize, PartialEq, Serialize)]
 pub struct JwtClaims {
-    exp:  usize,
+    exp: usize,
     iss: String,
     role: String,
     sub: String,
@@ -81,7 +81,9 @@ mod tests {
     fn new_jwt() {
         let minutes = 30;
         let expiry = minutes as usize;
-        let token = String::from("eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJleHAiOjE3Mzg4NzE0NzMsImlzcyI6Imdlb3NwYXRpYWx3ZWIuY2EiLCJyb2xlcyI6InVzZXIiLCJzdWIiOiJmb29AYmFyLmNvbSJ9.9yzeOAb8R8z8woQSi44NXtKS2uZhBQ7qOnAqmg5XYTo");
+        let token = String::from(
+            "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJleHAiOjE3Mzg4NzE0NzMsImlzcyI6Imdlb3NwYXRpYWx3ZWIuY2EiLCJyb2xlcyI6InVzZXIiLCJzdWIiOiJmb29AYmFyLmNvbSJ9.9yzeOAb8R8z8woQSi44NXtKS2uZhBQ7qOnAqmg5XYTo",
+        );
         let jwt = Jwt {
             jwt_expiry: expiry,
             jwt_token: token.to_owned(),

@@ -16,7 +16,7 @@ pub fn generate_hashed_password(password: &TextPassword) -> HashResult<HashedPas
         env.hash_salt.as_bytes(),
         &Config::default(),
     )?;
-    Ok(HashedPassword::new(&hash))
+    Ok(HashedPassword(hash))
 }
 
 /// Verify password submitted by user at login with HS256 hashed password stored in db.
@@ -38,16 +38,16 @@ mod tests {
 
     #[test]
     fn generate_hashed_password_ok() {
-        let password = "secretPassword";
-        let text_password = TextPassword::new(password);
+        let password = String::from("secretPassword");
+        let text_password = TextPassword(password);
         let result = generate_hashed_password(&text_password);
         assert!(result.is_ok());
     }
 
     #[test]
     fn verify_hashed_password_and_password_ok() {
-        let password = "secretPassword";
-        let text_password = TextPassword::new(password);
+        let password = String::from("secretPassword");
+        let text_password = TextPassword(password);
         let hashed_password = generate_hashed_password(&text_password).unwrap();
         let result = verify_hashed_password_and_password(&hashed_password, &text_password);
         assert!(result.is_ok());
@@ -55,10 +55,10 @@ mod tests {
 
     #[test]
     fn verify_hashed_password_and_password_err() {
-        let password = "secretPassword";
-        let text_password = TextPassword::new(password);
-        let hashed_password = "$2b$12$OaGlXlV/drI7Zdf4kX32YOU6OZIO9I4hWWkx/TNybgI9tBsP/6EM6";
-        let result = verify_hashed_password_and_password(&HashedPassword::new(hashed_password), &text_password);
+        let password = String::from("secretPassword");
+        let text_password = TextPassword(password);
+        let hashed_password = String::from("$2b$12$OaGlXlV/drI7Zdf4kX32YOU6OZIO9I4hWWkx/TNybgI9tBsP/6EM6");
+        let result = verify_hashed_password_and_password(&HashedPassword(hashed_password), &text_password);
         assert!(matches!(result, Err(Argon2(DecodingFail))));
     }
 }
