@@ -1,15 +1,23 @@
+#![cfg_attr(rustfmt, rustfmt_skip)]
+
 use salvo::{
     Response,
     cors::{Cors, CorsHandler},
     handler,
     http::{
         Method,
-        header::{self, HeaderValue},
+        header::{CONTENT_TYPE, HeaderValue},
     },
-    jwt_auth::{ConstDecoder, HeaderFinder, JwtAuth},
+    jwt_auth::{
+        ConstDecoder,
+        DecodingKey,
+        HeaderFinder,
+        JwtAuth,
+        Validation,
+    },
 };
 
-use crate::auth::JwtClaims;
+use crate::{auth::JwtClaims, env::Env, helpers};
 
 /// Create new CORS middleware handler.
 pub fn handle_cors() -> CorsHandler {
@@ -24,17 +32,25 @@ pub fn handle_cors() -> CorsHandler {
         .into_handler()
 }
 
-/// Create new JWT authentication middleware handler.
-pub fn handle_jwt_auth(secret: &[u8]) -> JwtAuth<JwtClaims, ConstDecoder> {
-    JwtAuth::new(ConstDecoder::from_secret(secret))
+/// Create new JWT authentication middleware handler with JWT claims validation.
+pub fn handle_jwt_auth(env: &'static Env) -> JwtAuth<JwtClaims, ConstDecoder> {
+    let mut validation = Validation::default();
+    let claims = helpers::create_string_vector(&env.jwt_claims);
+    validation.set_required_spec_claims(&[&claims[0], &claims[1], &claims[2], &claims[3]]);
+    let aud = helpers::create_string_vector(&env.jwt_audience);
+    validation.set_audience(&[&aud[0], &aud[1]]);
+    validation.set_issuer (&[&env.jwt_issuer]);
+    JwtAuth::new(ConstDecoder::with_validation(
+        DecodingKey::from_secret(env.jwt_secret.as_bytes()),
+        validation,
+    ))
         .finders(vec![Box::new(HeaderFinder::new())])
         .force_passed(true)
 }
 
 /// Set response header handler.
 #[handler]
-#[rustfmt::skip]
 pub fn handle_response_header(res: &mut Response) {
     res.headers_mut()
-       .insert(header::CONTENT_TYPE, HeaderValue::from_static("application/json"));
+       .insert(CONTENT_TYPE, HeaderValue::from_static("application/json"));
 }
