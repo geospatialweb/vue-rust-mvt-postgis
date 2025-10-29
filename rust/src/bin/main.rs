@@ -1,8 +1,6 @@
 use tracing::error;
 
-use lib::{env::Env, error::AppError, postgres::Postgres, server};
-
-type AppResult = Result<(), AppError>;
+use lib::{env::Env, postgres::Postgres, server, types::AppResult};
 
 #[tokio::main]
 async fn main() -> AppResult {

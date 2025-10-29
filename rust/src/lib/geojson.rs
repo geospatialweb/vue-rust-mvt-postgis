@@ -3,14 +3,14 @@ use sqlx::FromRow;
 use std::str::FromStr;
 use tracing::warn;
 
-use crate::error::ResponseError;
+use crate::types::GeoJsonResult;
 
-/// Json string formatted as a GeoJSON feature from PostGIS query.
+/// JsonFeature string tuple struct. String value is formatted as a GeoJSON feature`returned from a PostGIS query.
 #[derive(Debug, FromRow, PartialEq)]
-pub struct JsonFeature (pub String);
+pub struct JsonFeature(pub String);
 
 /// Create GeoJSON feature collection from a vector of GeoJSON features.
-pub fn create_feature_collection(json_features: &[JsonFeature]) -> Result<FeatureCollection, ResponseError> {
+pub fn create_feature_collection(json_features: &[JsonFeature]) -> GeoJsonResult<FeatureCollection> {
     if !json_features.is_empty() {
         let features = create_geojson_features(json_features)?;
         let fc = FeatureCollection {
@@ -52,7 +52,9 @@ mod tests {
     fn create_feature_collection_ok() {
         let feature = create_feature();
         let json_features = vec![JsonFeature(feature)];
-        let fc = String::from(r#"{"features":[{"geometry":{"coordinates":[-76.011422,44.384362],"type":"Point"},"properties":{"description":"19 Reynolds Road, Lansdowne, ON. Open Monday to Friday 8:30am - 4:30pm","name":"Frontenac Arch Biosphere Office"},"type":"Feature"}],"type":"FeatureCollection"}"#);
+        let fc = String::from(
+            r#"{"features":[{"geometry":{"coordinates":[-76.011422,44.384362],"type":"Point"},"properties":{"description":"19 Reynolds Road, Lansdowne, ON. Open Monday to Friday 8:30am - 4:30pm","name":"Frontenac Arch Biosphere Office"},"type":"Feature"}],"type":"FeatureCollection"}"#,
+        );
         let expected_fc = FeatureCollection::from_str(&fc).unwrap();
         let result = create_feature_collection(&json_features);
         assert!(result.is_ok());
