@@ -1,6 +1,6 @@
 [package]
 name = "vue-rust-mvt-postgis"
-version = "3.0.0"
+version = "3.1.0"
 edition = "2024"
 rust-version = "1.86.0"
 authors = ["John Campbell <johncampbell@geospatialweb.ca> <http://www.linkedin.com/in/geospatialweb>"]
@@ -15,9 +15,9 @@ dotenvy = "0.15.7"
 envy = "0.4.2"
 garde = { version = "0.22.0", features = ["derive", "email"] }
 geojson = "0.24.2"
-jsonwebtoken = { version = "10.0.0", features = ["rust_crypto"] }
+jsonwebtoken = { version = "10.1.0", features = ["rust_crypto"] }
 rust-argon2 = "3.0.0"
-salvo = { version = "0.84.1", features = [
+salvo = { version = "0.84.2", features = [
     "affix-state",
     "catch-panic",
     "cors",
@@ -31,7 +31,7 @@ serde_json = "1.0.145"
 sqlx = { version = "0.8.6", features = ["postgres", "runtime-tokio"] }
 testcontainers-modules = { version = "0.13.0", features = ["postgres"] }
 thiserror = "2.0.17"
-tokio = { version = "1.47.1", features = ["macros", "signal"] }
+tokio = { version = "1.48.0", features = ["macros", "signal"] }
 tracing = "0.1.41"
 tracing-subscriber = "0.3.20"
 
