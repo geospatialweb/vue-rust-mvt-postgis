@@ -1,19 +1,22 @@
 use garde::Validate;
 
 use crate::{
-    error::ResponseError::{self, LayerValidation, RoleValidation, UserValidation},
+    env::Env,
+    error::ResponseError::{LayerValidation, RoleValidation, UserValidation},
+    helpers,
     model::{Layer, User},
+    types::ValidationResult,
 };
-
-type ValidationResult = Result<(), ResponseError>;
 
 /// Validate layer query params with `garde` field constraints in Layer struct.
 pub fn validate_layer(layer: &Layer) -> ValidationResult {
     if layer.validate().is_err() {
         return Err(LayerValidation);
     }
-    let tables = ["office", "places", "trails"];
-    if !tables.contains(&layer.table.as_str()) {
+    let env = Env::get_env();
+    let layers = helpers::create_string_vector(&env.table_layers);
+    let tables = [&layers[0], &layers[1], &layers[2]];
+    if !tables.contains(&&layer.table.to_string()) {
         return Err(LayerValidation);
     }
     validate_role(&layer.role)?;
@@ -30,9 +33,11 @@ pub fn validate_user(user: &User) -> ValidationResult {
 }
 
 /// Validate role with a vector of valid roles.
-pub fn validate_role(role: &str) -> ValidationResult {
-    let roles = ["admin", "user"];
-    if !roles.contains(&role) {
+fn validate_role(role: &str) -> ValidationResult {
+    let env = Env::get_env();
+    let aud = helpers::create_string_vector(&env.jwt_audience);
+    let roles = [&aud[0], &aud[1]];
+    if !roles.contains(&&role.to_string()) {
         return Err(RoleValidation);
     }
     Ok(())
@@ -75,10 +80,18 @@ mod tests {
     }
 
     #[test]
-    fn validate_user_no_password_no_role_ok() {
+    fn validate_user_no_password_ok() {
         let role = String::from("user");
         let username = String::from("foo@bar.com");
         let user = User::new(&Some(&username), &None, &role);
+        let result = validate_user(&user);
+        assert!(result.is_ok());
+    }
+
+    #[test]
+    fn validate_user_no_username_ok() {
+        let role = String::from("user");
+        let user = User::new(&None, &None, &role);
         let result = validate_user(&user);
         assert!(result.is_ok());
     }
