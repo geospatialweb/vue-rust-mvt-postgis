@@ -2,11 +2,10 @@ use argon2::{Config, Error::DecodingFail};
 
 use crate::{
     env::Env,
-    error::ResponseError::{self, Argon2},
+    error::ResponseError::Argon2,
     password::{HashedPassword, TextPassword},
+    types::HashResult,
 };
-
-type HashResult<T> = Result<T, ResponseError>;
 
 /// Generate HS256 hashed password from text password.
 pub fn generate_hashed_password(password: &TextPassword) -> HashResult<HashedPassword> {

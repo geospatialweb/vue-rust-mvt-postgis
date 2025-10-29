@@ -26,7 +26,7 @@ test_coverage:
 	@cargo llvm-cov --jobs=1
 
 test_coverage_html:
-	@cargo llvm-cov --open
+	@cargo llvm-cov --jobs=1 --open
 
 test_coverage_report:
 	@cargo llvm-cov report

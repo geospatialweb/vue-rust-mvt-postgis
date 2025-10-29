@@ -20,7 +20,7 @@ impl<T> From<T> for PayloadType<T> {
     }
 }
 
-/// Response PayloadType<T> data and status code.
+/// PayloadType<T> struct with data and status code fields.
 #[derive(Debug, PartialEq)]
 pub struct Payload<T> {
     data: PayloadType<T>,
@@ -55,7 +55,7 @@ mod tests {
         let username = String::from("foo@bar.com");
         let user = User::new(&Some(&username), &None, "");
         let payload = Payload {
-            data: PayloadType::Type(user.clone()),
+            data: PayloadType::Type(user.to_owned()),
             status_code: StatusCode::OK,
         };
         let result = Payload::new(user.into(), StatusCode::OK);

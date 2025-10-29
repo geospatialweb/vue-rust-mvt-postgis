@@ -2,7 +2,7 @@ use garde::Validate;
 use serde::{Deserialize, Serialize};
 use std::fmt::{Debug, Formatter, Result};
 
-/// Plain text password struct.
+/// Plain text password string tuple struct containing query URL param with `garde` validation.
 #[derive(Clone, Deserialize, PartialEq, Serialize, Validate)]
 pub struct TextPassword(#[garde(ascii)] pub String);
 
@@ -23,7 +23,7 @@ impl Debug for TextPassword {
     }
 }
 
-/// HS256 hashed password struct.
+/// HS256 hashed password string tuple struct.
 #[derive(PartialEq)]
 pub struct HashedPassword(pub String);
 

@@ -1,5 +1,6 @@
 use serde::Serialize;
 
+/// MapboxAccessToken struct with a token field containing the mapbox access token value from the .env file.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct MapboxAccessToken {
     token: String,

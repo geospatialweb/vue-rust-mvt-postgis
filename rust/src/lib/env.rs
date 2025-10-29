@@ -2,7 +2,7 @@ use serde::Deserialize;
 use std::sync::OnceLock;
 use tracing::info;
 
-use crate::error::AppError;
+use crate::types::AppResult;
 
 static ENV: OnceLock<Env> = OnceLock::new();
 
@@ -22,6 +22,8 @@ pub struct Env {
     pub get_mapbox_access_token_endpoint: String,
     pub get_user_endpoint: String,
     pub hash_salt: String,
+    pub jwt_audience: String,
+    pub jwt_claims: String,
     pub jwt_expiry: String,
     pub jwt_issuer: String,
     pub jwt_secret: String,
@@ -39,6 +41,7 @@ pub struct Env {
     pub prod_server_host: String,
     pub register_endpoint: String,
     pub server_port: String,
+    pub table_layers: String,
     pub update_password_endpoint: String,
     pub validate_user_endpoint: String,
 }
@@ -50,7 +53,7 @@ impl Env {
     }
 
     /// Deserialize .env file in root dir into Env struct and set static ENV.
-    pub fn set_env() -> Result<(), AppError> {
+    pub fn set_env() -> AppResult {
         let env = envy::from_env::<Self>()?;
         ENV.set(env).ok();
         info!("env ok");

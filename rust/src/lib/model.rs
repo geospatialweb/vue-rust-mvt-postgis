@@ -4,7 +4,7 @@ use std::fmt::{Debug, Formatter, Result};
 
 use crate::password::TextPassword;
 
-/// Layer query URL params with `garde` validation.
+/// Layer struct with fields containing query URL params with `garde` validation.
 #[derive(Debug, Deserialize, PartialEq, Validate)]
 pub struct Layer {
     #[garde(ascii)]
@@ -26,7 +26,7 @@ impl Layer {
     }
 }
 
-/// User struct with username, password and role fields with `garde` validation.
+/// User struct with fields containing query URL params with `garde` validation.
 #[derive(Clone, Deserialize, PartialEq, Serialize, Validate)]
 pub struct User {
     #[garde(email)]
