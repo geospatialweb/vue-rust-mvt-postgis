@@ -1,10 +1,11 @@
 use chrono::{Duration, Utc};
 use jsonwebtoken::{EncodingKey, Header};
 use serde::{Deserialize, Serialize};
+use std::collections::HashSet;
 
-use crate::{env::Env, error::ResponseError};
+use crate::{env::Env, types::AuthResult};
 
-/// JWT struct with token and expiry fields.
+/// Jwt struct with expiry and token fields.
 #[derive(Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Jwt {
@@ -14,7 +15,7 @@ pub struct Jwt {
 
 impl Jwt {
     /// Create new JWT.
-    fn new(expiry: usize, token: &str) -> Self {
+    fn new(expiry: &usize, token: &str) -> Self {
         Self {
             jwt_expiry: expiry.to_owned(),
             jwt_token: token.to_owned(),
@@ -22,38 +23,46 @@ impl Jwt {
     }
 }
 
-/// JWT claims struct with expiry, issuer, role and subject fields.
-#[derive(Debug, Deserialize, PartialEq, Serialize)]
+/// JJwtClaims struct with audience, expiry, issuer and subject fields.
+#[derive(Debug, Clone, Deserialize, PartialEq, Serialize)]
 pub struct JwtClaims {
+    aud: HashSet<String>,
     exp: usize,
     iss: String,
-    role: String,
     sub: String,
 }
 
 impl JwtClaims {
     /// Create new JwtClaims.
-    fn new(expiry: usize, issuer: &str, role: &str, subject: &str) -> Self {
+    fn new(audience: &HashSet<String>, expiry: &usize, issuer: &str, subject: &str) -> Self {
         Self {
+            aud: audience.to_owned(),
             exp: expiry.to_owned(),
             iss: issuer.to_owned(),
-            role: role.to_owned(),
             sub: subject.to_owned(),
         }
     }
 }
 
 /// Return JWT HS256 token and expiry.
-pub fn create_jwt(username: &str, role: &str) -> Result<Jwt, ResponseError> {
+pub fn create_jwt(username: &str, role: &str) -> AuthResult<Jwt> {
     let env = Env::get_env();
     let minutes = env.jwt_expiry.parse::<i64>()?;
     let expiry = (Utc::now() + Duration::minutes(minutes)).timestamp() as usize;
+    let audience = create_jwt_aud_claim(role, 1);
     let token = jsonwebtoken::encode(
         &Header::default(),
-        &JwtClaims::new(expiry, &env.jwt_issuer, role, username),
+        &JwtClaims::new(&audience, &expiry, &env.jwt_issuer, username),
         &EncodingKey::from_secret(env.jwt_secret.as_bytes()),
     )?;
-    Ok(Jwt::new(expiry, &token))
+    Ok(Jwt::new(&expiry, &token))
+}
+
+/// Create JWT `aud` claim HashSet
+fn create_jwt_aud_claim(role: &str, capacity: usize) -> HashSet<String> {
+    let mut aud = HashSet::with_capacity(capacity);
+    aud.insert(role.to_string());
+    aud
 }
 
 #[cfg(test)]
@@ -80,7 +89,7 @@ mod tests {
     #[test]
     fn new_jwt() {
         let minutes = 30;
-        let expiry = minutes as usize;
+        let expiry = (Utc::now() + Duration::minutes(minutes)).timestamp() as usize;
         let token = String::from(
             "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJleHAiOjE3Mzg4NzE0NzMsImlzcyI6Imdlb3NwYXRpYWx3ZWIuY2EiLCJyb2xlcyI6InVzZXIiLCJzdWIiOiJmb29AYmFyLmNvbSJ9.9yzeOAb8R8z8woQSi44NXtKS2uZhBQ7qOnAqmg5XYTo",
         );
@@ -88,7 +97,7 @@ mod tests {
             jwt_expiry: expiry,
             jwt_token: token.to_owned(),
         };
-        let result = Jwt::new(expiry, &token);
+        let result = Jwt::new(&expiry, &token);
         assert_eq!(result, jwt);
     }
 
@@ -99,13 +108,14 @@ mod tests {
         let issuer = String::from("bar.com");
         let role = String::from("user");
         let subject = String::from("foo@bar.com");
+        let audience = create_jwt_aud_claim(&role, 1);
         let jwt_claims = JwtClaims {
+            aud: audience.to_owned(),
             exp: expiry,
             iss: issuer.to_owned(),
-            role: role.to_owned(),
             sub: subject.to_owned(),
         };
-        let result = JwtClaims::new(expiry, &issuer, &role, &subject);
+        let result = JwtClaims::new(&audience, &expiry, &issuer, &subject);
         assert_eq!(result, jwt_claims);
     }
 }
