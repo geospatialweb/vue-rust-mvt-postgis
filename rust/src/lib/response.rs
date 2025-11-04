@@ -1,11 +1,8 @@
-use salvo::{
-    Scribe,
-    http::{Response, StatusCode},
-};
+use salvo::{Response, Scribe, http::StatusCode};
 use serde::Serialize;
 use serde_json::json;
 
-/// Payload data generic types.
+/// [`PayloadType<T>`] generic enum.
 #[derive(Debug, PartialEq, Serialize)]
 #[serde(untagged)]
 pub enum PayloadType<T> {
@@ -13,14 +10,14 @@ pub enum PayloadType<T> {
 }
 
 impl<T> From<T> for PayloadType<T> {
-    /// Convert source type into Payload generic type <T>.
+    /// Convert source type into a [`PayloadType<T>`] enum.
     #[inline]
     fn from(r#type: T) -> Self {
         PayloadType::Type(r#type)
     }
 }
 
-/// PayloadType<T> struct with data and status code fields.
+/// [`Payload<T>`] struct with data and status code fields.
 #[derive(Debug, PartialEq)]
 pub struct Payload<T> {
     data: PayloadType<T>,
@@ -28,7 +25,7 @@ pub struct Payload<T> {
 }
 
 impl<T> Payload<T> {
-    /// Create new Payload.
+    /// Create new [`Payload<T>`].
     #[inline]
     pub fn new(data: PayloadType<T>, status_code: StatusCode) -> Self {
         Self { data, status_code }

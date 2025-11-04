@@ -4,7 +4,7 @@ use std::fmt::{Debug, Formatter, Result};
 
 use crate::password::TextPassword;
 
-/// Layer struct with fields containing query URL params with `garde` validation.
+/// [`Layer`] struct with fields containing query URL params with [`garde`] validation.
 #[derive(Debug, Deserialize, PartialEq, Validate)]
 pub struct Layer {
     #[garde(ascii)]
@@ -16,7 +16,7 @@ pub struct Layer {
 }
 
 impl Layer {
-    /// Create new Layer.
+    /// Create new [`Layer`].
     pub fn new(columns: &str, table: &str, role: &str) -> Self {
         Self {
             columns: columns.to_owned(),
@@ -26,7 +26,7 @@ impl Layer {
     }
 }
 
-/// User struct with fields containing query URL params with `garde` validation.
+/// [`User`] struct with fields containing query URL params with [`garde`] validation.
 #[derive(Clone, Deserialize, PartialEq, Serialize, Validate)]
 pub struct User {
     #[garde(email)]
@@ -38,7 +38,7 @@ pub struct User {
 }
 
 impl User {
-    /// Create new User.
+    /// Create new [`User`].
     pub fn new(username: &Option<&String>, password: &Option<&TextPassword>, role: &str) -> Self {
         Self {
             username: username.cloned(),

@@ -2,12 +2,12 @@ use garde::Validate;
 use serde::{Deserialize, Serialize};
 use std::fmt::{Debug, Formatter, Result};
 
-/// Plain text password string tuple struct containing query URL param with `garde` validation.
+/// Plain text password string tuple struct containing query URL param with [`garde`] validation.
 #[derive(Clone, Deserialize, PartialEq, Serialize, Validate)]
 pub struct TextPassword(#[garde(ascii)] pub String);
 
 impl TextPassword {
-    /// Return string slice representation of TextPassword.
+    /// Return string slice representation of [`TextPassword`].
     pub fn as_str(&self) -> &str {
         self.0.as_str()
     }
@@ -15,7 +15,7 @@ impl TextPassword {
 
 #[rustfmt::skip]
 impl Debug for TextPassword {
-    /// Manually implement Debug to prevent password leakage into logs.
+    /// Manually implement [`Debug`] to prevent password leakage into logs.
     fn fmt(&self, f: &mut Formatter<'_>) -> Result {
         f.debug_struct("TextPassword")
          .field("password", &"<hidden>")
@@ -28,7 +28,7 @@ impl Debug for TextPassword {
 pub struct HashedPassword(pub String);
 
 impl HashedPassword {
-    /// Return string slice representation of HashedPassword.
+    /// Return string slice representation of [`HashedPassword`].
     pub fn as_str(&self) -> &str {
         self.0.as_str()
     }
@@ -36,7 +36,7 @@ impl HashedPassword {
 
 #[rustfmt::skip]
 impl Debug for HashedPassword {
-    /// Manually implement Debug to prevent password leakage into logs.
+    /// Manually implement [`Debug`] to prevent password leakage into logs.
     fn fmt(&self, f: &mut Formatter<'_>) -> Result {
        f.debug_struct("HashedPassword")
         .field("password", &"<hidden>")

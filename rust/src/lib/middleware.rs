@@ -19,7 +19,7 @@ use salvo::{
 
 use crate::{auth::JwtClaims, env::Env, helpers};
 
-/// Create new CORS middleware handler.
+/// Create new [`Cors`] middleware handler.
 pub fn handle_cors() -> CorsHandler {
     Cors::new()
         .allow_origin(vec![
@@ -32,7 +32,7 @@ pub fn handle_cors() -> CorsHandler {
         .into_handler()
 }
 
-/// Create new JWT authentication middleware handler with JWT claims validation.
+/// Create JWT authentication middleware handler with [`JwtClaims`] validation.
 pub fn handle_jwt_auth(env: &'static Env) -> JwtAuth<JwtClaims, ConstDecoder> {
     let mut validation = Validation::default();
     let claims = helpers::create_string_vector(&env.jwt_claims);
@@ -48,7 +48,7 @@ pub fn handle_jwt_auth(env: &'static Env) -> JwtAuth<JwtClaims, ConstDecoder> {
         .force_passed(true)
 }
 
-/// Set response header handler.
+/// Set [`Response`] header handler.
 #[handler]
 pub fn handle_response_header(res: &mut Response) {
     res.headers_mut()
