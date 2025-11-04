@@ -1,4 +1,5 @@
-#[rustfmt::skip]
+#![cfg_attr(rustfmt, rustfmt_skip)]
+
 /// Split a string slice into a string vector.
 pub fn create_string_vector(target: &str) -> Vec<String> {
     let vec: Vec<String> = target
