@@ -2,7 +2,7 @@
 name = "vue-rust-mvt-postgis"
 version = "3.1.0"
 edition = "2024"
-rust-version = "1.86.0"
+rust-version = "1.91.0"
 authors = ["John Campbell <johncampbell@geospatialweb.ca> <http://www.linkedin.com/in/geospatialweb>"]
 repository = "https://gitlab.com/geospatialweb/vue-rust-mvt-postgis"
 homepage = "https://www.geospatialweb.ca/"
