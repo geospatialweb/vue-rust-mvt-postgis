@@ -1,7 +1,9 @@
+#![cfg_attr(rustfmt, rustfmt_skip)]
+
 use geojson::FeatureCollection;
 use salvo::{
-    Depot, async_trait, handler,
-    http::{Request, StatusCode},
+    Depot, Request, async_trait, handler,
+    http::StatusCode,
     jwt_auth::{
         JwtAuthDepotExt,
         JwtAuthState::{Authorized, Forbidden, Unauthorized},
@@ -10,7 +12,7 @@ use salvo::{
 
 use crate::{
     auth::{self, Jwt},
-    error::ResponseError::{self, JwtForbidden, JwtUnauthorized},
+    error::ResponseError,
     geojson::JsonFeature,
     hash,
     mapbox::MapboxAccessToken,
@@ -22,7 +24,7 @@ use crate::{
     validation,
 };
 
-/// Handler unit struct.
+/// [`Handler`] unit struct.
 struct Handler;
 
 impl Auth for Handler {
@@ -53,7 +55,7 @@ impl HashVerify for Handler {
 }
 
 impl<T> Payload<T> for Handler {
-    /// Create Payload<T> struct.
+    /// Create [`Payload<T>`] struct.
     fn create_payload(data: T, status_code: StatusCode) -> response::Payload<T> {
         response::Payload::new(data.into(), status_code)
     }
@@ -61,37 +63,37 @@ impl<T> Payload<T> for Handler {
 
 #[async_trait]
 impl Query for Handler {
-    /// Query `get_json_features`.
+    /// Query [`get_json_features`].
     async fn get_json_features(layer: &Layer) -> QueryResult<Vec<JsonFeature>> {
         let result = query::get_json_features(&Handler::get_default_repository(), layer).await?;
         Ok(result)
     }
 
-    /// Query `delete_user`.
+    /// Query [`delete_user`].
     async fn delete_user(user: &User) -> QueryResult<User> {
         let result = query::delete_user(&Handler::get_default_repository(), user).await?;
         Ok(result)
     }
 
-    /// Query `get_user`.
+    /// Query [`get_user`].
     async fn get_user(user: &User) -> QueryResult<User> {
         let result = query::get_user(&Handler::get_default_repository(), user).await?;
         Ok(result)
     }
 
-    /// Query `insert_user`.
+    /// Query [`insert_user`].
     async fn insert_user(user: &User) -> QueryResult<User> {
         let result = query::insert_user(&Handler::get_default_repository(), user).await?;
         Ok(result)
     }
 
-    /// Query `get_password`.
+    /// Query [`get_password`].
     async fn get_password(user: &User) -> QueryResult<HashedPassword> {
         let result = query::get_password(&Handler::get_default_repository(), user).await?;
         Ok(result)
     }
 
-    /// Query `update_password`.
+    /// Query [`update_password`].
     async fn update_password(user: &User) -> QueryResult<User> {
         let result = query::update_password(&Handler::get_default_repository(), user).await?;
         Ok(result)
@@ -119,7 +121,7 @@ impl Validate for Handler {
     }
 }
 
-type HandlerResult<T> = Result<response::Payload<T>, ResponseError>;
+type HandlerResult<T> = Result<response::Payload<T>, Box<ResponseError>>;
 
 /// Return GeoJSON feature collection.
 #[handler]
@@ -129,48 +131,56 @@ pub async fn handle_get_geojson_feature_collection(
 ) -> HandlerResult<FeatureCollection> {
     match depot.jwt_auth_state() {
         Authorized => {
-            let layer = req.parse_queries::<Layer>()?;
+            let layer = req
+                .parse_queries::<Layer>()
+                .map_err(|err| Box::new(ResponseError::ParseRequest(err)))?;
             Handler::validate_layer(&layer)?;
             let json_features = Handler::get_json_features(&layer).await?;
             let fc = Handler::create_feature_collection(&json_features)?;
             let payload = Handler::create_payload(fc, StatusCode::OK);
             Ok(payload)
         }
-        Unauthorized => Err(JwtUnauthorized),
-        Forbidden => Err(JwtForbidden),
+        Unauthorized => Err(Box::new(ResponseError::JwtUnauthorized)),
+        Forbidden => Err(Box::new(ResponseError::JwtForbidden)),
     }
 }
 
-/// Return JWT.
+/// Return [`JWT`] with token and expiry.
 #[handler]
 pub fn handle_get_jwt(req: &mut Request) -> HandlerResult<Jwt> {
-    let user = req.parse_queries::<User>()?;
+    let user = req
+        .parse_queries::<User>()
+        .map_err(|err| Box::new(ResponseError::ParseRequest(err)))?;
     Handler::validate_user(&user)?;
     let jwt = Handler::create_jwt(&user.username.unwrap(), &user.role)?;
     let payload = Handler::create_payload(jwt, StatusCode::OK);
     Ok(payload)
 }
 
-/// Return Mapbox Access Token.
+/// Return [`Mapbox Access Token`].
 #[handler]
 pub fn handle_get_mapbox_access_token(depot: &mut Depot, req: &mut Request) -> HandlerResult<MapboxAccessToken> {
     match depot.jwt_auth_state() {
         Authorized => {
-            let user = req.parse_queries::<User>()?;
+            let user = req
+                .parse_queries::<User>()
+                .map_err(|err| Box::new(ResponseError::ParseRequest(err)))?;
             Handler::validate_user(&user)?;
             let token = depot.obtain::<MapboxAccessToken>().unwrap().clone();
             let payload = Handler::create_payload(token, StatusCode::OK);
             Ok(payload)
         }
-        Unauthorized => Err(JwtUnauthorized),
-        Forbidden => Err(JwtForbidden),
+        Unauthorized => Err(Box::new(ResponseError::JwtUnauthorized)),
+        Forbidden => Err(Box::new(ResponseError::JwtForbidden)),
     }
 }
 
 /// Login user. User submitted plain text password is verified against HS256 hashed password stored in db.
 #[handler]
 pub async fn handle_login(req: &mut Request) -> HandlerResult<bool> {
-    let user = req.parse_queries::<User>()?;
+    let user = req
+        .parse_queries::<User>()
+        .map_err(|err| Box::new(ResponseError::ParseRequest(err)))?;
     Handler::validate_user(&user)?;
     let hashed_password = Handler::get_password(&user).await?;
     let login = Handler::verify_hashed_password_and_password(&hashed_password, &user.password.unwrap())?;
@@ -178,10 +188,13 @@ pub async fn handle_login(req: &mut Request) -> HandlerResult<bool> {
     Ok(payload)
 }
 
-/// Register user. User submitted password is converted into HS256 hash and stored in db.
+/// Register user. User submitted plain text password is converted into HS256 hash and stored in db.
 #[handler]
 pub async fn handle_register(req: &mut Request) -> HandlerResult<User> {
-    let mut user = req.parse_json::<User>().await?;
+    let mut user = req
+        .parse_json::<User>()
+        .await
+        .map_err(|err| Box::new(ResponseError::ParseRequest(err)))?;
     Handler::validate_user(&user)?;
     user = Handler::insert_user(&user).await?;
     let payload = Handler::create_payload(user, StatusCode::CREATED);
@@ -193,14 +206,16 @@ pub async fn handle_register(req: &mut Request) -> HandlerResult<User> {
 pub async fn handle_get_user(depot: &mut Depot, req: &mut Request) -> HandlerResult<User> {
     match depot.jwt_auth_state() {
         Authorized => {
-            let mut user = req.parse_queries::<User>()?;
+            let mut user = req
+                .parse_queries::<User>()
+                .map_err(|err| Box::new(ResponseError::ParseRequest(err)))?;
             Handler::validate_user(&user)?;
             user = Handler::get_user(&user).await?;
             let payload = Handler::create_payload(user, StatusCode::OK);
             Ok(payload)
         }
-        Unauthorized => Err(JwtUnauthorized),
-        Forbidden => Err(JwtForbidden),
+        Unauthorized => Err(Box::new(ResponseError::JwtUnauthorized)),
+        Forbidden => Err(Box::new(ResponseError::JwtForbidden)),
     }
 }
 
@@ -209,39 +224,46 @@ pub async fn handle_get_user(depot: &mut Depot, req: &mut Request) -> HandlerRes
 pub async fn handle_delete_user(depot: &mut Depot, req: &mut Request) -> HandlerResult<User> {
     match depot.jwt_auth_state() {
         Authorized => {
-            let mut user = req.parse_queries::<User>()?;
+            let mut user = req
+                .parse_queries::<User>()
+                .map_err(|err| Box::new(ResponseError::ParseRequest(err)))?;
             Handler::validate_user(&user)?;
             user = Handler::delete_user(&user).await?;
             let payload = Handler::create_payload(user, StatusCode::OK);
             Ok(payload)
         }
-        Unauthorized => Err(JwtUnauthorized),
-        Forbidden => Err(JwtForbidden),
+        Unauthorized => Err(Box::new(ResponseError::JwtUnauthorized)),
+        Forbidden => Err(Box::new(ResponseError::JwtForbidden)),
     }
 }
 
 /// Validate user exists in db returning username.
 #[handler]
 pub async fn handle_validate_user(req: &mut Request) -> HandlerResult<User> {
-    let mut user = req.parse_queries::<User>()?;
+    let mut user = req
+        .parse_queries::<User>()
+        .map_err(|err| Box::new(ResponseError::ParseRequest(err)))?;
     Handler::validate_user(&user)?;
     user = Handler::get_user(&user).await?;
     let payload = Handler::create_payload(user, StatusCode::OK);
     Ok(payload)
 }
 
-/// Update user password returning username. User submitted password is converted into HS256 hash and stored in db.
+/// Update user password returning username. User submitted plain text password is converted into a HS256 hash and stored in db.
 #[handler]
 pub async fn handle_update_password(depot: &mut Depot, req: &mut Request) -> HandlerResult<User> {
     match depot.jwt_auth_state() {
         Authorized => {
-            let mut user = req.parse_json::<User>().await?;
+            let mut user = req
+                .parse_json::<User>()
+                .await
+                .map_err(|err| Box::new(ResponseError::ParseRequest(err)))?;
             Handler::validate_user(&user)?;
             user = Handler::update_password(&user).await?;
             let payload = Handler::create_payload(user, StatusCode::OK);
             Ok(payload)
         }
-        Unauthorized => Err(JwtUnauthorized),
-        Forbidden => Err(JwtForbidden),
+        Unauthorized => Err(Box::new(ResponseError::JwtUnauthorized)),
+        Forbidden => Err(Box::new(ResponseError::JwtForbidden)),
     }
 }

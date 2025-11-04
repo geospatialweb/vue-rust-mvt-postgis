@@ -1,10 +1,11 @@
 use tracing::error;
 
-use lib::{env::Env, postgres::Postgres, server, types::AppResult};
+use lib::{env::Env, error::AppError, postgres::Postgres, server, types::AppResult};
 
 #[tokio::main]
 async fn main() -> AppResult {
     tracing_subscriber::fmt().init();
+    set_dotenv()?;
     set_env()?;
     let env = Env::get_env();
     set_pool(env).await?;
@@ -12,17 +13,25 @@ async fn main() -> AppResult {
     Ok(())
 }
 
+/// Load .env file.
+fn set_dotenv() -> AppResult {
+    dotenvy::dotenv().map_err(|err| Box::new(AppError::Dotenv(err)))?;
+    Ok(())
+}
+
+/// Set [`ENV`] struct with environmental variables from the .env file.
 fn set_env() -> AppResult {
-    dotenvy::dotenv()?;
     Env::set_env()?;
     Ok(())
 }
 
+/// Set [`Postgres`] pool connection.
 async fn set_pool(env: &'static Env) -> AppResult {
     Postgres::set_pool(&env.postgres_dsn).await?;
     Ok(())
 }
 
+/// Set development or production server.
 async fn set_server(env: &'static Env) -> AppResult {
     if env.app_env == env.dev_env {
         server::set_http_server(env).await?;

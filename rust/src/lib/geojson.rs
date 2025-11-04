@@ -3,16 +3,16 @@ use sqlx::FromRow;
 use std::str::FromStr;
 use tracing::warn;
 
-use crate::types::GeoJsonResult;
+use crate::{error::ResponseError, types::GeoJsonResult};
 
-/// JsonFeature string tuple struct. String value is formatted as a GeoJSON feature`returned from a PostGIS query.
+/// [`JsonFeature`] string tuple struct. String value is json formatted as a GeoJSON feature (returned from a PostGIS [`SELECT ST_AsGeoJSON`] query.
 #[derive(Debug, FromRow, PartialEq)]
 pub struct JsonFeature(pub String);
 
 /// Create GeoJSON feature collection from a vector of GeoJSON features.
 pub fn create_feature_collection(json_features: &[JsonFeature]) -> GeoJsonResult<FeatureCollection> {
     if !json_features.is_empty() {
-        let features = create_geojson_features(json_features)?;
+        let features = create_geojson_features(json_features).map_err(|err| Box::new(ResponseError::GeoJson(err)))?;
         let fc = FeatureCollection {
             bbox: None,
             features,
@@ -30,7 +30,8 @@ pub fn create_feature_collection(json_features: &[JsonFeature]) -> GeoJsonResult
     }
 }
 
-/// Create vector of GeoJSON features from a slice of json feature strings formatted as a GeoJSON feature.
+/// Create vector of GeoJSON features from a vector slice of [`JsonFeature`] strings formatted as a GeoJSON feature.
+#[allow(clippy::result_large_err)]
 fn create_geojson_features(json_features: &[JsonFeature]) -> Result<Vec<Feature>, Error> {
     json_features
         .iter()

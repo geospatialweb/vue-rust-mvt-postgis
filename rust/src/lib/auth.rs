@@ -3,9 +3,9 @@ use jsonwebtoken::{EncodingKey, Header};
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
 
-use crate::{env::Env, types::AuthResult};
+use crate::{env::Env, error::ResponseError, types::AuthResult};
 
-/// Jwt struct with expiry and token fields.
+/// [`Jwt`] struct with expiry and token fields.
 #[derive(Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Jwt {
@@ -14,7 +14,7 @@ pub struct Jwt {
 }
 
 impl Jwt {
-    /// Create new JWT.
+    /// Create new [`Jwt`].
     fn new(expiry: &usize, token: &str) -> Self {
         Self {
             jwt_expiry: expiry.to_owned(),
@@ -23,7 +23,7 @@ impl Jwt {
     }
 }
 
-/// JJwtClaims struct with audience, expiry, issuer and subject fields.
+/// [`JwtClaims`] struct with audience, expiry, issuer and subject fields.
 #[derive(Debug, Clone, Deserialize, PartialEq, Serialize)]
 pub struct JwtClaims {
     aud: HashSet<String>,
@@ -33,7 +33,7 @@ pub struct JwtClaims {
 }
 
 impl JwtClaims {
-    /// Create new JwtClaims.
+    /// Create new [`JwtClaims`].
     fn new(audience: &HashSet<String>, expiry: &usize, issuer: &str, subject: &str) -> Self {
         Self {
             aud: audience.to_owned(),
@@ -47,18 +47,22 @@ impl JwtClaims {
 /// Return JWT HS256 token and expiry.
 pub fn create_jwt(username: &str, role: &str) -> AuthResult<Jwt> {
     let env = Env::get_env();
-    let minutes = env.jwt_expiry.parse::<i64>()?;
+    let minutes = env
+        .jwt_expiry
+        .parse::<i64>()
+        .map_err(|err| Box::new(ResponseError::ParseInt(err)))?;
     let expiry = (Utc::now() + Duration::minutes(minutes)).timestamp() as usize;
     let audience = create_jwt_aud_claim(role, 1);
     let token = jsonwebtoken::encode(
         &Header::default(),
         &JwtClaims::new(&audience, &expiry, &env.jwt_issuer, username),
         &EncodingKey::from_secret(env.jwt_secret.as_bytes()),
-    )?;
+    )
+    .map_err(|err| Box::new(ResponseError::Jwt(err)))?;
     Ok(Jwt::new(&expiry, &token))
 }
 
-/// Create JWT `aud` claim HashSet
+/// Create JWT [`aud`] claim HashSet.
 fn create_jwt_aud_claim(role: &str, capacity: usize) -> HashSet<String> {
     let mut aud = HashSet::with_capacity(capacity);
     aud.insert(role.to_string());

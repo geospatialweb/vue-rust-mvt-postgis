@@ -2,7 +2,7 @@ use serde::Deserialize;
 use std::sync::OnceLock;
 use tracing::info;
 
-use crate::types::AppResult;
+use crate::{error::AppError, types::AppResult};
 
 static ENV: OnceLock<Env> = OnceLock::new();
 
@@ -47,14 +47,14 @@ pub struct Env {
 }
 
 impl Env {
-    /// Get env variables from static ENV and return Env struct static lifetime reference.
+    /// Get env variables from static [`ENV`] and return [`ENV`] struct static lifetime reference.
     pub fn get_env() -> &'static Env {
         ENV.get().unwrap()
     }
 
-    /// Deserialize .env file in root dir into Env struct and set static ENV.
+    /// Deserialize .env file in root dir into [`ENV`] struct and set static lifetime [`ENV`].
     pub fn set_env() -> AppResult {
-        let env = envy::from_env::<Self>()?;
+        let env = envy::from_env::<Self>().map_err(|err| Box::new(AppError::Env(err)))?;
         ENV.set(env).ok();
         info!("env ok");
         Ok(())

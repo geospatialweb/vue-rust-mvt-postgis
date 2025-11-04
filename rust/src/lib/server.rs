@@ -13,7 +13,7 @@ use salvo::{
 use tokio::signal::{self, unix};
 use tracing::info;
 
-use crate::{env::Env, middleware, router, types::AppResult};
+use crate::{env::Env, error::AppError, middleware, router, types::AppResult};
 
 /// Create http request service.
 fn create_service(env: &'static Env) -> Service {
@@ -43,8 +43,8 @@ pub async fn set_https_server(env: &'static Env, cert: &str, key: &str) -> AppRe
     let host = format!("{}:{}", &env.prod_server_host, &env.server_port);
     let config = RustlsConfig::new(
         Keycert::new()
-            .cert_from_path(cert)?
-            .key_from_path(key)?
+            .cert_from_path(cert).map_err(|err| Box::new(AppError::ServerTls(err)))?
+            .key_from_path(key).map_err(|err| Box::new(AppError::ServerTls(err)))?
     );
     let acceptor = TcpListener::new(host)
         .rustls(config)
