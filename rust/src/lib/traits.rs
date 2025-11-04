@@ -1,5 +1,6 @@
 use geojson::FeatureCollection;
 use salvo::{async_trait, http::StatusCode};
+use sqlx::PgPool;
 
 use crate::{
     auth::Jwt,
@@ -7,7 +8,7 @@ use crate::{
     model::{Layer, User},
     password::{HashedPassword, TextPassword},
     repository, response,
-    types::{AuthResult, GeoJsonResult, HashResult, QueryResult, ValidationResult},
+    types::{AuthResult, GeoJsonResult, HashResult, QueryResult, TestcontainerResult, ValidationResult},
 };
 
 /// Auth trait signature.
@@ -15,12 +16,12 @@ pub trait Auth {
     fn create_jwt(username: &str, role: &str) -> AuthResult<Jwt>;
 }
 
-// GeoJson trait signature.
+/// GeoJson trait signature.
 pub trait GeoJson {
     fn create_feature_collection(json_features: &[JsonFeature]) -> GeoJsonResult<FeatureCollection>;
 }
 
-// HashGenerate trait signature.
+/// HashGenerate trait signature.
 pub trait HashGenerate {
     fn generate_hashed_password(password: &TextPassword) -> HashResult<HashedPassword>;
 }
@@ -33,7 +34,7 @@ pub trait HashVerify {
     ) -> HashResult<bool>;
 }
 
-/// Payload trait signature.
+/// Payload<T> trait signature.
 pub trait Payload<T> {
     fn create_payload(data: T, status_code: StatusCode) -> response::Payload<T>;
 }
@@ -54,7 +55,7 @@ pub trait Repository {
     fn get_default_repository() -> repository::Repository;
 }
 
-/// SQL trait signatures.
+/// Sql trait signatures.
 pub trait Sql {
     fn get_json_features(layer: &Layer) -> String;
     fn delete_user() -> String;
@@ -62,6 +63,12 @@ pub trait Sql {
     fn insert_user() -> String;
     fn get_password() -> String;
     fn update_password() -> String;
+}
+
+/// Testcontainer trait signature.
+#[async_trait]
+pub trait Testcontainer {
+    async fn get_test_pool() -> TestcontainerResult<PgPool>;
 }
 
 /// Validate trait signatures.
