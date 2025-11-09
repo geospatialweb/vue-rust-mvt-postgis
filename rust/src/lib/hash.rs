@@ -2,7 +2,7 @@ use argon2::{Config, Error};
 
 use crate::{
     env::Env,
-    error::ResponseError,
+    errors::ResponseError,
     password::{HashedPassword, TextPassword},
     types::HashResult,
 };

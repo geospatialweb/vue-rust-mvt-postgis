@@ -2,13 +2,13 @@ use garde::Validate;
 
 use crate::{
     env::Env,
-    error::ResponseError,
+    errors::ResponseError,
     helpers,
     model::{Layer, User},
     types::ValidationResult,
 };
 
-/// Validate layer query params with [`garde`] field constraints in Layer struct.
+/// Validate layer query params with [`garde`] field constraints in the Layer struct.
 pub fn validate_layer(layer: &Layer) -> ValidationResult {
     if layer.validate().is_err() {
         return Err(Box::new(ResponseError::LayerValidation));
@@ -23,7 +23,7 @@ pub fn validate_layer(layer: &Layer) -> ValidationResult {
     Ok(())
 }
 
-/// Validate user query params with [`garde`] field constraints in User struct.
+/// Validate user query params with [`garde`] field constraints in the User struct.
 pub fn validate_user(user: &User) -> ValidationResult {
     if user.validate().is_err() {
         return Err(Box::new(ResponseError::UserValidation));

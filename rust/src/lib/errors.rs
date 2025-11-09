@@ -3,11 +3,10 @@ use salvo::{
     http::{ParseError, StatusCode},
 };
 use serde_json::json;
-use std::num::ParseIntError;
-use testcontainers_modules::testcontainers::TestcontainersError;
+use testcontainers_modules::testcontainers;
 use thiserror::Error;
 
-/// App error type eith error variants.
+/// App error enum eith error variants.
 #[derive(Debug, Error)]
 pub enum AppError {
     #[error("")]
@@ -20,10 +19,10 @@ pub enum AppError {
     Env(#[from] envy::Error),
 
     #[error("")]
-    ServerTls(#[from] std::io::Error),
+    Tls(#[from] std::io::Error),
 }
 
-/// Response rror type eith error variants.
+/// Response error enum eith error variants.
 #[derive(Debug, Error)]
 pub enum ResponseError {
     #[error("argon2 error: {0}")]
@@ -39,7 +38,7 @@ pub enum ResponseError {
     Jwt(#[from] jsonwebtoken::errors::Error),
 
     #[error("parse int error: {0}")]
-    ParseInt(#[from] ParseIntError),
+    ParseInt(#[from] std::num::ParseIntError),
 
     #[error("http request parse error: {0}")]
     ParseRequest(#[from] ParseError),
@@ -88,17 +87,17 @@ impl Scribe for ResponseError {
     }
 }
 
-/// Write data to [`Response`].
 #[async_trait]
 impl Writer for Box<ResponseError> {
+    /// Write data to [`Response`]. `(#[handler]` macro requires [`Writer`] implementation for [`Box<ResponseError>`]).
     async fn write(self, _req: &mut Request, _depot: &mut Depot, res: &mut Response) {
         self.render(res)
     }
 }
 
-/// Testcontainer error type eith error variants.
+/// Testcontainers error enum eith error variants.
 #[derive(Debug, Error)]
-pub enum TestcontainerError {
+pub enum TestcontainersError {
     #[error("database error: {0}")]
     Database(#[from] sqlx::Error),
 
@@ -106,8 +105,8 @@ pub enum TestcontainerError {
     Io(#[from] std::io::Error),
 
     #[error("parse int error: {0}")]
-    ParseInt(#[from] ParseIntError),
+    ParseInt(#[from] std::num::ParseIntError),
 
     #[error("testcontainers error: {0}")]
-    Testcontainers(#[from] TestcontainersError),
+    Testcontainers(#[from] testcontainers::TestcontainersError),
 }

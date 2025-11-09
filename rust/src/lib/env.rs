@@ -2,7 +2,7 @@ use serde::Deserialize;
 use std::sync::OnceLock;
 use tracing::info;
 
-use crate::{error::AppError, types::AppResult};
+use crate::{errors::AppError, types::AppResult};
 
 static ENV: OnceLock<Env> = OnceLock::new();
 

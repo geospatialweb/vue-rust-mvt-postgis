@@ -3,9 +3,9 @@ use sqlx::FromRow;
 use std::str::FromStr;
 use tracing::warn;
 
-use crate::{error::ResponseError, types::GeoJsonResult};
+use crate::{errors::ResponseError, types::GeoJsonResult};
 
-/// [`JsonFeature`] string tuple struct. String value is json formatted as a GeoJSON feature (returned from a PostGIS [`SELECT ST_AsGeoJSON`] query.
+/// [`JsonFeature`] string tuple struct. String value is json formatted as a GeoJSON feature (returned from a PostGIS [`SELECT ST_AsGeoJSON`] query).
 #[derive(Debug, FromRow, PartialEq)]
 pub struct JsonFeature(pub String);
 

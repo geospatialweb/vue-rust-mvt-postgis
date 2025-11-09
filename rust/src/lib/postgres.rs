@@ -2,7 +2,7 @@ use sqlx::PgPool;
 use std::sync::OnceLock;
 use tracing::info;
 
-use crate::{error::AppError, types::AppResult};
+use crate::{errors::AppError, types::AppResult};
 
 static POOL: OnceLock<PgPool> = OnceLock::new();
 

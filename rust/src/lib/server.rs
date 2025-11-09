@@ -13,18 +13,9 @@ use salvo::{
 use tokio::signal::{self, unix};
 use tracing::info;
 
-use crate::{env::Env, error::AppError, middleware, router, types::AppResult};
+use crate::{env::Env, errors::AppError, middleware, router, types::AppResult};
 
-/// Create http request service.
-fn create_service(env: &'static Env) -> Service {
-    Service::new(router::new(env))
-        .hoop(CatchPanic::new())
-        .hoop(Logger::new())
-        .hoop(middleware::handle_cors())
-        .hoop(middleware::handle_response_header)
-}
-
-/// Set development HTTP/1.1 server.
+/// Set development [`HTTP/2`] server.
 pub async fn set_http_server(env: &'static Env) -> AppResult {
     let host = format!("{}:{}", &env.dev_server_host, &env.server_port);
     let acceptor = TcpListener::new(host)
@@ -38,13 +29,13 @@ pub async fn set_http_server(env: &'static Env) -> AppResult {
     Ok(())
 }
 
-/// Set production HTTPS/1.1 server.
+/// Set production [`HTTP/2`] server.
 pub async fn set_https_server(env: &'static Env, cert: &str, key: &str) -> AppResult {
     let host = format!("{}:{}", &env.prod_server_host, &env.server_port);
     let config = RustlsConfig::new(
         Keycert::new()
-            .cert_from_path(cert).map_err(|err| Box::new(AppError::ServerTls(err)))?
-            .key_from_path(key).map_err(|err| Box::new(AppError::ServerTls(err)))?
+            .cert_from_path(cert).map_err(|err| Box::new(AppError::Tls(err)))?
+            .key_from_path(key).map_err(|err| Box::new(AppError::Tls(err)))?
     );
     let acceptor = TcpListener::new(host)
         .rustls(config)
@@ -56,6 +47,15 @@ pub async fn set_https_server(env: &'static Env, cert: &str, key: &str) -> AppRe
         .serve(create_service(env))
         .await;
     Ok(())
+}
+
+/// Create http request service.
+fn create_service(env: &'static Env) -> Service {
+    Service::new(router::new(env))
+        .hoop(CatchPanic::new())
+        .hoop(Logger::new())
+        .hoop(middleware::handle_cors())
+        .hoop(middleware::handle_response_header)
 }
 
 /// Listen for shutdown signal.

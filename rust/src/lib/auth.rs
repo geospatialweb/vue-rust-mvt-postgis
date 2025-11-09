@@ -3,7 +3,7 @@ use jsonwebtoken::{EncodingKey, Header};
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
 
-use crate::{env::Env, error::ResponseError, types::AuthResult};
+use crate::{env::Env, errors::ResponseError, types::AuthResult};
 
 /// [`Jwt`] struct with expiry and token fields.
 #[derive(Debug, PartialEq, Serialize)]
