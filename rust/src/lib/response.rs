@@ -25,7 +25,7 @@ pub struct Payload<T> {
 }
 
 impl<T> Payload<T> {
-    /// Create new [`Payload<T>`].
+    /// Create a new [`Payload<T>`].
     #[inline]
     pub fn new(data: PayloadType<T>, status_code: StatusCode) -> Self {
         Self { data, status_code }

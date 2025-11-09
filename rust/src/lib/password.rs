@@ -15,7 +15,7 @@ impl TextPassword {
 
 #[rustfmt::skip]
 impl Debug for TextPassword {
-    /// Manually implement [`Debug`] to prevent password leakage into logs.
+    /// Implement [`Debug`] to prevent password leakage into logs.
     fn fmt(&self, f: &mut Formatter<'_>) -> Result {
         f.debug_struct("TextPassword")
          .field("password", &"<hidden>")
@@ -36,7 +36,7 @@ impl HashedPassword {
 
 #[rustfmt::skip]
 impl Debug for HashedPassword {
-    /// Manually implement [`Debug`] to prevent password leakage into logs.
+    /// Implement [`Debug`] to prevent password leakage into logs.
     fn fmt(&self, f: &mut Formatter<'_>) -> Result {
        f.debug_struct("HashedPassword")
         .field("password", &"<hidden>")

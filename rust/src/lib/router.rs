@@ -9,7 +9,7 @@ use crate::{
     middleware,
 };
 
-/// Create new [`Router`].
+/// Create a new [`Router`].
 pub fn new(env: &'static Env) -> Router {
     Router::new()
         .push(

@@ -8,7 +8,7 @@ pub struct Repository {
 }
 
 impl Repository {
-    /// Create new [`Repository`].
+    /// Create a new [`Repository`].
     pub fn new(pool: &PgPool) -> Self {
         Self { pool: pool.to_owned() }
     }

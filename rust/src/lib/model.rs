@@ -16,7 +16,7 @@ pub struct Layer {
 }
 
 impl Layer {
-    /// Create new [`Layer`].
+    /// Create a new [`Layer`].
     pub fn new(columns: &str, table: &str, role: &str) -> Self {
         Self {
             columns: columns.to_owned(),
@@ -38,7 +38,7 @@ pub struct User {
 }
 
 impl User {
-    /// Create new [`User`].
+    /// Create a new [`User`].
     pub fn new(username: &Option<&String>, password: &Option<&TextPassword>, role: &str) -> Self {
         Self {
             username: username.cloned(),
