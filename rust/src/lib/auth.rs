@@ -14,7 +14,7 @@ pub struct Jwt {
 }
 
 impl Jwt {
-    /// Create new [`Jwt`].
+    /// Create a new [`Jwt`].
     fn new(expiry: &usize, token: &str) -> Self {
         Self {
             jwt_expiry: expiry.to_owned(),
@@ -33,7 +33,7 @@ pub struct JwtClaims {
 }
 
 impl JwtClaims {
-    /// Create new [`JwtClaims`].
+    /// Create a new [`JwtClaims`].
     fn new(audience: &HashSet<String>, expiry: &usize, issuer: &str, subject: &str) -> Self {
         Self {
             aud: audience.to_owned(),
