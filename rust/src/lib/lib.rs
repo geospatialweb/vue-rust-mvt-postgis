@@ -1,6 +1,7 @@
+pub mod app;
 pub mod auth;
 pub mod env;
-pub mod error;
+pub mod errors;
 pub mod geojson;
 pub mod handler;
 pub mod hash;
