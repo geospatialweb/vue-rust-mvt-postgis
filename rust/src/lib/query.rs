@@ -1,14 +1,14 @@
 use sqlx::Row;
 
 use crate::{
-    error::ResponseError,
+    errors::ResponseError,
     geojson::JsonFeature,
-    hash,
+    handler::Handler,
     model::{Layer, User},
-    password::{HashedPassword, TextPassword},
+    password::HashedPassword,
     repository::Repository,
     traits::{HashGenerate, Sql},
-    types::{HashResult, QueryResult},
+    types::QueryResult,
 };
 
 /// [`Query`] string tuple struct.
@@ -18,14 +18,6 @@ impl Query {
     /// Return string slice representation of [`Query`].
     pub fn as_str(&self) -> &str {
         self.0.as_str()
-    }
-}
-
-impl HashGenerate for Query {
-    /// Generate hashed password.
-    fn generate_hashed_password(password: &TextPassword) -> HashResult<HashedPassword> {
-        let result = hash::generate_hashed_password(password)?;
-        Ok(result)
     }
 }
 
@@ -102,7 +94,7 @@ pub async fn get_user(repo: &Repository, user: &User) -> QueryResult<User> {
 /// Insert user returning username.
 pub async fn insert_user(repo: &Repository, user: &User) -> QueryResult<User> {
     let password = user.password.as_ref().unwrap();
-    let hashed_password = Query::generate_hashed_password(password)?;
+    let hashed_password = Handler::generate_hashed_password(password)?;
     let sql = Query(Query::insert_user());
     let row = sqlx::query(sql.as_str())
         .bind(&user.username)
@@ -130,7 +122,7 @@ pub async fn get_password(repo: &Repository, user: &User) -> QueryResult<HashedP
 /// Update HS256 hashed password returning username.
 pub async fn update_password(repo: &Repository, user: &User) -> QueryResult<User> {
     let password = user.password.as_ref().unwrap();
-    let hashed_password = Query::generate_hashed_password(password)?;
+    let hashed_password = Handler::generate_hashed_password(password)?;
     let sql = Query(Query::update_password());
     let row = sqlx::query(sql.as_str())
         .bind(&user.username)
@@ -149,15 +141,16 @@ mod tests {
     use testcontainers_modules::testcontainers::TestcontainersError;
 
     use super::*;
-    use crate::{error::TestcontainerError, testcontainers, traits::Testcontainer, types::TestcontainerResult};
+    use crate::{errors, password::TextPassword, testcontainers, traits::Testcontainers, types::TestcontainersResult};
 
+    #[rustfmt::skip]
     #[async_trait]
-    impl Testcontainer for Query {
+    impl Testcontainers for Query {
         /// Get [`Testcontainers`] test pool.
-        async fn get_test_pool() -> TestcontainerResult<PgPool> {
-            let pool = testcontainers::get_test_pool()
-                .await
-                .map_err(|err| Box::new(TestcontainerError::Testcontainers(TestcontainersError::Other(err))))?;
+        async fn get_test_pool() -> TestcontainersResult<PgPool> {
+            let pool = testcontainers::get_test_pool().await.map_err(|err| {
+                Box::new(errors::TestcontainersError::Testcontainers(TestcontainersError::Other(err)))
+            })?;
             Ok(pool)
         }
     }
