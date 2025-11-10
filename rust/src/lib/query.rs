@@ -7,7 +7,7 @@ use crate::{
     model::{Layer, User},
     password::HashedPassword,
     repository::Repository,
-    traits::{HashGenerate, Sql},
+    traits::{Hash, Sql},
     types::QueryResult,
 };
 

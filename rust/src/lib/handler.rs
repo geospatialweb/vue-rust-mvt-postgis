@@ -18,7 +18,7 @@ use crate::{
     password::{HashedPassword, TextPassword},
     query, repository,
     response::Payload,
-    traits::{Auth, GeoJson, HashGenerate, HashVerify, Query, Repository, Validate},
+    traits::{Auth, GeoJson, Hash, Query, Repository, Validate},
     types::{AuthResult, GeoJsonResult, HandlerResult, HashResult, QueryResult, ValidationResult},
     validation,
 };
@@ -42,15 +42,13 @@ impl GeoJson for Handler {
     }
 }
 
-impl HashGenerate for Handler {
+impl Hash for Handler {
     /// Generate hashed password.
     fn generate_hashed_password(password: &TextPassword) -> HashResult<HashedPassword> {
         let result = hash::generate_hashed_password(password)?;
         Ok(result)
     }
-}
 
-impl HashVerify for Handler {
     /// Verify hashed password and password.
     fn verify_hashed_password_and_password(
         hashed_password: &HashedPassword,
