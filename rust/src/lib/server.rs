@@ -2,18 +2,26 @@
 
 use salvo::{
     Listener, Service,
-    catch_panic::CatchPanic,
     conn::{
         TcpListener,
         rustls::{Keycert, RustlsConfig},
     },
-    logging::Logger,
-    server::{Server, ServerHandle},
+    server::{self, ServerHandle},
 };
 use tokio::signal::{self, unix};
 use tracing::info;
 
-use crate::{env::Env, errors::AppError, middleware, router, types::AppResult};
+use crate::{env::Env, errors::AppError, router, traits::Request, types::AppResult};
+
+/// [`Server`] unit struct.
+pub struct Server;
+
+impl Request for Server {
+    /// Create a http request service exposing a new [`Router`].
+    fn create_request_service(env: &'static Env) -> Service {
+        router::create_request_service(env)
+    }
+}
 
 /// Set development [`HTTP/2`] server.
 pub async fn set_http_server(env: &'static Env) -> AppResult {
@@ -21,10 +29,10 @@ pub async fn set_http_server(env: &'static Env) -> AppResult {
     let acceptor = TcpListener::new(host)
         .bind()
         .await;
-    let server = Server::new(acceptor);
-    tokio::spawn(listen_shutdown_signal(server.handle()));
+    let server = server::Server::new(acceptor);
+    tokio::spawn(set_listen_shutdown_signal(server.handle()));
     server
-        .serve(create_service(env))
+        .serve(Server::create_request_service(env))
         .await;
     Ok(())
 }
@@ -41,25 +49,16 @@ pub async fn set_https_server(env: &'static Env, cert: &str, key: &str) -> AppRe
         .rustls(config)
         .bind()
         .await;
-    let server = Server::new(acceptor);
-    tokio::spawn(listen_shutdown_signal(server.handle()));
+    let server = server::Server::new(acceptor);
+    tokio::spawn(set_listen_shutdown_signal(server.handle()));
     server
-        .serve(create_service(env))
+        .serve(Server::create_request_service(env))
         .await;
     Ok(())
 }
 
-/// Create http request service.
-fn create_service(env: &'static Env) -> Service {
-    Service::new(router::new(env))
-        .hoop(CatchPanic::new())
-        .hoop(Logger::new())
-        .hoop(middleware::handle_cors())
-        .hoop(middleware::handle_response_header)
-}
-
-/// Listen for shutdown signal.
-async fn listen_shutdown_signal(handle: ServerHandle) {
+/// Set listen for shutdown signal.
+async fn set_listen_shutdown_signal(handle: ServerHandle) {
     let ctrl_c = async {
         signal::ctrl_c()
             .await
