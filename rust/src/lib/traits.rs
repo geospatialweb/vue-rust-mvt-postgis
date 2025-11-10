@@ -1,9 +1,10 @@
 use geojson::FeatureCollection;
-use salvo::async_trait;
+use salvo::{Service, async_trait};
 use sqlx::PgPool;
 
 use crate::{
     auth::Jwt,
+    env::Env,
     geojson::JsonFeature,
     model::{Layer, User},
     password::{HashedPassword, TextPassword},
@@ -21,13 +22,9 @@ pub trait GeoJson {
     fn create_feature_collection(json_features: &[JsonFeature]) -> GeoJsonResult<FeatureCollection>;
 }
 
-/// [`HashGenerate`] trait signature.
-pub trait HashGenerate {
+/// [`Hash`] trait signatures.
+pub trait Hash {
     fn generate_hashed_password(password: &TextPassword) -> HashResult<HashedPassword>;
-}
-
-/// [`HashVerify`] trait signature.
-pub trait HashVerify {
     fn verify_hashed_password_and_password(
         hashed_password: &HashedPassword,
         password: &TextPassword,
@@ -57,6 +54,11 @@ pub trait Query {
 /// [`Repository`] trait signature.
 pub trait Repository {
     fn get_default_repository() -> repository::Repository;
+}
+
+/// [`Request`] trait signature.
+pub trait Request {
+   fn create_request_service(env: &'static Env) -> Service;
 }
 
 /// [`Sql`] trait signatures.
