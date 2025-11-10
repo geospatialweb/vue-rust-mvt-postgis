@@ -1,16 +1,20 @@
 #![cfg_attr(rustfmt, rustfmt_skip)]
 
-use salvo::{affix_state, routing::Router};
+use salvo::{Service, affix_state, catch_panic::CatchPanic, logging::Logger, routing::Router};
 
-use crate::{
-    env::Env,
-    handler,
-    mapbox::MapboxAccessToken,
-    middleware,
-};
+use crate::{env::Env, handler, mapbox::MapboxAccessToken, middleware};
+
+/// Create a http request service exposing a new [`Router`].
+pub fn create_request_service(env: &'static Env) -> Service {
+    Service::new(new(env))
+        .hoop(CatchPanic::new())
+        .hoop(Logger::new())
+        .hoop(middleware::handle_cors())
+        .hoop(middleware::handle_response_header)
+}
 
 /// Create a new [`Router`].
-pub fn new(env: &'static Env) -> Router {
+fn new(env: &'static Env) -> Router {
     Router::new()
         .push(
             Router::with_hoop(middleware::handle_jwt_auth(env))
