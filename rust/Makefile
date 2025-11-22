@@ -1,5 +1,5 @@
 build:
-	@cargo build --bin main
+	@cargo build
 
 check:
 	@cargo check
@@ -14,10 +14,10 @@ format:
 	@cargo fmt
 
 release:
-	@cargo build --bin main --release
+	@cargo build --release
 
 run:
-	@cargo run --bin main
+	@cargo run
 
 test:
 	@cargo test --lib -- --test-threads=1

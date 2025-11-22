@@ -10,16 +10,16 @@ use thiserror::Error;
 #[derive(Debug, Error)]
 pub enum AppError {
     #[error("")]
-    Database(#[from] sqlx::Error),
-
-    #[error("")]
     Dotenv(#[from] dotenvy::Error),
 
     #[error("")]
     Env(#[from] envy::Error),
 
     #[error("")]
-    Tls(#[from] std::io::Error),
+    Pool(#[from] sqlx::Error),
+
+    #[error("")]
+    Server(#[from] std::io::Error),
 }
 
 /// Response error enum eith error variants.
@@ -27,9 +27,6 @@ pub enum AppError {
 pub enum ResponseError {
     #[error("argon2 error: {0}")]
     Argon2(#[from] argon2::Error),
-
-    #[error("database error: {0}")]
-    Database(#[from] sqlx::Error),
 
     #[error("geojson error: {0}")]
     GeoJson(#[from] geojson::Error),
@@ -42,6 +39,9 @@ pub enum ResponseError {
 
     #[error("http request parse error: {0}")]
     ParseRequest(#[from] ParseError),
+
+    #[error("database query error: {0}")]
+    Query(#[from] sqlx::Error),
 
     #[error("jwt forbidden")]
     JwtForbidden,
@@ -64,11 +64,11 @@ impl ResponseError {
     fn as_status_code(&self) -> StatusCode {
         match self {
             Self::Argon2(_) => StatusCode::UNAUTHORIZED,
-            Self::Database(_) => StatusCode::INTERNAL_SERVER_ERROR,
             Self::GeoJson(_) => StatusCode::INTERNAL_SERVER_ERROR,
             Self::Jwt(_) => StatusCode::INTERNAL_SERVER_ERROR,
             Self::ParseInt(_) => StatusCode::INTERNAL_SERVER_ERROR,
             Self::ParseRequest(_) => StatusCode::BAD_REQUEST,
+            Self::Query(_) => StatusCode::INTERNAL_SERVER_ERROR,
             Self::JwtForbidden => StatusCode::FORBIDDEN,
             Self::JwtUnauthorized => StatusCode::UNAUTHORIZED,
             Self::LayerValidation => StatusCode::BAD_REQUEST,
@@ -98,14 +98,14 @@ impl Writer for Box<ResponseError> {
 /// Testcontainers error enum eith error variants.
 #[derive(Debug, Error)]
 pub enum TestcontainersError {
-    #[error("database error: {0}")]
-    Database(#[from] sqlx::Error),
-
     #[error("io error: {0}")]
     Io(#[from] std::io::Error),
 
     #[error("parse int error: {0}")]
     ParseInt(#[from] std::num::ParseIntError),
+
+    #[error("database pool error: {0}")]
+    Pool(#[from] sqlx::Error),
 
     #[error("testcontainers error: {0}")]
     Testcontainers(#[from] testcontainers::TestcontainersError),

@@ -6,8 +6,6 @@
       "type": "cargo",
       "command": "build",
       "args": [
-        "--bin",
-        "main",
         "--manifest-path",
         "${workspaceFolder}/rust/Cargo.toml"
       ],
@@ -22,9 +20,8 @@
       "type": "cargo",
       "command": "test",
       "args": [
-        "--lib",
-        "--",
-        "--test-threads=1",
+        "--test",
+        "auth", // module name less .rs
         "--manifest-path",
         "${workspaceFolder}/rust/Cargo.toml"
       ],
