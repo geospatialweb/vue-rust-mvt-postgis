@@ -6,7 +6,7 @@ use crate::{errors::AppError, types::AppResult};
 
 static ENV: OnceLock<Env> = OnceLock::new();
 
-/// Environment variables parsed from .env file.
+/// Environment variables parsed from the .env file.
 #[derive(Debug, Deserialize, PartialEq)]
 pub struct Env {
     pub admin_path_prefix: String,
@@ -47,18 +47,24 @@ pub struct Env {
 }
 
 impl Env {
-    /// Get env variables from static [`ENV`] and return [`ENV`] struct static lifetime reference.
+    /// Get a static lifetime [`ENV`] reference.
     pub fn get_env() -> &'static Env {
         ENV.get().unwrap()
     }
 
-    /// Deserialize .env file in root dir into [`ENV`] struct and set static lifetime [`ENV`].
+    /// Set a static lifetime [`ENV`].
     pub fn set_env() -> AppResult {
-        let env = envy::from_env::<Self>().map_err(|err| Box::new(AppError::Env(err)))?;
+        let env = create_env()?;
         ENV.set(env).ok();
-        info!("env ok");
         Ok(())
     }
+}
+
+/// Deserialize the .env file in rhe root directory into a [`ENV`] struct.
+fn create_env() -> Result<Env, Box<AppError>> {
+    let env = envy::from_env::<Env>().map_err(|err| Box::new(AppError::Env(err)))?;
+    info!("env ok");
+    Ok(env)
 }
 
 #[cfg(test)]

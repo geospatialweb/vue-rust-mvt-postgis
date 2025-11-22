@@ -1,4 +1,3 @@
-use geojson::FeatureCollection;
 use salvo::{
     Depot, Request, async_trait, handler,
     http::StatusCode,
@@ -9,44 +8,45 @@ use salvo::{
 };
 
 use crate::{
-    auth::{self, Jwt},
+    auth::Jwt,
     errors::ResponseError,
-    geojson::JsonFeature,
-    hash,
+    geojson::{FeatureCollection, JsonFeature},
+    hash::Hash,
     mapbox::MapboxAccessToken,
     model::{Layer, User},
     password::{HashedPassword, TextPassword},
-    query, repository,
+    query,
+    repository::Repository,
     response::Payload,
-    traits::{Auth, GeoJson, Hash, Query, Repository, Validate},
+    traits::{Auth, GeoJson, HashPassword, Query, Repo, Validate},
     types::{AuthResult, GeoJsonResult, HandlerResult, HashResult, QueryResult, ValidationResult},
-    validation,
+    validation::Validation,
 };
 
 /// [`Handler`] unit struct.
 pub struct Handler;
 
 impl Auth for Handler {
-    /// Create jwt.
+    /// Create a JWT.
     fn create_jwt(username: &str, role: &str) -> AuthResult<Jwt> {
-        let result = auth::create_jwt(username, role)?;
-        Ok(result)
+        let jwt = Jwt::create_jwt(username, role)?;
+        Ok(jwt)
     }
 }
 
 impl GeoJson for Handler {
-    /// Create features collection.
-    fn create_feature_collection(json_features: &[JsonFeature]) -> GeoJsonResult<FeatureCollection> {
-        let result = super::geojson::create_feature_collection(json_features)?;
-        Ok(result)
+    /// Create a feature collection.
+    fn create_feature_collection(json_features: &[JsonFeature]) -> GeoJsonResult<geojson::FeatureCollection> {
+        let fc = FeatureCollection::create_feature_collection(json_features)?;
+        Ok(fc)
     }
 }
 
-impl Hash for Handler {
-    /// Generate hashed password.
+impl HashPassword for Handler {
+    /// Generate a hashed password.
     fn generate_hashed_password(password: &TextPassword) -> HashResult<HashedPassword> {
-        let result = hash::generate_hashed_password(password)?;
-        Ok(result)
+        let hashed_password = Hash::generate_hashed_password(password)?;
+        Ok(hashed_password)
     }
 
     /// Verify hashed password and password.
@@ -54,8 +54,8 @@ impl Hash for Handler {
         hashed_password: &HashedPassword,
         password: &TextPassword,
     ) -> HashResult<bool> {
-        let result = hash::verify_hashed_password_and_password(hashed_password, password)?;
-        Ok(result)
+        let is_verified = Hash::verify_hashed_password_and_password(hashed_password, password)?;
+        Ok(is_verified)
     }
 }
 
@@ -63,58 +63,58 @@ impl Hash for Handler {
 impl Query for Handler {
     /// Query [`get_json_features`].
     async fn get_json_features(layer: &Layer) -> QueryResult<Vec<JsonFeature>> {
-        let result = query::get_json_features(&Handler::get_default_repository(), layer).await?;
-        Ok(result)
+        let json_features = query::get_json_features(&Handler::get_repo(), layer).await?;
+        Ok(json_features)
     }
 
     /// Query [`delete_user`].
     async fn delete_user(user: &User) -> QueryResult<User> {
-        let result = query::delete_user(&Handler::get_default_repository(), user).await?;
-        Ok(result)
+        let user = query::delete_user(&Handler::get_repo(), user).await?;
+        Ok(user)
     }
 
     /// Query [`get_user`].
     async fn get_user(user: &User) -> QueryResult<User> {
-        let result = query::get_user(&Handler::get_default_repository(), user).await?;
-        Ok(result)
+        let user = query::get_user(&Handler::get_repo(), user).await?;
+        Ok(user)
     }
 
     /// Query [`insert_user`].
     async fn insert_user(user: &User) -> QueryResult<User> {
-        let result = query::insert_user(&Handler::get_default_repository(), user).await?;
-        Ok(result)
+        let user = query::insert_user(&Handler::get_repo(), user).await?;
+        Ok(user)
     }
 
     /// Query [`get_password`].
     async fn get_password(user: &User) -> QueryResult<HashedPassword> {
-        let result = query::get_password(&Handler::get_default_repository(), user).await?;
-        Ok(result)
+        let hashed_password = query::get_password(&Handler::get_repo(), user).await?;
+        Ok(hashed_password)
     }
 
     /// Query [`update_password`].
     async fn update_password(user: &User) -> QueryResult<User> {
-        let result = query::update_password(&Handler::get_default_repository(), user).await?;
-        Ok(result)
+        let user = query::update_password(&Handler::get_repo(), user).await?;
+        Ok(user)
     }
 }
 
-impl Repository for Handler {
-    /// Return default repository.
-    fn get_default_repository() -> repository::Repository {
-        repository::Repository::default()
+impl Repo for Handler {
+    /// Get default [`Repository`] PgPool pool connection.
+    fn get_repo() -> Repository {
+        Repository::default()
     }
 }
 
 impl Validate for Handler {
     /// Validate layer.
     fn validate_layer(layer: &Layer) -> ValidationResult {
-        validation::validate_layer(layer)?;
+        Validation::validate_layer(layer)?;
         Ok(())
     }
 
     /// Validate user.
     fn validate_user(user: &User) -> ValidationResult {
-        validation::validate_user(user)?;
+        Validation::validate_user(user)?;
         Ok(())
     }
 }
@@ -124,7 +124,7 @@ impl Validate for Handler {
 pub async fn handle_get_geojson_feature_collection(
     depot: &mut Depot,
     req: &mut Request,
-) -> HandlerResult<FeatureCollection> {
+) -> HandlerResult<geojson::FeatureCollection> {
     match depot.jwt_auth_state() {
         Authorized => {
             let layer = req
@@ -160,7 +160,7 @@ pub fn handle_get_mapbox_access_token(depot: &mut Depot, req: &mut Request) -> H
                 .parse_queries::<User>()
                 .map_err(|err| Box::new(ResponseError::ParseRequest(err)))?;
             Handler::validate_user(&user)?;
-            let token = depot.obtain::<MapboxAccessToken>().unwrap().clone();
+            let token = depot.obtain::<MapboxAccessToken>().unwrap().to_owned();
             Ok(Payload::new(token.into(), StatusCode::OK))
         }
         Unauthorized => Err(Box::new(ResponseError::JwtUnauthorized)),

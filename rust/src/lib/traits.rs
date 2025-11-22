@@ -1,5 +1,5 @@
 use geojson::FeatureCollection;
-use salvo::{Service, async_trait};
+use salvo::async_trait;
 use sqlx::PgPool;
 
 use crate::{
@@ -8,7 +8,7 @@ use crate::{
     geojson::JsonFeature,
     model::{Layer, User},
     password::{HashedPassword, TextPassword},
-    repository,
+    repository::Repository,
     types::{AppResult, AuthResult, GeoJsonResult, HashResult, QueryResult, TestcontainersResult, ValidationResult},
 };
 
@@ -22,8 +22,8 @@ pub trait GeoJson {
     fn create_feature_collection(json_features: &[JsonFeature]) -> GeoJsonResult<FeatureCollection>;
 }
 
-/// [`Hash`] trait signatures.
-pub trait Hash {
+/// [`HashPassword`] trait signatures.
+pub trait HashPassword {
     fn generate_hashed_password(password: &TextPassword) -> HashResult<HashedPassword>;
     fn verify_hashed_password_and_password(
         hashed_password: &HashedPassword,
@@ -36,8 +36,8 @@ pub trait Hash {
 pub trait Main {
     fn load_dotenv() -> AppResult;
     fn set_env() -> AppResult;
-    async fn set_pool() -> AppResult;
-    async fn set_server() -> AppResult;
+    async fn set_pool(env: &'static Env) -> AppResult;
+    async fn set_server(env: &'static Env) -> AppResult;
 }
 
 /// [`Query`] trait signatures.
@@ -51,14 +51,9 @@ pub trait Query {
     async fn update_password(user: &User) -> QueryResult<User>;
 }
 
-/// [`Repository`] trait signature.
-pub trait Repository {
-    fn get_default_repository() -> repository::Repository;
-}
-
-/// [`Request`] trait signature.
-pub trait Request {
-   fn create_request_service(env: &'static Env) -> Service;
+/// [`Repo`] trait signature.
+pub trait Repo {
+    fn get_repo() -> Repository;
 }
 
 /// [`Sql`] trait signatures.

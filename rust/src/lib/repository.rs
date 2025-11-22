@@ -1,8 +1,8 @@
 use sqlx::PgPool;
 
-use crate::postgres::Postgres;
+use crate::pool::Pool;
 
-/// [`Repository`] struct containing PgPool connection pool.
+/// [`Repository`] struct with a PgPool connection pool.
 pub struct Repository {
     pub pool: PgPool,
 }
@@ -15,8 +15,8 @@ impl Repository {
 }
 
 impl Default for Repository {
-    /// Default [`Repository`] implementation.
+    /// Return a default [`Repository`] implementation.
     fn default() -> Self {
-        Self::new(Postgres::get_pool())
+        Self::new(Pool::get_pool())
     }
 }

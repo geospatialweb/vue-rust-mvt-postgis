@@ -7,28 +7,33 @@ use crate::{
     types::HashResult,
 };
 
-/// Generate HS256 hashed password from [`TextPassword`] plain text.
-pub fn generate_hashed_password(password: &TextPassword) -> HashResult<HashedPassword> {
-    let env = Env::get_env();
-    let hash = argon2::hash_encoded(
-        password.as_str().as_bytes(),
-        env.hash_salt.as_bytes(),
-        &Config::default(),
-    )
-    .map_err(|err| Box::new(ResponseError::Argon2(err)))?;
-    Ok(HashedPassword(hash))
-}
+/// [`Hash`] unit struct.
+pub struct Hash;
 
-/// Verify password submitted by user at login with HS256 hashed password stored in db.
-pub fn verify_hashed_password_and_password(
-    hashed_password: &HashedPassword,
-    password: &TextPassword,
-) -> HashResult<bool> {
-    let verify = argon2::verify_encoded(hashed_password.as_str(), password.as_str().as_bytes());
-    match verify {
-        Ok(true) => Ok(true),
-        Ok(false) => Err(Box::new(ResponseError::Argon2(Error::DecodingFail))),
-        Err(err) => Err(Box::new(ResponseError::Argon2(err))),
+impl Hash {
+    /// Generate HS256 hashed password from [`TextPassword`] plain text.
+    pub fn generate_hashed_password(password: &TextPassword) -> HashResult<HashedPassword> {
+        let env = Env::get_env();
+        let hash = argon2::hash_encoded(
+            password.as_str().as_bytes(),
+            env.hash_salt.as_bytes(),
+            &Config::default(),
+        )
+        .map_err(|err| Box::new(ResponseError::Argon2(err)))?;
+        Ok(HashedPassword(hash))
+    }
+
+    /// Verify password submitted by user at login with HS256 hashed password stored in db.
+    pub fn verify_hashed_password_and_password(
+        hashed_password: &HashedPassword,
+        password: &TextPassword,
+    ) -> HashResult<bool> {
+        let is_verified = argon2::verify_encoded(hashed_password.as_str(), password.as_str().as_bytes());
+        match is_verified {
+            Ok(true) => Ok(true),
+            Ok(false) => Err(Box::new(ResponseError::Argon2(Error::DecodingFail))),
+            Err(err) => Err(Box::new(ResponseError::Argon2(err))),
+        }
     }
 }
 
@@ -40,7 +45,7 @@ mod tests {
     fn generate_hashed_password_ok() {
         let password = String::from("secretPassword");
         let text_password = TextPassword(password);
-        let result = generate_hashed_password(&text_password);
+        let result = Hash::generate_hashed_password(&text_password);
         assert!(result.is_ok());
     }
 
@@ -48,8 +53,8 @@ mod tests {
     fn verify_hashed_password_and_password_ok() {
         let password = String::from("secretPassword");
         let text_password = TextPassword(password);
-        let hashed_password = generate_hashed_password(&text_password).unwrap();
-        let result = verify_hashed_password_and_password(&hashed_password, &text_password);
+        let hashed_password = Hash::generate_hashed_password(&text_password).unwrap();
+        let result = Hash::verify_hashed_password_and_password(&hashed_password, &text_password);
         assert!(result.is_ok());
     }
 
@@ -58,7 +63,7 @@ mod tests {
     //     let password = String::from("secretPassword");
     //     let text_password = TextPassword(password);
     //     let hashed_password = String::from("$2b$12$OaGlXlV/drI7Zdf4kX32YOU6OZIO9I4hWWkx/TNybgI9tBsP/6EM6");
-    //     let result = verify_hashed_password_and_password(&HashedPassword(hashed_password), &text_password);
+    //     let result = Hash::verify_hashed_password_and_password(&HashedPassword(hashed_password), &text_password);
     //     let error = Box::new(Argon2(DecodingFail));
     //     assert!(matches!(result, error));
     // }

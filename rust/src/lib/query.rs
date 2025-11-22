@@ -7,7 +7,7 @@ use crate::{
     model::{Layer, User},
     password::HashedPassword,
     repository::Repository,
-    traits::{Hash, Sql},
+    traits::{HashPassword, Sql},
     types::QueryResult,
 };
 
@@ -62,7 +62,7 @@ pub async fn get_json_features(repo: &Repository, layer: &Layer) -> QueryResult<
     let json_features = sqlx::query_as::<_, JsonFeature>(sql.as_str())
         .fetch_all(&repo.pool)
         .await
-        .map_err(|err| Box::new(ResponseError::Database(err)))?;
+        .map_err(|err| Box::new(ResponseError::Query(err)))?;
     Ok(json_features)
 }
 
@@ -73,7 +73,7 @@ pub async fn delete_user(repo: &Repository, user: &User) -> QueryResult<User> {
         .bind(&user.username)
         .fetch_one(&repo.pool)
         .await
-        .map_err(|err| Box::new(ResponseError::Database(err)))?;
+        .map_err(|err| Box::new(ResponseError::Query(err)))?;
     let username = row.get("username");
     Ok(User::new(&Some(&username), &None, ""))
 }
@@ -85,7 +85,7 @@ pub async fn get_user(repo: &Repository, user: &User) -> QueryResult<User> {
         .bind(&user.username)
         .fetch_one(&repo.pool)
         .await
-        .map_err(|err| Box::new(ResponseError::Database(err)))?;
+        .map_err(|err| Box::new(ResponseError::Query(err)))?;
     let role = row.get("role");
     let username = row.get("username");
     Ok(User::new(&Some(&username), &None, role))
@@ -102,7 +102,7 @@ pub async fn insert_user(repo: &Repository, user: &User) -> QueryResult<User> {
         .bind(&user.role)
         .fetch_one(&repo.pool)
         .await
-        .map_err(|err| Box::new(ResponseError::Database(err)))?;
+        .map_err(|err| Box::new(ResponseError::Query(err)))?;
     let username = row.get("username");
     Ok(User::new(&Some(&username), &None, ""))
 }
@@ -114,7 +114,7 @@ pub async fn get_password(repo: &Repository, user: &User) -> QueryResult<HashedP
         .bind(&user.username)
         .fetch_one(&repo.pool)
         .await
-        .map_err(|err| Box::new(ResponseError::Database(err)))?;
+        .map_err(|err| Box::new(ResponseError::Query(err)))?;
     let password = row.get("password");
     Ok(HashedPassword(password))
 }
@@ -129,7 +129,7 @@ pub async fn update_password(repo: &Repository, user: &User) -> QueryResult<User
         .bind(hashed_password.as_str())
         .fetch_one(&repo.pool)
         .await
-        .map_err(|err| Box::new(ResponseError::Database(err)))?;
+        .map_err(|err| Box::new(ResponseError::Query(err)))?;
     let username = row.get("username");
     Ok(User::new(&Some(&username), &None, ""))
 }
@@ -148,10 +148,10 @@ mod tests {
     impl Testcontainers for Query {
         /// Get [`Testcontainers`] test pool.
         async fn get_test_pool() -> TestcontainersResult<PgPool> {
-            let pool = testcontainers::get_test_pool().await.map_err(|err| {
+            let test_pool = testcontainers::get_test_pool().await.map_err(|err| {
                 Box::new(errors::TestcontainersError::Testcontainers(TestcontainersError::Other(err)))
             })?;
-            Ok(pool)
+            Ok(test_pool)
         }
     }
 
