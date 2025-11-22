@@ -10,7 +10,7 @@ pub mod mapbox;
 pub mod middleware;
 pub mod model;
 pub mod password;
-pub mod postgres;
+pub mod pool;
 pub mod query;
 pub mod repository;
 pub mod response;
