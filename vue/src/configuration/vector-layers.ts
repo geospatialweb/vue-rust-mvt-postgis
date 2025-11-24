@@ -1,4 +1,6 @@
-import { Layer, LayerType, URL } from '@/enums'
+import { Layer, LayerType } from '@/enums'
+
+const mvtBaseUrl = import.meta.env.VITE_MVT_BASE_URL
 
 export default [
   {
@@ -6,7 +8,7 @@ export default [
     type: LayerType.Fill,
     source: {
       type: LayerType.Vector,
-      url: `${URL.MvtBaseUrl}/${Layer.Biosphere}`
+      url: `${mvtBaseUrl}/${Layer.Biosphere}`
     },
     'source-layer': Layer.Biosphere,
     layout: {
@@ -23,7 +25,7 @@ export default [
     type: LayerType.Line,
     source: {
       type: LayerType.Vector,
-      url: `${URL.MvtBaseUrl}/${Layer.Biosphere}`
+      url: `${mvtBaseUrl}/${Layer.Biosphere}`
     },
     'source-layer': Layer.Biosphere,
     layout: {
@@ -39,7 +41,7 @@ export default [
     type: LayerType.Line,
     source: {
       type: LayerType.Vector,
-      url: `${URL.MvtBaseUrl}/${Layer.Trails}`
+      url: `${mvtBaseUrl}/${Layer.Trails}`
     },
     'source-layer': Layer.Trails,
     layout: {

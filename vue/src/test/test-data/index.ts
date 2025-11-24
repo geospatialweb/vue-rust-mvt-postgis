@@ -1,10 +1,10 @@
-import { Layer, MapboxStyle, MapboxStyleURL, Route, State } from '@/enums'
+import { Layer, MapboxStyle, Route, State } from '@/enums'
 import { Authentication, Deckgl, Mapbox, PageNotFound, Registration } from '@/views'
 
 const baseURL = import.meta.env.BASE_URL
 
 export default {
-  activeMapboxStyle: MapboxStyleURL.Outdoors,
+  activeMapboxStyle: import.meta.env.VITE_MAPBOX_STYLE_OUTDOORS_URL,
   appState: {
     initialZoom: undefined,
     isMobile: false
@@ -142,19 +142,19 @@ export default {
     maxZoom: 18,
     minZoom: 2,
     pitch: 0,
-    style: MapboxStyleURL.Outdoors,
+    style: import.meta.env.VITE_MAPBOX_STYLE_OUTDOORS_URL,
     zoom: 7
   },
   mapboxStyles: {
     outdoors: {
       id: MapboxStyle.Outdoors,
       isActive: true,
-      url: MapboxStyleURL.Outdoors
+      url: import.meta.env.VITE_MAPBOX_STYLE_OUTDOORS_URL
     },
     satellite: {
       id: MapboxStyle.Satellite,
       isActive: false,
-      url: MapboxStyle.Satellite
+      url: import.meta.env.VITE_MAPBOX_STYLE_SATELLITE_URL
     }
   },
   marker: {

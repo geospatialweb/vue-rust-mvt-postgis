@@ -1,4 +1,4 @@
-import { Layer, MapboxStyleURL } from '@/enums'
+import { Layer } from '@/enums'
 
 export default {
   options: {
@@ -7,7 +7,7 @@ export default {
     controller: true,
     id: Layer.Hexagon,
     interactive: false,
-    style: MapboxStyleURL.Dark
+    style: import.meta.env.VITE_MAPBOX_STYLE_DARK_URL
   },
   settings: {
     bearing: -30,

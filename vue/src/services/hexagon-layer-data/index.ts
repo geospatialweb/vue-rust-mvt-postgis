@@ -1,14 +1,14 @@
 import { Container, Service } from 'typedi'
 
-import { URL } from '@/enums'
-import { CsvService, LogService } from '@/services'
+import { CsvService, EnvService, LogService } from '@/services'
 
 import type { CsvData, HexagonLayerData } from '@/types'
 
 @Service()
 export default class HexagonLayerDataService {
   getHexagonLayerData = async (): Promise<HexagonLayerData> => {
-    const url = URL.HexagonLayerData,
+    const { env } = Container.get(EnvService),
+      url = env.hexagonLayerDataUrl,
       data = await this.#getCsvData(url)
     return this.#setHexagonLayerData(data)
   }

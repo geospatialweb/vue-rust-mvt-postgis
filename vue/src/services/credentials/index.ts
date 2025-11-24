@@ -1,18 +1,19 @@
 import { Container, Service } from 'typedi'
 
-import { Endpoint, EndpointPrefix, State } from '@/enums'
-import { HttpService, StoreService } from '@/services'
+import { State } from '@/enums'
+import { EnvService, HttpService, StoreService } from '@/services'
 
 import type { ICredentialsState, IJwtState, IUser } from '@/interfaces'
 import type { HttpRequest } from '@/types'
 
 @Service()
 export default class CredentialsService {
-  #endpointPrefix: EndpointPrefix
+  #endpointPathPrefix: string
   #httpService: HttpService
 
   constructor() {
-    this.#endpointPrefix = EndpointPrefix.Credentials
+    const { env } = Container.get(EnvService)
+    this.#endpointPathPrefix = env.credentialsPathPrefix
     this.#httpService = Container.get(HttpService)
   }
 
@@ -27,26 +28,30 @@ export default class CredentialsService {
   }
 
   getJwtState = async ({ username, role }: ICredentialsState): Promise<IJwtState> => {
-    const query = <HttpRequest>{ params: { username, role } },
-      endpoint = `${this.#endpointPrefix}${Endpoint.GetJwt}`
+    const { env } = Container.get(EnvService),
+      query = <HttpRequest>{ params: { username, role } },
+      endpoint = `${this.#endpointPathPrefix}${env.getJwtEndpoint}`
     return <IJwtState>await this.#httpService.get(endpoint, query)
   }
 
   login = async ({ username, password, role }: ICredentialsState): Promise<boolean> => {
-    const query = <HttpRequest>{ params: { username, password, role } },
-      endpoint = `${this.#endpointPrefix}${Endpoint.Login}`
+    const { env } = Container.get(EnvService),
+      query = <HttpRequest>{ params: { username, password, role } },
+      endpoint = `${this.#endpointPathPrefix}${env.loginEndpoint}`
     return <boolean>await this.#httpService.get(endpoint, query)
   }
 
   register = async ({ username, password, role }: ICredentialsState): Promise<IUser> => {
-    const body = <HttpRequest>{ username, password, role },
-      endpoint = `${this.#endpointPrefix}${Endpoint.Register}`
+    const { env } = Container.get(EnvService),
+      body = <HttpRequest>{ username, password, role },
+      endpoint = `${this.#endpointPathPrefix}${env.registerEndpoint}`
     return <IUser>await this.#httpService.post(endpoint, body)
   }
 
   validateUser = async ({ username, role }: ICredentialsState): Promise<IUser> => {
-    const query = <HttpRequest>{ params: { username, role } },
-      endpoint = `${this.#endpointPrefix}${Endpoint.ValidateUser}`
+    const { env } = Container.get(EnvService),
+      query = <HttpRequest>{ params: { username, role } },
+      endpoint = `${this.#endpointPathPrefix}${env.validateUserEndpoint}`
     return <IUser>await this.#httpService.get(endpoint, query)
   }
 }

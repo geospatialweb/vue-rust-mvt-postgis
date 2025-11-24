@@ -1,7 +1,8 @@
 import axios from 'axios'
-import { Service } from 'typedi'
+import { Container, Service } from 'typedi'
 
-import { Axios, URL } from '@/enums'
+import { Axios } from '@/enums'
+import { EnvService } from '@/services'
 
 import type { AxiosInstance, AxiosStatic } from 'axios'
 
@@ -28,7 +29,8 @@ export default class AxiosService {
   }
 
   #setBaseURL(): string {
-    if (import.meta.env.DEV) return URL.ApiBaseUrlDev
-    return URL.ApiBaseUrlProd
+    const { env } = Container.get(EnvService)
+    if (import.meta.env.DEV) return env.apiBaseUrlDev
+    return env.apiBaseUrlProd
   }
 }

@@ -1,4 +1,4 @@
-import { Layer, LayerType, MapboxStyle, MapboxStyleURL } from '@/enums'
+import { Layer, LayerType, MapboxStyle } from '@/enums'
 
 export default {
   navigationControl: {
@@ -16,7 +16,7 @@ export default {
     maxZoom: 18,
     minZoom: 2,
     pitch: 0,
-    style: MapboxStyleURL.Outdoors,
+    style: import.meta.env.VITE_MAPBOX_STYLE_OUTDOORS_URL,
     zoom: 7
   },
   skyLayer: {
@@ -32,12 +32,12 @@ export default {
     outdoors: {
       id: MapboxStyle.Outdoors,
       isActive: true,
-      url: MapboxStyleURL.Outdoors
+      url: import.meta.env.VITE_MAPBOX_STYLE_OUTDOORS_URL
     },
     satellite: {
       id: MapboxStyle.Satellite,
       isActive: false,
-      url: MapboxStyleURL.Satellite
+      url: import.meta.env.VITE_MAPBOX_STYLE_SATELLITE_URL
     }
   }
 }

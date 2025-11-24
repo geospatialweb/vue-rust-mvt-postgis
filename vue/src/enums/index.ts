@@ -1,28 +1,33 @@
+export enum Auth {
+  Forbidden = 403,
+  Unauthorized = 401
+}
+
 export enum Axios {
   AcceptHeader = 'application/json',
-  Timeout = '2000'
+  Timeout = 2000
 }
 
 export enum Color {
   Red = '\x1b[31m%s\x1b[0m'
 }
 
-export enum Endpoint {
-  DeleteUser = '/deleteuser',
-  GetGeoJson = '/geojson',
-  GetJwt = '/getjwt',
-  GetMapboxAccessToken = '/mapbox-access-token',
-  GetUser = '/getuser',
-  Login = '/login',
-  Register = '/register',
-  UpdatePassword = '/updatepassword',
-  ValidateUser = '/validateuser'
-}
-
-export enum EndpointPrefix {
-  Admin = '/admin',
-  Api = '/api',
-  Credentials = '/credentials'
+export enum Env {
+  AdminPathPrefix = 'adminPathPrefix',
+  ApiBaseUrlDev = 'apiBaseUrlDev',
+  ApiBaseUrlProd = 'apiBaseUrlProd',
+  ApiPathPrefix = 'apiPathPrefix',
+  CredentialsPathPrefix = 'credentialsPathPrefix',
+  DeleteUserEndpoint = 'deleteUserEndpoint',
+  GetGeoJsonEndpoint = 'getGeoJsonEndpoint',
+  GetJwtEndpoint = 'getJwtEndpoint',
+  GetMapboxAccessTokenEndpoint = 'getMapboxAccessTokenEndpoint',
+  GetUserEndpoint = 'getUserEndpoint',
+  HexagonLayerDataUrl = 'hexagonLayerDataUrl',
+  LoginEndpoint = 'loginEndpoint',
+  RegisterEndpoint = 'registerEndpoint',
+  UpdatePasswordEndpoint = 'updatePasswordEndpoint',
+  ValidateUserEndpoint = 'validateUserEndpoint'
 }
 
 export enum Event {
@@ -39,11 +44,6 @@ export enum Event {
 export enum Header {
   Authorization = 'Authorization',
   Bearer = 'Bearer'
-}
-
-export enum HTTP {
-  Forbidden = 403,
-  Unauthorized = 401
 }
 
 export enum Layer {
@@ -68,12 +68,6 @@ export enum LayerType {
 export enum MapboxStyle {
   Outdoors = 'outdoors',
   Satellite = 'satellite'
-}
-
-export enum MapboxStyleURL {
-  Dark = 'mapbox://styles/mapbox/dark-v11',
-  Outdoors = 'mapbox://styles/mapbox/outdoors-v12',
-  Satellite = 'mapbox://styles/mapbox/satellite-v9'
 }
 
 export enum Role {
@@ -106,13 +100,6 @@ export enum State {
 
 export enum Store {
   State = 'state'
-}
-
-export enum URL {
-  ApiBaseUrlDev = 'http://localhost:8000',
-  ApiBaseUrlProd = 'https://geospatialweb.ca:8000',
-  HexagonLayerData = 'https://raw.githubusercontent.com/visgl/deck.gl-data/master/examples/3d-heatmap/heatmap-data.csv',
-  MvtBaseUrl = 'http://localhost:3000'
 }
 
 export enum Visibility {

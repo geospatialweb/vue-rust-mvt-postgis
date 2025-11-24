@@ -1,7 +1,6 @@
 import { Container, Service } from 'typedi'
 
-import { Endpoint, EndpointPrefix } from '@/enums'
-import { HttpService } from '@/services'
+import { EnvService, HttpService } from '@/services'
 
 import type { FeatureCollection } from 'geojson'
 import type { ICredentialsState, IGeoJsonParam, IMapboxAccessToken } from '@/interfaces'
@@ -9,11 +8,12 @@ import type { HttpRequest } from '@/types'
 
 @Service()
 export default class ApiService {
-  #endpointPrefix: EndpointPrefix
+  #endpointPathPrefix: string
   #httpService: HttpService
 
   constructor() {
-    this.#endpointPrefix = EndpointPrefix.Api
+    const { env } = Container.get(EnvService)
+    this.#endpointPathPrefix = env.apiPathPrefix
     this.#httpService = Container.get(HttpService)
   }
 
@@ -22,14 +22,16 @@ export default class ApiService {
     { role }: ICredentialsState,
     jwtToken: string
   ): Promise<FeatureCollection> => {
-    const query = <HttpRequest>{ params: { columns, table, role } },
-      endpoint = `${this.#endpointPrefix}${Endpoint.GetGeoJson}`
+    const { env } = Container.get(EnvService),
+      query = <HttpRequest>{ params: { columns, table, role } },
+      endpoint = `${this.#endpointPathPrefix}${env.getGeoJsonEndpoint}`
     return <FeatureCollection>await this.#httpService.get(endpoint, query, jwtToken)
   }
 
   getMapboxAccessToken = async ({ role }: ICredentialsState, jwtToken: string): Promise<IMapboxAccessToken> => {
-    const query = <HttpRequest>{ params: { role } },
-      endpoint = `${this.#endpointPrefix}${Endpoint.GetMapboxAccessToken}`
+    const { env } = Container.get(EnvService),
+      query = <HttpRequest>{ params: { role } },
+      endpoint = `${this.#endpointPathPrefix}${env.getMapboxAccessTokenEndpoint}`
     return <IMapboxAccessToken>await this.#httpService.get(endpoint, query, jwtToken)
   }
 }

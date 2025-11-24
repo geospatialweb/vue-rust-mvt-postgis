@@ -1,6 +1,6 @@
 import { Container, Service } from 'typedi'
 
-import { Header, HTTP, Route } from '@/enums'
+import { Auth, Header, Route } from '@/enums'
 import { AxiosService, LogService, RouterService } from '@/services'
 
 import type { AxiosInstance } from 'axios'
@@ -52,7 +52,7 @@ export default class HttpService {
     const { logErrorMessage } = Container.get(LogService)
     if (!response) return <undefined>logErrorMessage(message)
     const { data, status } = response as { data: string; status: number }
-    if (status === Number(HTTP.Forbidden) || status === Number(HTTP.Unauthorized)) {
+    if (status === Auth.Forbidden || status === Auth.Unauthorized) {
       const route = Route.Login,
         { setRoute } = Container.get(RouterService)
       await setRoute(route)

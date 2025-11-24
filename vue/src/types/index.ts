@@ -27,6 +27,7 @@ export type CsvData = DSVRowArray<string> | undefined
 export type HexagonLayerData = [] | number[][] | (() => Promise<number[][]>) | undefined
 export type HttpRequest = AxiosRequestConfig<ICredentialsState> | AxiosRequestConfig<IGeoJsonParam>
 export type HttpResponse = FeatureCollection | IJwtState | IMapboxAccessToken | IUser | boolean | undefined
+export type EnvHashmap = Record<string, string>
 export type LayerControllerHashmap = Record<string, (id: string) => void>
 export type MapboxAccessToken = string | null | undefined
 export type MarkersHashmap = Map<string, number>
