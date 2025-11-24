@@ -26,12 +26,12 @@ impl Main for App {
         Ok(())
     }
 
-    /// Set a [`HTTP/2`] development server or a [`HTTP/2`] production server.
+    /// Set a [`HTTP/1.1`] development server or a [`HTTP/2`] production server with TLS.
     async fn set_server(env: &'static Env) -> AppResult {
         if env.app_env == env.dev_env {
             Server::set_http_server(env).await?;
         } else if env.app_env == env.prod_env {
-            Server::set_https_server(env).await?;
+            Server::set_https_server(env, &env.cert, &env.key).await?;
         } else {
             error!("app environment set incorrctly: {}", &env.app_env);
         }

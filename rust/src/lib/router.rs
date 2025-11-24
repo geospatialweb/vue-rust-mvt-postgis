@@ -5,9 +5,9 @@ use salvo::{Router, affix_state};
 use crate::{env::Env, handler, mapbox::MapboxAccessToken, middleware};
 
 /// [`AppRouter`] unit struct.
-pub struct AppRouter;
+pub struct ApiRouter;
 
-impl AppRouter {
+impl ApiRouter {
     /// Create a new [`Router`].
     #[allow(clippy::new_ret_no_self)]
     pub fn new(env: &'static Env) -> Router {
@@ -83,7 +83,7 @@ mod tests {
     }
 
     fn create_router(env: &'static Env) -> Router {
-        AppRouter::new(env)
+        ApiRouter::new(env)
     }
 
     #[tokio::test]

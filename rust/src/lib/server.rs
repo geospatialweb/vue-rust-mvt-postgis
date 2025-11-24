@@ -13,13 +13,13 @@ use salvo::{
 use tokio::signal::{self, unix};
 use tracing::info;
 
-use crate::{env::Env, errors::AppError, middleware, router::AppRouter, types::AppResult};
+use crate::{env::Env, errors::AppError, middleware, router::ApiRouter, types::AppResult};
 
 /// [`Server`] unit struct.
 pub struct Server;
 
 impl Server {
-    /// Set [`HTTP/2`] development server.
+    /// Set [`HTTP/1.1`] development server.
     pub async fn set_http_server(env: &'static Env) -> AppResult {
         let host = format!("{}:{}", &env.dev_server_host, &env.server_port);
         let acceptor = TcpListener::new(host)
@@ -33,13 +33,13 @@ impl Server {
         Ok(())
     }
 
-    /// Set [`HTTP/2`] production server.
-    pub async fn set_https_server(env: &'static Env) -> AppResult {
+    /// Set [`HTTP/2`] production server with TLS.
+    pub async fn set_https_server(env: &'static Env, cert: &str, key: &str) -> AppResult {
         let host = format!("{}:{}", &env.prod_server_host, &env.server_port);
         let config = RustlsConfig::new(
             Keycert::new()
-                .cert_from_path(&env.cert).map_err(|err| Box::new(AppError::Server(err)))?
-                .key_from_path(&env.key).map_err(|err| Box::new(AppError::Server(err)))?
+                .cert_from_path(cert).map_err(|err| Box::new(AppError::Server(err)))?
+                .key_from_path(key).map_err(|err| Box::new(AppError::Server(err)))?
         );
         let acceptor = TcpListener::new(host)
             .rustls(config)
@@ -56,7 +56,7 @@ impl Server {
 
 /// Create a http request service exposing a new [`Router`].
 fn create_service(env: &'static Env) -> Service {
-    Service::new(AppRouter::new(env))
+    Service::new(ApiRouter::new(env))
         .hoop(CatchPanic::new())
         .hoop(Logger::new())
         .hoop(middleware::handle_cors())
@@ -93,4 +93,25 @@ async fn set_listen_shutdown_signal(handle: ServerHandle) {
     };
 
     handle.stop_graceful(None);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn cert_err() {
+        let env = Env::get_env();
+        let cert = String::from("/etc/letsencrypt/fullchain.pem");
+        let result = Server::set_https_server(env, &cert, &env.key).await;
+        assert!(matches!(result, Err(_)));
+    }
+
+    #[tokio::test]
+    async fn key_err() {
+        let env = Env::get_env();
+        let key = String::from("/etc/letsencrypt/privkey.pem");
+        let result = Server::set_https_server(env, &env.cert, &key).await;
+        assert!(matches!(result, Err(_)));
+    }
 }
