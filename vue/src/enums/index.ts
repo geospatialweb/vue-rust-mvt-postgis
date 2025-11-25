@@ -19,7 +19,7 @@ export enum Env {
   ApiPathPrefix = 'apiPathPrefix',
   CredentialsPathPrefix = 'credentialsPathPrefix',
   DeleteUserEndpoint = 'deleteUserEndpoint',
-  GetGeoJsonEndpoint = 'getGeoJsonEndpoint',
+  GetGeojsonEndpoint = 'getGeojsonEndpoint',
   GetJwtEndpoint = 'getJwtEndpoint',
   GetMapboxAccessTokenEndpoint = 'getMapboxAccessTokenEndpoint',
   GetUserEndpoint = 'getUserEndpoint',
@@ -27,7 +27,8 @@ export enum Env {
   LoginEndpoint = 'loginEndpoint',
   RegisterEndpoint = 'registerEndpoint',
   UpdatePasswordEndpoint = 'updatePasswordEndpoint',
-  ValidateUserEndpoint = 'validateUserEndpoint'
+  ValidateUserEndpoint = 'validateUserEndpoint',
+  VITE_ = 'VITE_'
 }
 
 export enum Event {
