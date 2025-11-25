@@ -17,7 +17,7 @@ garde = { version = "0.22.0", features = ["derive", "email"] }
 geojson = "0.24.2"
 jsonwebtoken = { version = "10.2.0", features = ["rust_crypto"] }
 rust-argon2 = "3.0.0"
-salvo = { version = "0.84.2", features = [
+salvo = { version = "0.85.0", features = [
     "affix-state",
     "catch-panic",
     "cors",
