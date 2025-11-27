@@ -22,9 +22,9 @@ describe('CredentialsService test suite 1', (): void => {
     expect(spy).toBeCalledWith(credentials)
   })
 
-  test('getJwtState method should be called with a return', async (): Promise<void> => {
-    const spy = vi.spyOn(credentialsService, 'getJwtState')
-    await credentialsService.getJwtState(credentials)
+  test('getAuthState method should be called with a return', async (): Promise<void> => {
+    const spy = vi.spyOn(credentialsService, 'getAuthState')
+    await credentialsService.getAuthState(credentials)
     expect(spy).toBeCalled()
     expect(spy).toBeCalledWith(credentials)
     expect(spy).toHaveReturned()

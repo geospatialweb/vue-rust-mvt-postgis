@@ -3,7 +3,7 @@ import { Container, Service } from 'typedi'
 import { Route } from '@/enums'
 import { AuthorizationService, CredentialsService, MarkerService, RouterService } from '@/services'
 
-import type { ICredentialsState, IJwtState, IUser } from '@/interfaces'
+import type { IAuthState, ICredentialsState, IUser } from '@/interfaces'
 
 @Service()
 export default class AuthenticationService {
@@ -17,12 +17,13 @@ export default class AuthenticationService {
       return this.#setCredentialsState({ ...credentials, isCorrect: false, isValid: true })
     }
     this.#setCredentialsState({ ...credentials, isCorrect: true, isValid: true })
-    const jwtState = await this.#getJwtState(credentials)
-    if (jwtState) {
-      this.#setJwtState(jwtState)
-      await this.#setMarkerFeatures(jwtState)
-      await this.#setRoute(Route.Mapbox)
+    const authState = await this.#getAuthState(credentials)
+    if (!authState) {
+      return alert('500 (Internal Server Error)')
     }
+    this.#setAuthState(authState)
+    await this.#setMarkerFeatures(authState)
+    await this.#setRoute(Route.Mapbox)
   }
 
   async #validateUser(credentials: ICredentialsState): Promise<IUser> {
@@ -35,13 +36,13 @@ export default class AuthenticationService {
     return login(credentials)
   }
 
-  async #getJwtState(credentials: ICredentialsState): Promise<IJwtState> {
-    const { getJwtState } = Container.get(CredentialsService),
-      jwtState = await getJwtState(credentials)
-    return jwtState
+  async #getAuthState(credentials: ICredentialsState): Promise<IAuthState> {
+    const { getAuthState } = Container.get(CredentialsService),
+      authState = await getAuthState(credentials)
+    return authState
   }
 
-  async #setMarkerFeatures({ jwtToken }: IJwtState): Promise<void> {
+  async #setMarkerFeatures({ jwtToken }: IAuthState): Promise<void> {
     const { setMarkerFeatures } = Container.get(MarkerService)
     await setMarkerFeatures(jwtToken)
   }
@@ -56,8 +57,8 @@ export default class AuthenticationService {
     credentialsService.credentialsState = state
   }
 
-  #setJwtState(state: IJwtState): void {
+  #setAuthState(state: IAuthState): void {
     const authorizationService = Container.get(AuthorizationService)
-    authorizationService.jwtState = state
+    authorizationService.authState = state
   }
 }

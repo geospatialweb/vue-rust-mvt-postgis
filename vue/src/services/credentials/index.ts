@@ -3,7 +3,7 @@ import { Container, Service } from 'typedi'
 import { State } from '@/enums'
 import { EnvService, HttpService, StoreService } from '@/services'
 
-import type { ICredentialsState, IJwtState, IUser } from '@/interfaces'
+import type { IAuthState, ICredentialsState, IUser } from '@/interfaces'
 import type { HttpRequest } from '@/types'
 
 @Service()
@@ -27,11 +27,11 @@ export default class CredentialsService {
     setState(State.Credentials, state)
   }
 
-  getJwtState = async ({ username, role }: ICredentialsState): Promise<IJwtState> => {
+  getAuthState = async ({ username, role }: ICredentialsState): Promise<IAuthState> => {
     const { env } = Container.get(EnvService),
       query = <HttpRequest>{ params: { username, role } },
-      endpoint = `${this.#endpointPathPrefix}${env.getJwtEndpoint}`
-    return <IJwtState>await this.#httpService.get(endpoint, query)
+      endpoint = `${this.#endpointPathPrefix}${env.getAuthEndpoint}`
+    return <IAuthState>await this.#httpService.get(endpoint, query)
   }
 
   login = async ({ username, password, role }: ICredentialsState): Promise<boolean> => {

@@ -3,11 +3,11 @@ import { Service } from 'typedi'
 
 import {
   app,
+  auth,
   credentials,
   deckgl,
   hexagonLayer,
   hexagonLayerControllerSliderLabels,
-  jwt,
   layerControllerLayers,
   layerVisibility,
   mapbox,
@@ -18,11 +18,11 @@ import { State, Store } from '@/enums'
 
 import type {
   IAppState,
+  IAuthState,
   ICredentialsState,
   IDeckglSettingsState,
   IHexagonLayerState,
   IHexagonLayerControllerSliderLabelsState,
-  IJwtState,
   ILayerControllerState,
   ILayerVisibilityState,
   IMapboxSettingsState,
@@ -36,13 +36,13 @@ import type { StoreState, UseStoreDefinition } from '@/types'
 @Service()
 export default class StoreService {
   #app = <IAppState>{ ...app }
+  #auth = <IAuthState>{ ...auth }
   #credentials = <ICredentialsState>{ ...credentials }
   #deckglSettings = <IDeckglSettingsState>{ ...deckgl.settings }
   #hexagonLayer = <IHexagonLayerState>{ ...hexagonLayer.state }
   #hexagonLayerControllerSliderLabels = <IHexagonLayerControllerSliderLabelsState>{
     ...hexagonLayerControllerSliderLabels
   }
-  #jwt = <IJwtState>{ ...jwt }
   #layerController = <ILayerControllerState[]>[...layerControllerLayers]
   #layerVisibility = <ILayerVisibilityState>{ ...layerVisibility }
   #mapboxSettings = <IMapboxSettingsState>{ ...mapbox.settings }
@@ -67,11 +67,11 @@ export default class StoreService {
     this.#useStore = defineStore(Store.State, {
       state: (): IStoreState => ({
         [State.App]: this.#app,
+        [State.Auth]: this.#auth,
         [State.Credentials]: this.#credentials,
         [State.DeckglSettings]: this.#deckglSettings,
         [State.HexagonLayer]: this.#hexagonLayer,
         [State.HexagonLayerControllerSliderLabels]: this.#hexagonLayerControllerSliderLabels,
-        [State.Jwt]: this.#jwt,
         [State.LayerController]: this.#layerController,
         [State.LayerVisibility]: this.#layerVisibility,
         [State.MapboxSettings]: this.#mapboxSettings,

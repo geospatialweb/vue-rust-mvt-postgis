@@ -19,16 +19,15 @@ export enum Env {
   ApiPathPrefix = 'apiPathPrefix',
   CredentialsPathPrefix = 'credentialsPathPrefix',
   DeleteUserEndpoint = 'deleteUserEndpoint',
+  GetAuthEndpoint = 'getAuthEndpoint',
   GetGeojsonEndpoint = 'getGeojsonEndpoint',
-  GetJwtEndpoint = 'getJwtEndpoint',
-  GetMapboxAccessTokenEndpoint = 'getMapboxAccessTokenEndpoint',
   GetUserEndpoint = 'getUserEndpoint',
   HexagonLayerDataUrl = 'hexagonLayerDataUrl',
   LoginEndpoint = 'loginEndpoint',
+  MapboxAccessToken = 'mapboxAccessToken',
   RegisterEndpoint = 'registerEndpoint',
   UpdatePasswordEndpoint = 'updatePasswordEndpoint',
-  ValidateUserEndpoint = 'validateUserEndpoint',
-  VITE_ = 'VITE_'
+  ValidateUserEndpoint = 'validateUserEndpoint'
 }
 
 export enum Event {
@@ -86,11 +85,11 @@ export enum Route {
 
 export enum State {
   App = 'app',
+  Auth = 'auth',
   Credentials = 'credentials',
   DeckglSettings = 'deckglSettings',
   HexagonLayer = 'hexagonLayer',
   HexagonLayerControllerSliderLabels = 'hexagonLayerControllerSliderLabels',
-  Jwt = 'jwt',
   LayerController = 'layerController',
   LayerVisibility = 'layerVisibility',
   MapboxSettings = 'mapboxSettings',

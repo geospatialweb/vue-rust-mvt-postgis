@@ -6,15 +6,14 @@ import type { FeatureCollection } from 'geojson'
 import type { StoreDefinition } from 'pinia'
 import type {
   IAppState,
+  IAuthState,
   ICredentialsState,
   IDeckglSettingsState,
   IGeoJsonParam,
   IHexagonLayerControllerSliderLabelsState,
   IHexagonLayerState,
-  IJwtState,
   ILayerControllerState,
   ILayerVisibilityState,
-  IMapboxAccessToken,
   IMapboxSettingsState,
   IMapboxStyleState,
   IMarkerVisibilityState,
@@ -26,7 +25,7 @@ import type {
 export type CsvData = DSVRowArray<string> | undefined
 export type HexagonLayerData = [] | number[][] | (() => Promise<number[][]>) | undefined
 export type HttpRequest = AxiosRequestConfig<ICredentialsState> | AxiosRequestConfig<IGeoJsonParam>
-export type HttpResponse = FeatureCollection | IJwtState | IMapboxAccessToken | IUser | boolean | undefined
+export type HttpResponse = FeatureCollection | IAuthState | IUser | boolean | undefined
 export type EnvHashmap = Record<string, string>
 export type LayerControllerHashmap = Record<string, (id: string) => void>
 export type MapboxAccessToken = string | null | undefined
@@ -37,11 +36,11 @@ export type MediaQueryCollection = Record<string, MediaQuery>
 export type NavigationControlPosition = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right'
 export type StoreState =
   | IAppState
+  | IAuthState
   | ICredentialsState
   | IDeckglSettingsState
   | IHexagonLayerControllerSliderLabelsState
   | IHexagonLayerState
-  | IJwtState
   | ILayerControllerState[]
   | ILayerVisibilityState
   | IMapboxSettingsState

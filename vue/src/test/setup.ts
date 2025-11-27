@@ -6,11 +6,11 @@ import { Container } from 'typedi'
 import { AdminService, CredentialsService } from '@/services'
 import { testData } from '@/test'
 
-import type { ICredentialsState, IJwtState } from '@/interfaces'
+import type { IAuthState, ICredentialsState } from '@/interfaces'
 
 declare global {
   interface Window {
-    jwtState: IJwtState
+    authState: IAuthState
     jwtToken: string
   }
 }
@@ -19,10 +19,10 @@ setActivePinia(createPinia())
 
 beforeAll(async (): Promise<void> => {
   const { credentials } = testData as { credentials: ICredentialsState },
-    { getJwtState } = Container.get(CredentialsService),
-    jwtState = await getJwtState(credentials)
-  window.jwtState = jwtState
-  window.jwtToken = jwtState.jwtToken
+    { getAuthState } = Container.get(CredentialsService),
+    authState = await getAuthState(credentials)
+  window.authState = authState
+  window.jwtToken = authState.jwtToken
 })
 
 afterAll(async (): Promise<void> => {

@@ -7,6 +7,11 @@ export interface IAppState {
   isMobile: boolean
 }
 
+export interface IAuthState {
+  jwtExpiry: number
+  jwtToken: string
+}
+
 export interface ICredentialsState {
   isCorrect: boolean
   isValid: boolean
@@ -106,11 +111,6 @@ export interface IHttpResponseError {
   response: Record<string, string | number>
 }
 
-export interface IJwtState {
-  jwtExpiry: number
-  jwtToken: string
-}
-
 export interface ILayerControllerIcon {
   height: string
   id: string
@@ -135,10 +135,6 @@ export interface ILayerVisibilityState {
   trails: {
     isActive: boolean
   }
-}
-
-export interface IMapboxAccessToken {
-  token: string
 }
 
 export interface IMapboxOption {
@@ -194,11 +190,11 @@ export interface INavigationControl {
 
 export interface IStoreState {
   app: IAppState
+  auth: IAuthState
   credentials: ICredentialsState
   deckglSettings: IDeckglSettingsState
   hexagonLayer: IHexagonLayerState
   hexagonLayerControllerSliderLabels: IHexagonLayerControllerSliderLabelsState
-  jwt: IJwtState
   layerController: ILayerControllerState[]
   layerVisibility: ILayerVisibilityState
   mapboxSettings: IMapboxSettingsState

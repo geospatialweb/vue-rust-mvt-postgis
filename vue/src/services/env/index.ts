@@ -24,12 +24,12 @@ export default class EnvService {
       [Env.ApiPathPrefix]: this.#importEnv(Env.ApiPathPrefix),
       [Env.CredentialsPathPrefix]: this.#importEnv(Env.CredentialsPathPrefix),
       [Env.DeleteUserEndpoint]: this.#importEnv(Env.DeleteUserEndpoint),
+      [Env.GetAuthEndpoint]: this.#importEnv(Env.GetAuthEndpoint),
       [Env.GetGeojsonEndpoint]: this.#importEnv(Env.GetGeojsonEndpoint),
-      [Env.GetJwtEndpoint]: this.#importEnv(Env.GetJwtEndpoint),
-      [Env.GetMapboxAccessTokenEndpoint]: this.#importEnv(Env.GetMapboxAccessTokenEndpoint),
       [Env.GetUserEndpoint]: this.#importEnv(Env.GetUserEndpoint),
       [Env.HexagonLayerDataUrl]: this.#importEnv(Env.HexagonLayerDataUrl),
       [Env.LoginEndpoint]: this.#importEnv(Env.LoginEndpoint),
+      [Env.MapboxAccessToken]: this.#importEnv(Env.MapboxAccessToken),
       [Env.RegisterEndpoint]: this.#importEnv(Env.RegisterEndpoint),
       [Env.UpdatePasswordEndpoint]: this.#importEnv(Env.UpdatePasswordEndpoint),
       [Env.ValidateUserEndpoint]: this.#importEnv(Env.ValidateUserEndpoint)
@@ -37,15 +37,14 @@ export default class EnvService {
   }
 
   #importEnv(str: string): string {
-    return import.meta.env[Env.VITE_.concat('', this.#convertCamelCaseToUpperSnakeCase(str))]
+    return import.meta.env[import.meta.env.VITE_.concat('', this.#convertCamelCaseToUpperSnakeCase(str))]
   }
 
   #convertCamelCaseToUpperSnakeCase(str: string): string {
-    /* prettier-ignore */
-    const snakeCase = str
+    return str
       .replace(/([a-z0-9])([A-Z])/g, '$1_$2')
       .replace(/([A-Z])([A-Z][a-z])/g, '$1_$2')
-    return snakeCase.toUpperCase()
+      .toUpperCase()
   }
 
   // Google AI Explanation of the Regular Expressions:

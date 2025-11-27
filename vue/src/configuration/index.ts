@@ -1,4 +1,5 @@
 export { default as app } from './app'
+export { default as auth } from './auth'
 export { default as credentials } from './credentials'
 export { default as deckgl } from './deckgl'
 export { default as geoJsonParams } from './geojson-params'
@@ -7,7 +8,6 @@ export { default as hexagonLayerControllerButtons } from './hexagon-layer-contro
 export { default as hexagonLayerControllerHeading } from './hexagon-layer-controller-heading'
 export { default as hexagonLayerControllerSliders } from './hexagon-layer-controller-sliders'
 export { default as hexagonLayerControllerSliderLabels } from './hexagon-layer-controller-slider-labels'
-export { default as jwt } from './jwt'
 export { default as layerControllerIcons } from './layer-controller-icons'
 export { default as layerControllerLayers } from './layer-controller-layers'
 export { default as layerVisibility } from './layer-visibility'
