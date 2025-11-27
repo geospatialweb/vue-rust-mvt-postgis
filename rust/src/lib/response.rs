@@ -50,7 +50,7 @@ mod tests {
     #[test]
     fn new_payload() {
         let username = String::from("foo@bar.com");
-        let user = User::new(&Some(&username), &None, "");
+        let user = User::new(&username, &None, "");
         let payload = Payload {
             data: PayloadType::Type(user.to_owned()),
             status_code: StatusCode::OK,

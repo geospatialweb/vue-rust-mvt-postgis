@@ -75,7 +75,7 @@ pub async fn delete_user(repo: &Repository, user: &User) -> QueryResult<User> {
         .await
         .map_err(|err| Box::new(ResponseError::Query(err)))?;
     let username = row.get("username");
-    Ok(User::new(&Some(&username), &None, ""))
+    Ok(User::new(username, &None, ""))
 }
 
 /// Get user returning username.
@@ -88,12 +88,12 @@ pub async fn get_user(repo: &Repository, user: &User) -> QueryResult<User> {
         .map_err(|err| Box::new(ResponseError::Query(err)))?;
     let role = row.get("role");
     let username = row.get("username");
-    Ok(User::new(&Some(&username), &None, role))
+    Ok(User::new(username, &None, role))
 }
 
 /// Insert user returning username.
 pub async fn insert_user(repo: &Repository, user: &User) -> QueryResult<User> {
-    let password = user.password.as_ref().unwrap();
+    let password = user.password.as_ref().expect("expected a password value");
     let hashed_password = Handler::generate_hashed_password(password)?;
     let sql = Query(Query::insert_user());
     let row = sqlx::query(sql.as_str())
@@ -104,7 +104,7 @@ pub async fn insert_user(repo: &Repository, user: &User) -> QueryResult<User> {
         .await
         .map_err(|err| Box::new(ResponseError::Query(err)))?;
     let username = row.get("username");
-    Ok(User::new(&Some(&username), &None, ""))
+    Ok(User::new(username, &None, ""))
 }
 
 /// Return HS256 hashed password.
@@ -121,7 +121,7 @@ pub async fn get_password(repo: &Repository, user: &User) -> QueryResult<HashedP
 
 /// Update HS256 hashed password returning username.
 pub async fn update_password(repo: &Repository, user: &User) -> QueryResult<User> {
-    let password = user.password.as_ref().unwrap();
+    let password = user.password.as_ref().expect("expected a password value");
     let hashed_password = Handler::generate_hashed_password(password)?;
     let sql = Query(Query::update_password());
     let row = sqlx::query(sql.as_str())
@@ -131,7 +131,7 @@ pub async fn update_password(repo: &Repository, user: &User) -> QueryResult<User
         .await
         .map_err(|err| Box::new(ResponseError::Query(err)))?;
     let username = row.get("username");
-    Ok(User::new(&Some(&username), &None, ""))
+    Ok(User::new(username, &None, ""))
 }
 
 #[cfg(test)]
@@ -160,7 +160,7 @@ mod tests {
         let username = String::from("foo@bar.com");
         let password = String::from("secretPassword");
         let text_password = TextPassword(password);
-        let user = User::new(&Some(&username), &Some(&text_password), &role);
+        let user = User::new(&username, &Some(&text_password), &role);
         let _ = insert_user(repo, &user).await;
     }
 
@@ -187,7 +187,7 @@ mod tests {
         let repo = Repository::new(&test_pool);
         insert_test_user(&repo).await;
         let username = String::from("foo@bar.com");
-        let user = User::new(&Some(&username), &None, "");
+        let user = User::new(&username, &None, "");
         let result = delete_user(&repo, &user).await;
         assert!(result.is_ok());
         assert_eq!(result.unwrap(), user);
@@ -200,7 +200,7 @@ mod tests {
         insert_test_user(&repo).await;
         let role = String::from("user");
         let username = String::from("foo@bar.com");
-        let user = User::new(&Some(&username), &None, &role);
+        let user = User::new(&username, &None, &role);
         let result = get_user(&repo, &user).await;
         assert!(result.is_ok());
         assert_eq!(result.unwrap(), user);
@@ -214,9 +214,9 @@ mod tests {
         let username = String::from("foo@bar.com");
         let password = String::from("secretPassword");
         let text_password = TextPassword(password);
-        let mut user = User::new(&Some(&username), &Some(&text_password), &role);
+        let mut user = User::new(&username, &Some(&text_password), &role);
         let result = insert_user(&repo, &user).await;
-        user = User::new(&Some(&username), &None, "");
+        user = User::new(&username, &None, "");
         assert!(result.is_ok());
         assert_eq!(result.unwrap(), user);
     }
@@ -231,7 +231,7 @@ mod tests {
             "$argon2id$v=19$m=19456,t=2,p=1$bnVMV1RsQVpxTks5c3hNQQ$r4g+fMtNBV5srD2zgiVsTU/8EkWREGgy6epi7Ux6d+c",
         );
         let hashed_password = HashedPassword(password);
-        let user = User::new(&Some(&username), &None, "");
+        let user = User::new(&username, &None, "");
         let result = get_password(&repo, &user).await;
         assert!(result.is_ok());
         assert_eq!(result.unwrap(), hashed_password);
@@ -245,9 +245,9 @@ mod tests {
         let username = String::from("foo@bar.com");
         let password = String::from("newSecretPassword");
         let text_password = TextPassword(password);
-        let mut user = User::new(&Some(&username), &Some(&text_password), "");
+        let mut user = User::new(&username, &Some(&text_password), "");
         let result = update_password(&repo, &user).await;
-        user = User::new(&Some(&username), &None, "");
+        user = User::new(&username, &None, "");
         assert!(result.is_ok());
         assert_eq!(result.unwrap(), user);
     }

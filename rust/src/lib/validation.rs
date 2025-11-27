@@ -63,23 +63,13 @@ mod tests {
         assert!(result.is_ok());
     }
 
-    // #[test]
-    // fn validate_layer_err() {
-    //     let columns = String::from("name,description,geom");
-    //     let table = String::from("offices");
-    //     let role = String::from("user");
-    //     let layer = Layer::new(&columns, &table, &role);
-    //     let result = Validation::validate_layer(&layer);
-    //     assert!(matches!(result, Err(Box::new(LayerValidation))));
-    // }
-
     #[test]
     fn validate_user_ok() {
         let role = String::from("user");
         let username = String::from("foo@bar.com");
         let password = String::from("secretPassword");
         let text_password = TextPassword(password);
-        let user = User::new(&Some(&username), &Some(&text_password), &role);
+        let user = User::new(&username, &Some(&text_password), &role);
         let result = Validation::validate_user(&user);
         assert!(result.is_ok());
     }
@@ -88,45 +78,17 @@ mod tests {
     fn validate_user_no_password_ok() {
         let role = String::from("user");
         let username = String::from("foo@bar.com");
-        let user = User::new(&Some(&username), &None, &role);
+        let user = User::new(&&username, &None, &role);
         let result = Validation::validate_user(&user);
         assert!(result.is_ok());
     }
-
-    #[test]
-    fn validate_user_no_username_ok() {
-        let role = String::from("user");
-        let user = User::new(&None, &None, &role);
-        let result = Validation::validate_user(&user);
-        assert!(result.is_ok());
-    }
-
-    // #[test]
-    // fn validate_user_err() {
-    //     let role = String::from("user");
-    //     let username = String::from("foobar.com"); // must be email format
-    //     let password = String::from("secretPassword");
-    //     let text_password = TextPassword(password);
-    //     let user = User::new(&Some(&username), &Some(&text_password), &role);
-    //     let result = Validation::validate_user(&user);
-    //     assert!(matches!(result, Err(Box::new(UserValidation))));
-    // }
 
     #[test]
     fn validate_role_ok() {
         let role = String::from("user");
         let username = String::from("foo@bar.com");
-        let user = User::new(&Some(&username), &None, &role);
+        let user = User::new(&&username, &None, &role);
         let result = Validation::validate_user(&user);
         assert!(result.is_ok());
     }
-
-    // #[test]
-    // fn validate_role_err() {
-    //     let role = String::from("test");
-    //     let username = String::from("foo@bar.com");
-    //     let user = User::new(&Some(&username), &None, &role);
-    //     let result = Validation::validate_user(&user);
-    //     assert!(matches!(result, Err(Box::new(RoleValidation))));
-    // }
 }

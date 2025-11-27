@@ -30,7 +30,7 @@ impl Layer {
 #[derive(Clone, Deserialize, PartialEq, Serialize, Validate)]
 pub struct User {
     #[garde(email)]
-    pub username: Option<String>,
+    pub username: String,
     #[garde(skip)]
     pub password: Option<TextPassword>,
     #[garde(ascii)]
@@ -39,9 +39,9 @@ pub struct User {
 
 impl User {
     /// Create a new [`User`].
-    pub fn new(username: &Option<&String>, password: &Option<&TextPassword>, role: &str) -> Self {
+    pub fn new(username: &str, password: &Option<&TextPassword>, role: &str) -> Self {
         Self {
-            username: username.cloned(),
+            username: username.to_owned(),
             password: password.cloned(),
             role: role.to_owned(),
         }
@@ -83,11 +83,11 @@ mod tests {
         let password = String::from("secretPassword");
         let text_password = TextPassword(password);
         let user = User {
-            username: Some(username.to_owned()),
+            username: username.to_owned(),
             password: Some(text_password.to_owned()),
             role: role.to_owned(),
         };
-        let result = User::new(&Some(&username), &Some(&text_password), &role);
+        let result = User::new(&username, &Some(&text_password), &role);
         assert_eq!(result, user);
     }
 
@@ -96,11 +96,11 @@ mod tests {
         let role = String::from("user");
         let username = String::from("foo@bar.com");
         let user = User {
-            username: Some(username.to_owned()),
+            username: username.to_owned(),
             password: None,
             role: role.to_owned(),
         };
-        let result = User::new(&Some(&username), &None, &role);
+        let result = User::new(&username, &None, &role);
         assert_eq!(result, user);
     }
 }
