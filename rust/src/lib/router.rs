@@ -1,10 +1,10 @@
 #![cfg_attr(rustfmt, rustfmt_skip)]
 
-use salvo::{Router, affix_state};
+use salvo::Router;
 
-use crate::{env::Env, handler, mapbox::MapboxAccessToken, middleware};
+use crate::{env::Env, handler, middleware};
 
-/// [`AppRouter`] unit struct.
+/// [`ApiRouter`] unit struct.
 pub struct ApiRouter;
 
 impl ApiRouter {
@@ -27,15 +27,12 @@ impl ApiRouter {
                         Router::with_path(&env.api_path_prefix)
                             .push(Router::with_path(&env.get_geojson_endpoint)
                                 .get(handler::handle_get_geojson_feature_collection))
-                            .push(Router::with_path(&env.get_mapbox_access_token_endpoint)
-                                .hoop(affix_state::inject(MapboxAccessToken::new(&env.mapbox_access_token)))
-                                .get(handler::handle_get_mapbox_access_token)),
                     )
             )
             .push(
                 Router::with_path(&env.credentials_path_prefix)
-                    .push(Router::with_path(&env.get_jwt_endpoint)
-                        .get(handler::handle_get_jwt))
+                    .push(Router::with_path(&env.get_auth_endpoint)
+                        .get(handler::handle_get_auth))
                     .push(Router::with_path(&env.login_endpoint)
                         .get(handler::handle_login))
                     .push(Router::with_path(&env.register_endpoint)
@@ -171,11 +168,11 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn g_get_jwt_ok() {
+    async fn g_get_auth_ok() {
         let env = Env::get_env();
         let role = String::from("user");
         let username = String::from("foo@bar.com");
-        let url = format!("{}{}", &get_credentials_url(env), &env.get_jwt_endpoint);
+        let url = format!("{}{}", &get_credentials_url(env), &env.get_auth_endpoint);
         let res = RequestBuilder::new(url, Method::GET)
             .queries([("username", &username), ("role", &role)])
             .send(create_router(env))
@@ -185,11 +182,11 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn h_get_jwt_err() {
+    async fn h_get_auth_err() {
         let env = Env::get_env();
         let role = String::from("test");
         let username = String::from("foo@bar.com");
-        let url = format!("{}{}", &get_credentials_url(env), &env.get_jwt_endpoint);
+        let url = format!("{}{}", &get_credentials_url(env), &env.get_auth_endpoint);
         let res = RequestBuilder::new(url, Method::GET)
             .queries([("username", &username), ("role", &role)])
             .send(create_router(env))
@@ -316,62 +313,5 @@ mod tests {
             .await;
         let status_code = res.status_code.unwrap();
         assert_eq!(status_code, StatusCode::BAD_REQUEST);
-    }
-
-    #[tokio::test]
-    async fn q_get_mapbox_access_token_endpoint_ok() {
-        let env = Env::get_env();
-        let role = String::from("user");
-        let url = format!("{}{}", &get_api_url(env), &env.get_mapbox_access_token_endpoint);
-        let res = RequestBuilder::new(url, Method::GET)
-            .bearer_auth(&create_jwt_token())
-            .queries([("role", &role)])
-            .send(create_router(env))
-            .await;
-        let status_code = res.status_code.unwrap();
-        assert_eq!(status_code, StatusCode::OK);
-    }
-
-    #[tokio::test]
-    async fn r_get_mapbox_access_token_endpoint_unauthorized_no_bearer_auth_err() {
-        let env = Env::get_env();
-        let role = String::from("user");
-        let url = format!("{}{}", &get_api_url(env), &env.get_mapbox_access_token_endpoint);
-        let res = RequestBuilder::new(url, Method::GET)
-            .queries([("role", &role)])
-            .send(create_router(env))
-            .await;
-        let status_code = res.status_code.unwrap();
-        assert_eq!(status_code, StatusCode::UNAUTHORIZED);
-    }
-
-    #[tokio::test]
-    async fn s_get_mapbox_access_token_endpoint_forbidden_expired_token_err() {
-        let env = Env::get_env();
-        let role = String::from("user");
-        let expired_token = String::from("eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJleHAiOjE3Mzg4NzE0NzMsImlzcyI6Imdlb3NwYXRpYWx3ZWIuY2EiLCJyb2xlcyI6InVzZXIiLCJzdWIiOiJmb29AYmFyLmNvbSJ9.9yzeOAb8R8z8woQSi44NXtKS2uZhBQ7qOnAqmg5XYTo");
-        let url = format!("{}{}", &get_api_url(env), &env.get_mapbox_access_token_endpoint);
-        let res = RequestBuilder::new(url, Method::GET)
-            .bearer_auth(&expired_token)
-            .queries([("role", &role)])
-            .send(create_router(env))
-            .await;
-        let status_code = res.status_code.unwrap();
-        assert_eq!(status_code, StatusCode::FORBIDDEN);
-    }
-
-    #[tokio::test]
-    async fn t_get_mapbox_access_token_endpoint_forbidden_invalid_token_err() {
-        let env = Env::get_env();
-        let role = String::from("user");
-        let invalid_token = String::from("eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJleHAiOjE3Mzg4NzE0NzMsImlzcyI6Imdlb3NwYXRpYWx3ZWIuY2EiLCJyb2xlcyI6InVzZXIiLCJzdWIiOiJmb29AYmFyLmNvbSJ9.9yzeOAb8R8z8woQSi44NXtKS2uZhBQ7qOnAqmg5XYTo");
-        let url = format!("{}{}", &get_api_url(env), &env.get_mapbox_access_token_endpoint);
-        let res = RequestBuilder::new(url, Method::GET)
-            .bearer_auth(&invalid_token)
-            .queries([("role", &role)])
-            .send(create_router(env))
-            .await;
-        let status_code = res.status_code.unwrap();
-        assert_eq!(status_code, StatusCode::FORBIDDEN);
     }
 }

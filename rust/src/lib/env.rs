@@ -17,9 +17,8 @@ pub struct Env {
     pub delete_user_endpoint: String,
     pub dev_env: String,
     pub dev_server_host: String,
+    pub get_auth_endpoint: String,
     pub get_geojson_endpoint: String,
-    pub get_jwt_endpoint: String,
-    pub get_mapbox_access_token_endpoint: String,
     pub get_user_endpoint: String,
     pub hash_salt: String,
     pub jwt_audience: String,
@@ -29,8 +28,6 @@ pub struct Env {
     pub jwt_secret: String,
     pub key: String,
     pub login_endpoint: String,
-    pub mapbox_access_token: String,
-    pub mapbox_access_token_test: String,
     pub postgres_dsn: String,
     pub postgres_test_container: String,
     pub postgres_test_container_init_sql: String,
@@ -49,7 +46,7 @@ pub struct Env {
 impl Env {
     /// Get a static lifetime [`ENV`] reference.
     pub fn get_env() -> &'static Env {
-        ENV.get().unwrap()
+        ENV.get().expect("expected a static lifetime ENV reference")
     }
 
     /// Set a static lifetime [`ENV`].

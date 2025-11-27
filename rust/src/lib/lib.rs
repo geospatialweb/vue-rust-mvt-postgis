@@ -6,7 +6,6 @@ pub mod geojson;
 pub mod handler;
 pub mod hash;
 pub mod helpers;
-pub mod mapbox;
 pub mod middleware;
 pub mod model;
 pub mod password;

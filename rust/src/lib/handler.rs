@@ -12,7 +12,6 @@ use crate::{
     errors::ResponseError,
     geojson::{FeatureCollection, JsonFeature},
     hash::Hash,
-    mapbox::MapboxAccessToken,
     model::{Layer, User},
     password::{HashedPassword, TextPassword},
     query,
@@ -27,7 +26,7 @@ use crate::{
 pub struct Handler;
 
 impl Auth for Handler {
-    /// Create a JWT.
+    /// Create a [`Jwt`].
     fn create_jwt(username: &str, role: &str) -> AuthResult<Jwt> {
         let jwt = Jwt::create_jwt(username, role)?;
         Ok(jwt)
@@ -35,7 +34,7 @@ impl Auth for Handler {
 }
 
 impl GeoJson for Handler {
-    /// Create a feature collection.
+    /// Create a [`FeatureCollection`].
     fn create_feature_collection(json_features: &[JsonFeature]) -> GeoJsonResult<geojson::FeatureCollection> {
         let fc = FeatureCollection::create_feature_collection(json_features)?;
         Ok(fc)
@@ -43,13 +42,13 @@ impl GeoJson for Handler {
 }
 
 impl HashPassword for Handler {
-    /// Generate a hashed password.
+    /// Generate a [`HashedPassword`].
     fn generate_hashed_password(password: &TextPassword) -> HashResult<HashedPassword> {
         let hashed_password = Hash::generate_hashed_password(password)?;
         Ok(hashed_password)
     }
 
-    /// Verify hashed password and password.
+    /// Verify [`HashedPassword`] and [`TextPassword`].
     fn verify_hashed_password_and_password(
         hashed_password: &HashedPassword,
         password: &TextPassword,
@@ -119,7 +118,7 @@ impl Validate for Handler {
     }
 }
 
-/// Return GeoJSON feature collection.
+/// Return GeoJson [`FeatureCollection`].
 #[handler]
 pub async fn handle_get_geojson_feature_collection(
     depot: &mut Depot,
@@ -140,35 +139,18 @@ pub async fn handle_get_geojson_feature_collection(
     }
 }
 
-/// Return [`JWT`] with token and expiry.
+/// Return [`Jwt`] with a token and expiry.
 #[handler]
-pub fn handle_get_jwt(req: &mut Request) -> HandlerResult<Jwt> {
+pub fn handle_get_auth(req: &mut Request) -> HandlerResult<Jwt> {
     let user = req
         .parse_queries::<User>()
         .map_err(|err| Box::new(ResponseError::ParseRequest(err)))?;
     Handler::validate_user(&user)?;
-    let jwt = Handler::create_jwt(&user.username.unwrap(), &user.role)?;
+    let jwt = Handler::create_jwt(&user.username, &user.role)?;
     Ok(Payload::new(jwt.into(), StatusCode::OK))
 }
 
-/// Return [`Mapbox Access Token`].
-#[handler]
-pub fn handle_get_mapbox_access_token(depot: &mut Depot, req: &mut Request) -> HandlerResult<MapboxAccessToken> {
-    match depot.jwt_auth_state() {
-        Authorized => {
-            let user = req
-                .parse_queries::<User>()
-                .map_err(|err| Box::new(ResponseError::ParseRequest(err)))?;
-            Handler::validate_user(&user)?;
-            let token = depot.obtain::<MapboxAccessToken>().unwrap().to_owned();
-            Ok(Payload::new(token.into(), StatusCode::OK))
-        }
-        Unauthorized => Err(Box::new(ResponseError::JwtUnauthorized)),
-        Forbidden => Err(Box::new(ResponseError::JwtForbidden)),
-    }
-}
-
-/// Login user. User submitted plain text password is verified against HS256 hashed password stored in db.
+/// Login user. User submitted plain text password is verified against the HS256 hashed password stored in db.
 #[handler]
 pub async fn handle_login(req: &mut Request) -> HandlerResult<bool> {
     let user = req
@@ -176,11 +158,14 @@ pub async fn handle_login(req: &mut Request) -> HandlerResult<bool> {
         .map_err(|err| Box::new(ResponseError::ParseRequest(err)))?;
     Handler::validate_user(&user)?;
     let hashed_password = Handler::get_password(&user).await?;
-    let login = Handler::verify_hashed_password_and_password(&hashed_password, &user.password.unwrap())?;
+    let login = Handler::verify_hashed_password_and_password(
+        &hashed_password,
+        &user.password.expect("expected a password value"),
+    )?;
     Ok(Payload::new(login.into(), StatusCode::OK))
 }
 
-/// Register user. User submitted plain text password is converted into HS256 hash and stored in db.
+/// Register user. User submitted plain text password is converted into a HS256 hash and stored in db.
 #[handler]
 pub async fn handle_register(req: &mut Request) -> HandlerResult<User> {
     let mut user = req
@@ -192,7 +177,7 @@ pub async fn handle_register(req: &mut Request) -> HandlerResult<User> {
     Ok(Payload::new(user.into(), StatusCode::CREATED))
 }
 
-/// Return user.
+/// Return [`User`].
 #[handler]
 pub async fn handle_get_user(depot: &mut Depot, req: &mut Request) -> HandlerResult<User> {
     match depot.jwt_auth_state() {
@@ -209,7 +194,7 @@ pub async fn handle_get_user(depot: &mut Depot, req: &mut Request) -> HandlerRes
     }
 }
 
-/// Delete user returning username.
+/// Delete [`User`] returning username.
 #[handler]
 pub async fn handle_delete_user(depot: &mut Depot, req: &mut Request) -> HandlerResult<User> {
     match depot.jwt_auth_state() {
@@ -226,7 +211,7 @@ pub async fn handle_delete_user(depot: &mut Depot, req: &mut Request) -> Handler
     }
 }
 
-/// Validate user exists in db returning username.
+/// Validate [`User`] exists in db returning username.
 #[handler]
 pub async fn handle_validate_user(req: &mut Request) -> HandlerResult<User> {
     let mut user = req
@@ -237,7 +222,7 @@ pub async fn handle_validate_user(req: &mut Request) -> HandlerResult<User> {
     Ok(Payload::new(user.into(), StatusCode::OK))
 }
 
-/// Update user password returning username. User submitted plain text password is converted into a HS256 hash and stored in db.
+/// Update [`User`] password returning username. User submitted plain text password is converted into a HS256 hash and stored in db.
 #[handler]
 pub async fn handle_update_password(depot: &mut Depot, req: &mut Request) -> HandlerResult<User> {
     match depot.jwt_auth_state() {
