@@ -25,14 +25,14 @@ pub enum AppError {
 /// Response error enum eith error variants.
 #[derive(Debug, Error)]
 pub enum ResponseError {
-    #[error("argon2 error: {0}")]
-    Argon2(#[from] argon2::Error),
+    #[error("jwt error: {0}")]
+    Auth(#[from] jsonwebtoken::errors::Error),
 
     #[error("geojson error: {0}")]
     GeoJson(#[from] geojson::Error),
 
-    #[error("jwt error: {0}")]
-    Jwt(#[from] jsonwebtoken::errors::Error),
+    #[error("argon2 error: {0}")]
+    Hash(#[from] argon2::Error),
 
     #[error("parse int error: {0}")]
     ParseInt(#[from] std::num::ParseIntError),
@@ -63,9 +63,9 @@ impl ResponseError {
     /// Assign response status code to respective response error variant.
     fn as_status_code(&self) -> StatusCode {
         match self {
-            Self::Argon2(_) => StatusCode::UNAUTHORIZED,
+            Self::Auth(_) => StatusCode::INTERNAL_SERVER_ERROR,
             Self::GeoJson(_) => StatusCode::INTERNAL_SERVER_ERROR,
-            Self::Jwt(_) => StatusCode::INTERNAL_SERVER_ERROR,
+            Self::Hash(_) => StatusCode::UNAUTHORIZED,
             Self::ParseInt(_) => StatusCode::INTERNAL_SERVER_ERROR,
             Self::ParseRequest(_) => StatusCode::BAD_REQUEST,
             Self::Query(_) => StatusCode::INTERNAL_SERVER_ERROR,

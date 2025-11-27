@@ -36,7 +36,7 @@ impl Jwt {
             &JwtClaims::new(&audience, &expiry, &env.jwt_issuer, username),
             &EncodingKey::from_secret(env.jwt_secret.as_bytes()),
         )
-        .map_err(|err| Box::new(ResponseError::Jwt(err)))?;
+        .map_err(|err| Box::new(ResponseError::Auth(err)))?;
         Ok(Self::new(&expiry, &token))
     }
 }

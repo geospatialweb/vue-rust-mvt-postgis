@@ -19,7 +19,7 @@ impl Hash {
             env.hash_salt.as_bytes(),
             &Config::default(),
         )
-        .map_err(|err| Box::new(ResponseError::Argon2(err)))?;
+        .map_err(|err| Box::new(ResponseError::Hash(err)))?;
         Ok(HashedPassword(hash))
     }
 
@@ -31,8 +31,8 @@ impl Hash {
         let is_verified = argon2::verify_encoded(hashed_password.as_str(), password.as_str().as_bytes());
         match is_verified {
             Ok(true) => Ok(true),
-            Ok(false) => Err(Box::new(ResponseError::Argon2(Error::DecodingFail))),
-            Err(err) => Err(Box::new(ResponseError::Argon2(err))),
+            Ok(false) => Err(Box::new(ResponseError::Hash(Error::DecodingFail))),
+            Err(err) => Err(Box::new(ResponseError::Hash(err))),
         }
     }
 }
