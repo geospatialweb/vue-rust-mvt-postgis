@@ -99,7 +99,7 @@ export default class DeckglService {
       { mapboxAccessToken, setMapboxAccessToken } = Container.get(AuthorizationService)
     if (!mapboxAccessToken) await setMapboxAccessToken()
     this._map = new Map({ container, interactive, style, ...this.#deckglSettingsState })
-      // /* prettier-ignore */
+      /* prettier-ignore */
       .on(Event.Load, async (): Promise<void> => {
         await this.#renderHexagonLayer()
         this.#hideModal()
