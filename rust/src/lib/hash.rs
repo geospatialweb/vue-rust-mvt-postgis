@@ -57,14 +57,4 @@ mod tests {
         let result = Hash::verify_hashed_password_and_password(&hashed_password, &text_password);
         assert!(result.is_ok());
     }
-
-    // #[test]
-    // fn verify_hashed_password_and_password_err() {
-    //     let password = String::from("secretPassword");
-    //     let text_password = TextPassword(password);
-    //     let hashed_password = String::from("$2b$12$OaGlXlV/drI7Zdf4kX32YOU6OZIO9I4hWWkx/TNybgI9tBsP/6EM6");
-    //     let result = Hash::verify_hashed_password_and_password(&HashedPassword(hashed_password), &text_password);
-    //     let error = Box::new(Argon2(DecodingFail));
-    //     assert!(matches!(result, error));
-    // }
 }
