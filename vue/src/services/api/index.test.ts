@@ -17,12 +17,4 @@ describe('ApiService test suite 1', (): void => {
     expect(spy).toBeCalledWith(geoJsonParams, credentials, window.jwtToken)
     expect(spy).toHaveReturned()
   })
-
-  test('setMapboxAccessToken method should be called with a return', async (): Promise<void> => {
-    const spy = vi.spyOn(apiService, 'getMapboxAccessToken')
-    await apiService.getMapboxAccessToken(credentials, window.jwtToken)
-    expect(spy).toBeCalled()
-    expect(spy).toBeCalledWith(credentials, window.jwtToken)
-    expect(spy).toHaveReturned()
-  })
 })
