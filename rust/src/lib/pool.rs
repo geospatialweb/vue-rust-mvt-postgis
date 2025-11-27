@@ -12,7 +12,7 @@ pub struct Pool;
 impl Pool {
     /// Get a static lifetime [`POOL`] reference.
     pub fn get_pool() -> &'static PgPool {
-        POOL.get().unwrap()
+        POOL.get().expect("expected a static lifetime POOL reference")
     }
 
     /// Set a static lifetime [`POOL`].
