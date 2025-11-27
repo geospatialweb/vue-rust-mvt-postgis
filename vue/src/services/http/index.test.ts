@@ -1,6 +1,6 @@
 import { Container } from 'typedi'
 
-import { AdminService, CredentialsService, HttpService } from '@/services'
+import { AdminService, CredentialsService, EnvService, HttpService } from '@/services'
 import { testData } from '@/test'
 
 import type { ICredentialsState } from '@/interfaces'
@@ -22,8 +22,9 @@ describe('HttpService test suite 1', (): void => {
   })
 
   test('get method should be called with a return', async (): Promise<void> => {
-    const query = <HttpRequest>{ params: { role } },
-      endpoint = `${import.meta.env.VITE_API_PATH_PREFIX}${import.meta.env.VITE_GET_MAPBOX_ACCESS_TOKEN_ENDPOINT}`,
+    const { env } = Container.get(EnvService),
+      query = <HttpRequest>{ params: { username, role } },
+      endpoint = `${env.adminPathPrefix}${env.GetUserEndpoint}`,
       spy = vi.spyOn(httpService, 'get')
     await httpService.get(endpoint, query, window.jwtToken)
     expect(spy).toBeCalled()
@@ -32,8 +33,9 @@ describe('HttpService test suite 1', (): void => {
   })
 
   test('patch method should be called with a return', async (): Promise<void> => {
-    const body = <HttpRequest>{ username, password, role },
-      endpoint = `${import.meta.env.VITE_ADMIN_PATH_PREFIX}${import.meta.env.VITE_UPDATE_PASSWORD_ENDPOINT}`,
+    const { env } = Container.get(EnvService),
+      body = <HttpRequest>{ username, password, role },
+      endpoint = `${env.adminPathPrefix}${env.UpdatePasswordEndpoint}`,
       spy = vi.spyOn(httpService, 'patch')
     await httpService.patch(endpoint, body, window.jwtToken)
     expect(spy).toBeCalled()
@@ -44,8 +46,9 @@ describe('HttpService test suite 1', (): void => {
 
 describe('HttpService test suite 2', (): void => {
   test('post method should be called with a return', async (): Promise<void> => {
-    const body = <HttpRequest>{ username, password, role },
-      endpoint = `${import.meta.env.VITE_CREDENTIALS_PATH_PREFIX}${import.meta.env.VITE_REGISTER_ENDPOINT}`,
+    const { env } = Container.get(EnvService),
+      body = <HttpRequest>{ username, password, role },
+      endpoint = `${env.credentialsPathPrefix}${env.RegisterEndpoint}`,
       spy = vi.spyOn(httpService, 'post')
     await httpService.post(endpoint, body)
     expect(spy).toBeCalled()
@@ -54,8 +57,9 @@ describe('HttpService test suite 2', (): void => {
   })
 
   test('delete method should be called with a return', async (): Promise<void> => {
-    const query = <HttpRequest>{ params: { username, role } },
-      endpoint = `${import.meta.env.VITE_ADMIN_PATH_PREFIX}${import.meta.env.VITE_DELETE_USER_ENDPOINT}`,
+    const { env } = Container.get(EnvService),
+      query = <HttpRequest>{ params: { username, role } },
+      endpoint = `${env.adminPathPrefix}${env.DeleteUserEndpoint}`,
       spy = vi.spyOn(httpService, 'delete')
     await httpService.delete(endpoint, query, window.jwtToken)
     expect(spy).toBeCalled()
