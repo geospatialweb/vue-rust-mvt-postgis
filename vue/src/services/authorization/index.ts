@@ -2,21 +2,21 @@ import mapboxgl from 'mapbox-gl'
 import { Container, Service } from 'typedi'
 
 import { State } from '@/enums'
-import { ApiService, CredentialsService, StoreService } from '@/services'
+import { EnvService, StoreService } from '@/services'
 
-import type { IJwtState } from '@/interfaces'
+import type { IAuthState } from '@/interfaces'
 import type { MapboxAccessToken } from '@/types'
 
 @Service()
 export default class AuthorizationService {
-  get jwtState(): IJwtState {
+  get authState(): IAuthState {
     const { getState } = Container.get(StoreService)
-    return <IJwtState>getState(State.Jwt)
+    return <IAuthState>getState(State.Auth)
   }
 
-  set jwtState(state: IJwtState) {
+  set authState(state: IAuthState) {
     const { setState } = Container.get(StoreService)
-    setState(State.Jwt, state)
+    setState(State.Auth, state)
   }
 
   get mapboxAccessToken(): MapboxAccessToken {
@@ -28,10 +28,7 @@ export default class AuthorizationService {
   }
 
   setMapboxAccessToken = async (): Promise<void> => {
-    const { credentialsState: credentials } = Container.get(CredentialsService),
-      { jwtToken } = this.jwtState,
-      { getMapboxAccessToken } = Container.get(ApiService),
-      { token } = await getMapboxAccessToken(credentials, jwtToken)
-    this.#mapboxAccessToken = token
+    const { env } = Container.get(EnvService)
+    this.#mapboxAccessToken = env.mapboxAccessToken
   }
 }
