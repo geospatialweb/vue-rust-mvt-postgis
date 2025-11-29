@@ -6,20 +6,27 @@ use crate::{errors::AppError, types::AppResult};
 
 static POOL: OnceLock<PgPool> = OnceLock::new();
 
-/// [`Pool`] unit struct.
-pub struct Pool;
+/// [`Pool`] PgPool tuple struct.
+pub struct Pool(pub PgPool);
 
 impl Pool {
     /// Get a static lifetime [`POOL`] reference.
-    pub fn get_pool() -> &'static PgPool {
+    fn get_pool() -> &'static PgPool {
         POOL.get().expect("expected a static lifetime POOL reference")
     }
 
-    /// Set a static lifetime [`POOL`].
+    /// Set a static [`POOL`] containing a PgPool pool connection.
     pub async fn set_pool(dsn: &str) -> AppResult {
         let pool = create_pool(dsn).await?;
         POOL.set(pool).ok();
         Ok(())
+    }
+}
+
+impl Default for Pool {
+    /// Return a default [`Pool`] implementation.
+    fn default() -> Self {
+        Self(Pool::get_pool().to_owned())
     }
 }
 
