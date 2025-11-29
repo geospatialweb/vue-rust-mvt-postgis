@@ -8,7 +8,6 @@ use crate::{
     geojson::JsonFeature,
     model::{Layer, User},
     password::{HashedPassword, TextPassword},
-    repository::Repository,
     types::{AppResult, AuthResult, GeoJsonResult, HashResult, QueryResult, TestcontainersResult, ValidationResult},
 };
 
@@ -40,18 +39,23 @@ pub trait Main {
     async fn set_server(env: &'static Env) -> AppResult;
 }
 
-/// [`Query`] trait signatures.
-#[async_trait]
-pub trait QueryMethod {
-    async fn get_json_features(repo: &Repository, layer: &Layer) -> QueryResult<Vec<JsonFeature>>;
-    async fn delete_user(repo: &Repository, user: &User) -> QueryResult<User>;
-    async fn get_user(repo: &Repository, user: &User) -> QueryResult<User>;
-    async fn insert_user(repo: &Repository, user: &User) -> QueryResult<User>;
-    async fn get_password(repo: &Repository, user: &User) -> QueryResult<HashedPassword>;
-    async fn update_password(repo: &Repository, user: &User) -> QueryResult<User>;
+/// [`Pool`] trait signature.
+pub trait Pool {
+    fn get_pool() -> PgPool;
 }
 
-/// [`Sql`] trait signatures.
+/// [`QueryMethod`] trait signatures.
+#[async_trait]
+pub trait QueryMethod {
+    async fn get_json_features(pool: &PgPool, layer: &Layer) -> QueryResult<Vec<JsonFeature>>;
+    async fn delete_user(pool: &PgPool, user: &User) -> QueryResult<User>;
+    async fn get_user(pool: &PgPool, user: &User) -> QueryResult<User>;
+    async fn insert_user(pool: &PgPool, user: &User) -> QueryResult<User>;
+    async fn get_password(pool: &PgPool, user: &User) -> QueryResult<HashedPassword>;
+    async fn update_password(pool: &PgPool, user: &User) -> QueryResult<User>;
+}
+
+/// [`QuerySql`] trait signatures.
 pub trait QuerySql {
     fn get_json_features(layer: &Layer) -> String;
     fn delete_user() -> String;
@@ -59,11 +63,6 @@ pub trait QuerySql {
     fn insert_user() -> String;
     fn get_password() -> String;
     fn update_password() -> String;
-}
-
-/// [`Repo`] trait signature.
-pub trait Repo {
-    fn get_repo() -> Repository;
 }
 
 /// [`Testcontainers`] trait signature.

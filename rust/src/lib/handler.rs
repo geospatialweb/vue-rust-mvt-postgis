@@ -6,6 +6,7 @@ use salvo::{
         JwtAuthState::{Authorized, Forbidden, Unauthorized},
     },
 };
+use sqlx::PgPool;
 
 use crate::{
     auth::Jwt,
@@ -14,10 +15,10 @@ use crate::{
     hash::Hash,
     model::{Layer, User},
     password::{HashedPassword, TextPassword},
+    pool,
     query::Query,
-    repository::Repository,
     response::Payload,
-    traits::{Auth, GeoJson, HashPassword, QueryMethod, Repo, Validate},
+    traits::{Auth, GeoJson, HashPassword, Pool, QueryMethod, Validate},
     types::{AuthResult, GeoJsonResult, HandlerResult, HashResult, QueryResult, ValidationResult},
     validation::Validation,
 };
@@ -58,49 +59,49 @@ impl HashPassword for Handler {
     }
 }
 
+impl Pool for Handler {
+    /// Get default [`Pool`] PgPool pool connection.
+    fn get_pool() -> PgPool {
+        pool::Pool::default().0
+    }
+}
+
 #[async_trait]
 impl QueryMethod for Handler {
     /// Query [`get_json_features`].
-    async fn get_json_features(repo: &Repository, layer: &Layer) -> QueryResult<Vec<JsonFeature>> {
-        let json_features = Query::get_json_features(repo, layer).await?;
+    async fn get_json_features(pool: &PgPool, layer: &Layer) -> QueryResult<Vec<JsonFeature>> {
+        let json_features = Query::get_json_features(pool, layer).await?;
         Ok(json_features)
     }
 
     /// Query [`delete_user`].
-    async fn delete_user(repo: &Repository, user: &User) -> QueryResult<User> {
-        let user = Query::delete_user(repo, user).await?;
+    async fn delete_user(pool: &PgPool, user: &User) -> QueryResult<User> {
+        let user = Query::delete_user(pool, user).await?;
         Ok(user)
     }
 
     /// Query [`get_user`].
-    async fn get_user(repo: &Repository, user: &User) -> QueryResult<User> {
-        let user = Query::get_user(repo, user).await?;
+    async fn get_user(pool: &PgPool, user: &User) -> QueryResult<User> {
+        let user = Query::get_user(pool, user).await?;
         Ok(user)
     }
 
     /// Query [`insert_user`].
-    async fn insert_user(repo: &Repository, user: &User) -> QueryResult<User> {
-        let user = Query::insert_user(repo, user).await?;
+    async fn insert_user(pool: &PgPool, user: &User) -> QueryResult<User> {
+        let user = Query::insert_user(pool, user).await?;
         Ok(user)
     }
 
     /// Query [`get_password`].
-    async fn get_password(repo: &Repository, user: &User) -> QueryResult<HashedPassword> {
-        let hashed_password = Query::get_password(repo, user).await?;
+    async fn get_password(pool: &PgPool, user: &User) -> QueryResult<HashedPassword> {
+        let hashed_password = Query::get_password(pool, user).await?;
         Ok(hashed_password)
     }
 
     /// Query [`update_password`].
-    async fn update_password(repo: &Repository, user: &User) -> QueryResult<User> {
-        let user = Query::update_password(repo, user).await?;
+    async fn update_password(pool: &PgPool, user: &User) -> QueryResult<User> {
+        let user = Query::update_password(pool, user).await?;
         Ok(user)
-    }
-}
-
-impl Repo for Handler {
-    /// Get default [`Repository`] PgPool pool connection.
-    fn get_repo() -> Repository {
-        Repository::default()
     }
 }
 
@@ -130,7 +131,7 @@ pub async fn handle_get_geojson_feature_collection(
                 .parse_queries::<Layer>()
                 .map_err(|err| Box::new(ResponseError::ParseRequest(err)))?;
             Handler::validate_layer(&layer)?;
-            let json_features = Handler::get_json_features(&Handler::get_repo(), &layer).await?;
+            let json_features = Handler::get_json_features(&Handler::get_pool(), &layer).await?;
             let fc = Handler::create_feature_collection(&json_features)?;
             Ok(Payload::new(fc.into(), StatusCode::OK))
         }
@@ -157,7 +158,7 @@ pub async fn handle_login(req: &mut Request) -> HandlerResult<bool> {
         .parse_queries::<User>()
         .map_err(|err| Box::new(ResponseError::ParseRequest(err)))?;
     Handler::validate_user(&user)?;
-    let hashed_password = Handler::get_password(&Handler::get_repo(), &user).await?;
+    let hashed_password = Handler::get_password(&Handler::get_pool(), &user).await?;
     let login = Handler::verify_hashed_password_and_password(
         &hashed_password,
         &user.password.expect("expected a password value"),
@@ -173,7 +174,7 @@ pub async fn handle_register(req: &mut Request) -> HandlerResult<User> {
         .await
         .map_err(|err| Box::new(ResponseError::ParseRequest(err)))?;
     Handler::validate_user(&user)?;
-    user = Handler::insert_user(&Handler::get_repo(), &user).await?;
+    user = Handler::insert_user(&Handler::get_pool(), &user).await?;
     Ok(Payload::new(user.into(), StatusCode::CREATED))
 }
 
@@ -186,7 +187,7 @@ pub async fn handle_get_user(depot: &mut Depot, req: &mut Request) -> HandlerRes
                 .parse_queries::<User>()
                 .map_err(|err| Box::new(ResponseError::ParseRequest(err)))?;
             Handler::validate_user(&user)?;
-            user = Handler::get_user(&Handler::get_repo(), &user).await?;
+            user = Handler::get_user(&Handler::get_pool(), &user).await?;
             Ok(Payload::new(user.into(), StatusCode::OK))
         }
         Unauthorized => Err(Box::new(ResponseError::JwtUnauthorized)),
@@ -203,7 +204,7 @@ pub async fn handle_delete_user(depot: &mut Depot, req: &mut Request) -> Handler
                 .parse_queries::<User>()
                 .map_err(|err| Box::new(ResponseError::ParseRequest(err)))?;
             Handler::validate_user(&user)?;
-            user = Handler::delete_user(&Handler::get_repo(), &user).await?;
+            user = Handler::delete_user(&Handler::get_pool(), &user).await?;
             Ok(Payload::new(user.into(), StatusCode::OK))
         }
         Unauthorized => Err(Box::new(ResponseError::JwtUnauthorized)),
@@ -218,7 +219,7 @@ pub async fn handle_validate_user(req: &mut Request) -> HandlerResult<User> {
         .parse_queries::<User>()
         .map_err(|err| Box::new(ResponseError::ParseRequest(err)))?;
     Handler::validate_user(&user)?;
-    user = Handler::get_user(&Handler::get_repo(), &user).await?;
+    user = Handler::get_user(&Handler::get_pool(), &user).await?;
     Ok(Payload::new(user.into(), StatusCode::OK))
 }
 
@@ -232,7 +233,7 @@ pub async fn handle_update_password(depot: &mut Depot, req: &mut Request) -> Han
                 .await
                 .map_err(|err| Box::new(ResponseError::ParseRequest(err)))?;
             Handler::validate_user(&user)?;
-            user = Handler::update_password(&Handler::get_repo(), &user).await?;
+            user = Handler::update_password(&Handler::get_pool(), &user).await?;
             Ok(Payload::new(user.into(), StatusCode::OK))
         }
         Unauthorized => Err(Box::new(ResponseError::JwtUnauthorized)),
