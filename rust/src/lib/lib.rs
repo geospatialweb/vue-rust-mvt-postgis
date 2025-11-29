@@ -11,7 +11,6 @@ pub mod model;
 pub mod password;
 pub mod pool;
 pub mod query;
-pub mod repository;
 pub mod response;
 pub mod router;
 pub mod server;
