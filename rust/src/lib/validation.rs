@@ -3,7 +3,7 @@ use garde::Validate;
 use crate::{
     env::Env,
     errors::ResponseError,
-    helpers,
+    helpers::Helpers,
     model::{Layer, User},
     types::ValidationResult,
 };
@@ -18,7 +18,7 @@ impl Validation {
             return Err(Box::new(ResponseError::LayerValidation));
         }
         let env = Env::get_env();
-        let layers = helpers::create_string_vector(&env.table_layers);
+        let layers = Helpers::create_string_vector(&env.table_layers);
         let tables = [&layers[0], &layers[1], &layers[2]];
         if !tables.contains(&&layer.table.to_string()) {
             return Err(Box::new(ResponseError::LayerValidation));
@@ -40,7 +40,7 @@ impl Validation {
 /// Validate role with a vector of valid roles.
 fn validate_role(role: &str) -> ValidationResult {
     let env = Env::get_env();
-    let aud = helpers::create_string_vector(&env.jwt_audience);
+    let aud = Helpers::create_string_vector(&env.jwt_audience);
     let roles = [&aud[0], &aud[1]];
     if !roles.contains(&&role.to_string()) {
         return Err(Box::new(ResponseError::RoleValidation));
