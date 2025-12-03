@@ -6,7 +6,7 @@ use crate::{
     auth::Jwt,
     env::Env,
     geojson::JsonFeature,
-    model::{Layer, User},
+    model::{Layer, User, UserName},
     password::{HashedPassword, TextPassword},
     types::{AppResult, AuthResult, GeoJsonResult, HashResult, QueryResult, TestcontainersResult, ValidationResult},
 };
@@ -48,11 +48,11 @@ pub trait Pool {
 #[async_trait]
 pub trait QueryMethod {
     async fn get_json_features(pool: &PgPool, layer: &Layer) -> QueryResult<Vec<JsonFeature>>;
-    async fn delete_user(pool: &PgPool, user: &User) -> QueryResult<User>;
-    async fn get_user(pool: &PgPool, user: &User) -> QueryResult<User>;
-    async fn insert_user(pool: &PgPool, user: &User) -> QueryResult<User>;
+    async fn delete_user(pool: &PgPool, user: &User) -> QueryResult<UserName>;
+    async fn get_user(pool: &PgPool, user: &User) -> QueryResult<UserName>;
+    async fn insert_user(pool: &PgPool, user: &User) -> QueryResult<UserName>;
     async fn get_password(pool: &PgPool, user: &User) -> QueryResult<HashedPassword>;
-    async fn update_password(pool: &PgPool, user: &User) -> QueryResult<User>;
+    async fn update_password(pool: &PgPool, user: &User) -> QueryResult<UserName>;
 }
 
 /// [`QuerySql`] trait signatures.

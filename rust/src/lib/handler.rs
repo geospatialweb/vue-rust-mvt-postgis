@@ -13,7 +13,7 @@ use crate::{
     errors::ResponseError,
     geojson::{FeatureCollection, JsonFeature},
     hash::Hash,
-    model::{Layer, User},
+    model::{Layer, User, UserName},
     password::{HashedPassword, TextPassword},
     pool,
     query::Query,
@@ -68,40 +68,40 @@ impl Pool for Handler {
 
 #[async_trait]
 impl QueryMethod for Handler {
-    /// Query [`get_json_features`].
+    /// Query [`get_json_features`] implementation.
     async fn get_json_features(pool: &PgPool, layer: &Layer) -> QueryResult<Vec<JsonFeature>> {
         let json_features = Query::get_json_features(pool, layer).await?;
         Ok(json_features)
     }
 
-    /// Query [`delete_user`].
-    async fn delete_user(pool: &PgPool, user: &User) -> QueryResult<User> {
-        let user = Query::delete_user(pool, user).await?;
-        Ok(user)
+    /// Query [`delete_user`] implementation.
+    async fn delete_user(pool: &PgPool, user: &User) -> QueryResult<UserName> {
+        let user_name = Query::delete_user(pool, user).await?;
+        Ok(user_name)
     }
 
-    /// Query [`get_user`].
-    async fn get_user(pool: &PgPool, user: &User) -> QueryResult<User> {
-        let user = Query::get_user(pool, user).await?;
-        Ok(user)
+    /// Query [`get_user`] implementation.
+    async fn get_user(pool: &PgPool, user: &User) -> QueryResult<UserName> {
+        let user_name = Query::get_user(pool, user).await?;
+        Ok(user_name)
     }
 
-    /// Query [`insert_user`].
-    async fn insert_user(pool: &PgPool, user: &User) -> QueryResult<User> {
-        let user = Query::insert_user(pool, user).await?;
-        Ok(user)
+    /// Query [`insert_user`] implementation.
+    async fn insert_user(pool: &PgPool, user: &User) -> QueryResult<UserName> {
+        let user_name = Query::insert_user(pool, user).await?;
+        Ok(user_name)
     }
 
-    /// Query [`get_password`].
+    /// Query [`get_password`] implementation.
     async fn get_password(pool: &PgPool, user: &User) -> QueryResult<HashedPassword> {
         let hashed_password = Query::get_password(pool, user).await?;
         Ok(hashed_password)
     }
 
-    /// Query [`update_password`].
-    async fn update_password(pool: &PgPool, user: &User) -> QueryResult<User> {
-        let user = Query::update_password(pool, user).await?;
-        Ok(user)
+    /// Query [`update_password`] implementation.
+    async fn update_password(pool: &PgPool, user: &User) -> QueryResult<UserName> {
+        let user_name = Query::update_password(pool, user).await?;
+        Ok(user_name)
     }
 }
 
@@ -159,36 +159,36 @@ pub async fn handle_login(req: &mut Request) -> HandlerResult<bool> {
         .map_err(|err| Box::new(ResponseError::ParseRequest(err)))?;
     Handler::validate_user(&user)?;
     let hashed_password = Handler::get_password(&Handler::get_pool(), &user).await?;
-    let login = Handler::verify_hashed_password_and_password(
+    let is_verified = Handler::verify_hashed_password_and_password(
         &hashed_password,
-        &user.password.expect("expected a password value"),
+        &user.password.expect("expected a &TextPassword value"),
     )?;
-    Ok(Payload::new(login.into(), StatusCode::OK))
+    Ok(Payload::new(is_verified.into(), StatusCode::OK))
 }
 
 /// Register user. User submitted plain text password is converted into a HS256 hash and stored in db.
 #[handler]
-pub async fn handle_register(req: &mut Request) -> HandlerResult<User> {
-    let mut user = req
+pub async fn handle_register(req: &mut Request) -> HandlerResult<UserName> {
+    let user = req
         .parse_json::<User>()
         .await
         .map_err(|err| Box::new(ResponseError::ParseRequest(err)))?;
     Handler::validate_user(&user)?;
-    user = Handler::insert_user(&Handler::get_pool(), &user).await?;
-    Ok(Payload::new(user.into(), StatusCode::CREATED))
+    let user_name = Handler::insert_user(&Handler::get_pool(), &user).await?;
+    Ok(Payload::new(user_name.into(), StatusCode::CREATED))
 }
 
 /// Return [`User`].
 #[handler]
-pub async fn handle_get_user(depot: &mut Depot, req: &mut Request) -> HandlerResult<User> {
+pub async fn handle_get_user(depot: &mut Depot, req: &mut Request) -> HandlerResult<UserName> {
     match depot.jwt_auth_state() {
         Authorized => {
-            let mut user = req
+            let user = req
                 .parse_queries::<User>()
                 .map_err(|err| Box::new(ResponseError::ParseRequest(err)))?;
             Handler::validate_user(&user)?;
-            user = Handler::get_user(&Handler::get_pool(), &user).await?;
-            Ok(Payload::new(user.into(), StatusCode::OK))
+            let user_name = Handler::get_user(&Handler::get_pool(), &user).await?;
+            Ok(Payload::new(user_name.into(), StatusCode::OK))
         }
         Unauthorized => Err(Box::new(ResponseError::JwtUnauthorized)),
         Forbidden => Err(Box::new(ResponseError::JwtForbidden)),
@@ -197,15 +197,15 @@ pub async fn handle_get_user(depot: &mut Depot, req: &mut Request) -> HandlerRes
 
 /// Delete [`User`] returning username.
 #[handler]
-pub async fn handle_delete_user(depot: &mut Depot, req: &mut Request) -> HandlerResult<User> {
+pub async fn handle_delete_user(depot: &mut Depot, req: &mut Request) -> HandlerResult<UserName> {
     match depot.jwt_auth_state() {
         Authorized => {
-            let mut user = req
+            let user = req
                 .parse_queries::<User>()
                 .map_err(|err| Box::new(ResponseError::ParseRequest(err)))?;
             Handler::validate_user(&user)?;
-            user = Handler::delete_user(&Handler::get_pool(), &user).await?;
-            Ok(Payload::new(user.into(), StatusCode::OK))
+            let user_name = Handler::delete_user(&Handler::get_pool(), &user).await?;
+            Ok(Payload::new(user_name.into(), StatusCode::OK))
         }
         Unauthorized => Err(Box::new(ResponseError::JwtUnauthorized)),
         Forbidden => Err(Box::new(ResponseError::JwtForbidden)),
@@ -214,27 +214,27 @@ pub async fn handle_delete_user(depot: &mut Depot, req: &mut Request) -> Handler
 
 /// Validate [`User`] exists in db returning username.
 #[handler]
-pub async fn handle_validate_user(req: &mut Request) -> HandlerResult<User> {
-    let mut user = req
+pub async fn handle_validate_user(req: &mut Request) -> HandlerResult<UserName> {
+    let user = req
         .parse_queries::<User>()
         .map_err(|err| Box::new(ResponseError::ParseRequest(err)))?;
     Handler::validate_user(&user)?;
-    user = Handler::get_user(&Handler::get_pool(), &user).await?;
-    Ok(Payload::new(user.into(), StatusCode::OK))
+    let user_name = Handler::get_user(&Handler::get_pool(), &user).await?;
+    Ok(Payload::new(user_name.into(), StatusCode::OK))
 }
 
 /// Update [`User`] password returning username. User submitted plain text password is converted into a HS256 hash and stored in db.
 #[handler]
-pub async fn handle_update_password(depot: &mut Depot, req: &mut Request) -> HandlerResult<User> {
+pub async fn handle_update_password(depot: &mut Depot, req: &mut Request) -> HandlerResult<UserName> {
     match depot.jwt_auth_state() {
         Authorized => {
-            let mut user = req
+            let user = req
                 .parse_json::<User>()
                 .await
                 .map_err(|err| Box::new(ResponseError::ParseRequest(err)))?;
             Handler::validate_user(&user)?;
-            user = Handler::update_password(&Handler::get_pool(), &user).await?;
-            Ok(Payload::new(user.into(), StatusCode::OK))
+            let user_name = Handler::update_password(&Handler::get_pool(), &user).await?;
+            Ok(Payload::new(user_name.into(), StatusCode::OK))
         }
         Unauthorized => Err(Box::new(ResponseError::JwtUnauthorized)),
         Forbidden => Err(Box::new(ResponseError::JwtForbidden)),

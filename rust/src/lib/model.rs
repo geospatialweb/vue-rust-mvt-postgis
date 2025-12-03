@@ -1,5 +1,6 @@
 use garde::Validate;
 use serde::{Deserialize, Serialize};
+use sqlx::FromRow;
 use std::fmt::{Debug, Formatter, Result};
 
 use crate::password::TextPassword;
@@ -13,17 +14,6 @@ pub struct Layer {
     pub table: String,
     #[garde(ascii)]
     pub role: String,
-}
-
-impl Layer {
-    /// Create a new [`Layer`].
-    pub fn new(columns: &str, table: &str, role: &str) -> Self {
-        Self {
-            columns: columns.to_owned(),
-            table: table.to_owned(),
-            role: role.to_owned(),
-        }
-    }
 }
 
 /// [`User`] struct with fields containing query URL params with [`garde`] validation.
@@ -58,6 +48,12 @@ impl Debug for User {
     }
 }
 
+/// [`UserName`] struct with a string username field.
+#[derive(Debug, FromRow, PartialEq, Serialize)]
+pub struct UserName {
+    pub username: String,
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -72,7 +68,7 @@ mod tests {
             table: table.to_owned(),
             role: role.to_owned(),
         };
-        let result = Layer::new(&columns, &table, &role);
+        let result = Layer { columns, table, role };
         assert_eq!(result, layer);
     }
 

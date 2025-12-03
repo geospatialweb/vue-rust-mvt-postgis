@@ -1,11 +1,11 @@
 use salvo::async_trait;
-use sqlx::{PgPool, Row};
+use sqlx::PgPool;
 
 use crate::{
     errors::ResponseError,
     geojson::JsonFeature,
     handler::Handler,
-    model::{Layer, User},
+    model::{Layer, User, UserName},
     password::HashedPassword,
     traits::{HashPassword, QueryMethod, QuerySql},
     types::QueryResult,
@@ -69,71 +69,65 @@ impl QueryMethod for Query {
     }
 
     /// Delete a user returning username.
-    async fn delete_user(pool: &PgPool, user: &User) -> QueryResult<User> {
+    async fn delete_user(pool: &PgPool, user: &User) -> QueryResult<UserName> {
         let sql = Query(<Query as QuerySql>::delete_user());
-        let row = sqlx::query(sql.as_str())
+        let user_name = sqlx::query_as::<_, UserName>(sql.as_str())
             .bind(&user.username)
             .fetch_one(pool)
             .await
             .map_err(|err| Box::new(ResponseError::Query(err)))?;
-        let username = row.get("username");
-        Ok(User::new(username, &None, ""))
+        Ok(user_name)
     }
 
     /// Get a user returning username.
-    async fn get_user(pool: &PgPool, user: &User) -> QueryResult<User> {
+    async fn get_user(pool: &PgPool, user: &User) -> QueryResult<UserName> {
         let sql = Query(<Query as QuerySql>::get_user());
-        let row = sqlx::query(sql.as_str())
+        let user_name = sqlx::query_as::<_, UserName>(sql.as_str())
             .bind(&user.username)
             .fetch_one(pool)
             .await
             .map_err(|err| Box::new(ResponseError::Query(err)))?;
-        let role = row.get("role");
-        let username = row.get("username");
-        Ok(User::new(username, &None, role))
+        Ok(user_name)
     }
 
     /// Insert a user returning username.
-    async fn insert_user(pool: &PgPool, user: &User) -> QueryResult<User> {
-        let password = user.password.as_ref().expect("expected a password value");
+    async fn insert_user(pool: &PgPool, user: &User) -> QueryResult<UserName> {
+        let password = user.password.as_ref().expect("expected a &TextPassword value");
         let hashed_password = Handler::generate_hashed_password(password)?;
         let sql = Query(<Query as QuerySql>::insert_user());
-        let row = sqlx::query(sql.as_str())
+        let user_name = sqlx::query_as::<_, UserName>(sql.as_str())
             .bind(&user.username)
             .bind(hashed_password.as_str())
             .bind(&user.role)
             .fetch_one(pool)
             .await
             .map_err(|err| Box::new(ResponseError::Query(err)))?;
-        let username = row.get("username");
-        Ok(User::new(username, &None, ""))
+        Ok(user_name)
     }
 
     /// Return the HS256 hashed password.
     async fn get_password(pool: &PgPool, user: &User) -> QueryResult<HashedPassword> {
         let sql = Query(<Query as QuerySql>::get_password());
-        let row = sqlx::query(sql.as_str())
+        let hashed_password = sqlx::query_as::<_, HashedPassword>(sql.as_str())
             .bind(&user.username)
             .fetch_one(pool)
             .await
             .map_err(|err| Box::new(ResponseError::Query(err)))?;
-        let password = row.get("password");
-        Ok(HashedPassword(password))
+        Ok(hashed_password)
     }
 
     /// Update the HS256 hashed password returning username.
-    async fn update_password(pool: &PgPool, user: &User) -> QueryResult<User> {
-        let password = user.password.as_ref().expect("expected a password value");
+    async fn update_password(pool: &PgPool, user: &User) -> QueryResult<UserName> {
+        let password = user.password.as_ref().expect("expected a &TextPassword value");
         let hashed_password = Handler::generate_hashed_password(password)?;
         let sql = Query(<Query as QuerySql>::update_password());
-        let row = sqlx::query(sql.as_str())
+        let user_name = sqlx::query_as::<_, UserName>(sql.as_str())
             .bind(&user.username)
             .bind(hashed_password.as_str())
             .fetch_one(pool)
             .await
             .map_err(|err| Box::new(ResponseError::Query(err)))?;
-        let username = row.get("username");
-        Ok(User::new(username, &None, ""))
+        Ok(user_name)
     }
 }
 
@@ -172,11 +166,11 @@ mod tests {
         let feature = String::from(
             r#"{"type": "Feature", "geometry": {"type":"Point","coordinates":[-76.011422,44.384362]}, "properties": {"name": "Frontenac Arch Biosphere Office", "description": "19 Reynolds Road, Lansdowne, ON. Open Monday to Friday 8:30am - 4:30pm"}}"#,
         );
-        let json_features = vec![JsonFeature(feature)];
         let columns = String::from("name,description,geom");
         let table = String::from("office");
         let role = String::from("user");
-        let layer = Layer::new(&columns, &table, &role);
+        let layer = Layer { columns, table, role };
+        let json_features = vec![JsonFeature(feature)];
         let result = <Query as QueryMethod>::get_json_features(&test_pool, &layer).await;
         assert!(result.is_ok());
         assert_eq!(result.unwrap(), json_features);
@@ -188,9 +182,10 @@ mod tests {
         insert_test_user(&test_pool).await;
         let username = String::from("foo@bar.com");
         let user = User::new(&username, &None, "");
+        let user_name = UserName { username };
         let result = <Query as QueryMethod>::delete_user(&test_pool, &user).await;
         assert!(result.is_ok());
-        assert_eq!(result.unwrap(), user);
+        assert_eq!(result.unwrap(), user_name);
     }
 
     #[tokio::test]
@@ -200,9 +195,10 @@ mod tests {
         let role = String::from("user");
         let username = String::from("foo@bar.com");
         let user = User::new(&username, &None, &role);
+        let user_name = UserName { username };
         let result = <Query as QueryMethod>::get_user(&test_pool, &user).await;
         assert!(result.is_ok());
-        assert_eq!(result.unwrap(), user);
+        assert_eq!(result.unwrap(), user_name);
     }
 
     #[tokio::test]
@@ -212,11 +208,11 @@ mod tests {
         let username = String::from("foo@bar.com");
         let password = String::from("secretPassword");
         let text_password = TextPassword(password);
-        let mut user = User::new(&username, &Some(&text_password), &role);
+        let user = User::new(&username, &Some(&text_password), &role);
+        let user_name = UserName { username };
         let result = <Query as QueryMethod>::insert_user(&test_pool, &user).await;
-        user = User::new(&username, &None, "");
         assert!(result.is_ok());
-        assert_eq!(result.unwrap(), user);
+        assert_eq!(result.unwrap(), user_name);
     }
 
     #[tokio::test]
@@ -227,8 +223,8 @@ mod tests {
         let password = String::from(
             "$argon2id$v=19$m=19456,t=2,p=1$bnVMV1RsQVpxTks5c3hNQQ$r4g+fMtNBV5srD2zgiVsTU/8EkWREGgy6epi7Ux6d+c",
         );
-        let hashed_password = HashedPassword(password);
         let user = User::new(&username, &None, "");
+        let hashed_password = HashedPassword(password);
         let result = <Query as QueryMethod>::get_password(&test_pool, &user).await;
         assert!(result.is_ok());
         assert_eq!(result.unwrap(), hashed_password);
@@ -241,10 +237,10 @@ mod tests {
         let username = String::from("foo@bar.com");
         let password = String::from("newSecretPassword");
         let text_password = TextPassword(password);
-        let mut user = User::new(&username, &Some(&text_password), "");
+        let user = User::new(&username, &Some(&text_password), "");
+        let user_name = UserName { username };
         let result = <Query as QueryMethod>::update_password(&test_pool, &user).await;
-        user = User::new(&username, &None, "");
         assert!(result.is_ok());
-        assert_eq!(result.unwrap(), user);
+        assert_eq!(result.unwrap(), user_name);
     }
 }
