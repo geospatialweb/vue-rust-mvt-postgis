@@ -58,7 +58,7 @@ mod tests {
         let columns = String::from("name,description,geom");
         let table = String::from("office");
         let role = String::from("user");
-        let layer = Layer::new(&columns, &table, &role);
+        let layer = Layer { columns, table, role };
         let result = Validation::validate_layer(&layer);
         assert!(result.is_ok());
     }
