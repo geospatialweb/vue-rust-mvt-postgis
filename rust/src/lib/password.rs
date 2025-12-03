@@ -1,5 +1,6 @@
 use garde::Validate;
 use serde::{Deserialize, Serialize};
+use sqlx::FromRow;
 use std::fmt::{Debug, Formatter, Result};
 
 /// Plain text password string tuple struct containing query URL param with [`garde`] validation.
@@ -24,7 +25,7 @@ impl Debug for TextPassword {
 }
 
 /// HS256 hashed password string tuple struct.
-#[derive(PartialEq)]
+#[derive(FromRow, PartialEq)]
 pub struct HashedPassword(pub String);
 
 impl HashedPassword {
