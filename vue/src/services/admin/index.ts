@@ -16,24 +16,24 @@ export default class AdminService {
     this.#httpService = Container.get(HttpService)
   }
 
-  deleteUser = async ({ username, role }: ICredentialsState, jwtToken: string): Promise<IUser> => {
+  deleteUser = async ({ username, role }: ICredentialsState, token: string): Promise<IUser> => {
     const { env } = Container.get(EnvService),
       query = <HttpRequest>{ params: { username, role } },
       endpoint = `${this.#endpointPathPrefix}${env.deleteUserEndpoint}`
-    return <IUser>await this.#httpService.delete(endpoint, query, jwtToken)
+    return <IUser>await this.#httpService.delete(endpoint, query, token)
   }
 
-  getUser = async ({ username, role }: ICredentialsState, jwtToken: string): Promise<IUser> => {
+  getUser = async ({ username, role }: ICredentialsState, token: string): Promise<IUser> => {
     const { env } = Container.get(EnvService),
       query = <HttpRequest>{ params: { username, role } },
       endpoint = `${this.#endpointPathPrefix}${env.getUserEndpoint}`
-    return <IUser>await this.#httpService.get(endpoint, query, jwtToken)
+    return <IUser>await this.#httpService.get(endpoint, query, token)
   }
 
-  updatePassword = async ({ username, password, role }: ICredentialsState, jwtToken: string): Promise<IUser> => {
+  updatePassword = async ({ username, password, role }: ICredentialsState, token: string): Promise<IUser> => {
     const { env } = Container.get(EnvService),
       body = <HttpRequest>{ username, password, role },
       endpoint = `${this.#endpointPathPrefix}${env.updatePasswordEndpoint}`
-    return <IUser>await this.#httpService.patch(endpoint, body, jwtToken)
+    return <IUser>await this.#httpService.patch(endpoint, body, token)
   }
 }

@@ -1,4 +1,4 @@
 export default {
-  jwtExpiry: 0,
-  jwtToken: ''
+  exp: 0,
+  token: ''
 }

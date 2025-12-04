@@ -20,11 +20,11 @@ export default class ApiService {
   getGeoJsonFeatureCollection = async (
     { columns, table }: IGeoJsonParam,
     { role }: ICredentialsState,
-    jwtToken: string
+    token: string
   ): Promise<FeatureCollection> => {
     const { env } = Container.get(EnvService),
       query = <HttpRequest>{ params: { columns, table, role } },
       endpoint = `${this.#endpointPathPrefix}${env.getGeojsonEndpoint}`
-    return <FeatureCollection>await this.#httpService.get(endpoint, query, jwtToken)
+    return <FeatureCollection>await this.#httpService.get(endpoint, query, token)
   }
 }

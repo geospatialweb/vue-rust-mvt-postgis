@@ -8,8 +8,8 @@ export interface IAppState {
 }
 
 export interface IAuthState {
-  jwtExpiry: number
-  jwtToken: string
+  exp: number
+  token: string
 }
 
 export interface ICredentialsState {
@@ -210,6 +210,5 @@ export interface ITrail {
 }
 
 export interface IUser {
-  role: string
   username: string
 }

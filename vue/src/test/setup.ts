@@ -11,7 +11,7 @@ import type { IAuthState, ICredentialsState } from '@/interfaces'
 declare global {
   interface Window {
     authState: IAuthState
-    jwtToken: string
+    token: string
   }
 }
 
@@ -22,13 +22,13 @@ beforeAll(async (): Promise<void> => {
     { getAuthState } = Container.get(CredentialsService),
     authState = await getAuthState(credentials)
   window.authState = authState
-  window.jwtToken = authState.jwtToken
+  window.token = authState.token
 })
 
 afterAll(async (): Promise<void> => {
   const { credentials } = testData as { credentials: ICredentialsState },
     { deleteUser } = Container.get(AdminService)
-  await deleteUser(credentials, window.jwtToken)
+  await deleteUser(credentials, window.token)
 })
 
 window.matchMedia = (query): MediaQueryList => ({

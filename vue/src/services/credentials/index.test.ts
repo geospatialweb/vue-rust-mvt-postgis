@@ -39,7 +39,7 @@ describe('CredentialsService test suite 2', (): void => {
 
   afterEach(async (): Promise<void> => {
     const { deleteUser } = Container.get(AdminService)
-    await deleteUser(credentials, window.jwtToken)
+    await deleteUser(credentials, window.token)
   })
 
   test('login method should be called with a return', async (): Promise<void> => {
@@ -61,7 +61,7 @@ describe('CredentialsService test suite 2', (): void => {
 describe('CredentialsService test suite 3', (): void => {
   afterEach(async (): Promise<void> => {
     const { deleteUser } = Container.get(AdminService)
-    await deleteUser(credentials, window.jwtToken)
+    await deleteUser(credentials, window.token)
   })
 
   test('register method should be called with a return', async (): Promise<void> => {

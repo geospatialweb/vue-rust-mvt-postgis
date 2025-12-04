@@ -28,8 +28,8 @@ export default class RouterService {
       beforeEnter = () => () => {
         /* prettier-ignore */
         const currentTimestamp = Math.floor(Date.now() / 1000),
-          { authState: { jwtExpiry } } = Container.get(AuthorizationService)
-        if (currentTimestamp > jwtExpiry) return { name: Route.Login }
+          { authState: { exp: expiry} } = Container.get(AuthorizationService)
+        if (currentTimestamp > expiry) return { name: Route.Login }
       },
       history = createWebHistory(baseURL),
       routes: RouteRecordRaw[] = [

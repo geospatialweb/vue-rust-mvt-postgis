@@ -18,7 +18,7 @@ describe('HttpService test suite 1', (): void => {
 
   afterEach(async (): Promise<void> => {
     const { deleteUser } = Container.get(AdminService)
-    await deleteUser(credentials, window.jwtToken)
+    await deleteUser(credentials, window.token)
   })
 
   test('get method should be called with a return', async (): Promise<void> => {
@@ -26,9 +26,9 @@ describe('HttpService test suite 1', (): void => {
       query = <HttpRequest>{ params: { username, role } },
       endpoint = `${env.adminPathPrefix}${env.GetUserEndpoint}`,
       spy = vi.spyOn(httpService, 'get')
-    await httpService.get(endpoint, query, window.jwtToken)
+    await httpService.get(endpoint, query, window.token)
     expect(spy).toBeCalled()
-    expect(spy).toBeCalledWith(endpoint, query, window.jwtToken)
+    expect(spy).toBeCalledWith(endpoint, query, window.token)
     expect(spy).toHaveReturned()
   })
 
@@ -37,9 +37,9 @@ describe('HttpService test suite 1', (): void => {
       body = <HttpRequest>{ username, password, role },
       endpoint = `${env.adminPathPrefix}${env.UpdatePasswordEndpoint}`,
       spy = vi.spyOn(httpService, 'patch')
-    await httpService.patch(endpoint, body, window.jwtToken)
+    await httpService.patch(endpoint, body, window.token)
     expect(spy).toBeCalled()
-    expect(spy).toBeCalledWith(endpoint, body, window.jwtToken)
+    expect(spy).toBeCalledWith(endpoint, body, window.token)
     expect(spy).toHaveReturned()
   })
 })
@@ -61,9 +61,9 @@ describe('HttpService test suite 2', (): void => {
       query = <HttpRequest>{ params: { username, role } },
       endpoint = `${env.adminPathPrefix}${env.DeleteUserEndpoint}`,
       spy = vi.spyOn(httpService, 'delete')
-    await httpService.delete(endpoint, query, window.jwtToken)
+    await httpService.delete(endpoint, query, window.token)
     expect(spy).toBeCalled()
-    expect(spy).toBeCalledWith(endpoint, query, window.jwtToken)
+    expect(spy).toBeCalledWith(endpoint, query, window.token)
     expect(spy).toHaveReturned()
   })
 })

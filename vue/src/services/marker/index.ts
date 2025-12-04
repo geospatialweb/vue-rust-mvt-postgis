@@ -29,9 +29,9 @@ export default class MarkerService {
     return this.#markersReverseHashmap
   }
 
-  setMarkerFeatures = async (jwtToken: string): Promise<void> => {
+  setMarkerFeatures = async (token: string): Promise<void> => {
     for (const geoJsonParams of this.#geoJsonParams) {
-      const fc = await this.#getMarkerFeatureCollection(geoJsonParams, jwtToken)
+      const fc = await this.#getMarkerFeatureCollection(geoJsonParams, token)
       if (!fc?.features?.length) {
         const { logErrorMessage } = Container.get(LogService)
         return logErrorMessage('no marker features found')
@@ -41,10 +41,10 @@ export default class MarkerService {
     }
   }
 
-  async #getMarkerFeatureCollection(geoJsonParams: IGeoJsonParam, jwtToken: string): Promise<FeatureCollection> {
+  async #getMarkerFeatureCollection(geoJsonParams: IGeoJsonParam, token: string): Promise<FeatureCollection> {
     const { credentialsState: credentials } = Container.get(CredentialsService),
       { getGeoJsonFeatureCollection } = Container.get(ApiService)
-    return getGeoJsonFeatureCollection(geoJsonParams, credentials, jwtToken)
+    return getGeoJsonFeatureCollection(geoJsonParams, credentials, token)
   }
 
   #setMarkers(id: string, features: Feature<Geometry, GeoJsonProperties>[]): void {

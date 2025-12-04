@@ -72,11 +72,11 @@ mod tests {
         format!("{}{}", &base_url, &env.credentials_path_prefix)
     }
 
-    fn create_jwt_token() -> String {
+    fn create_token() -> String {
         let role = String::from("user");
         let username = String::from("foo@bar.com");
         let jwt = Jwt::create_jwt(&username, &role).unwrap();
-        jwt.jwt_token
+        jwt.token
     }
 
     fn create_router(env: &'static Env) -> Router {
@@ -202,7 +202,7 @@ mod tests {
         let username = String::from("foo@bar.com");
         let url = format!("{}{}", &get_admin_url(env), &env.get_user_endpoint);
         let res = RequestBuilder::new(url, Method::GET)
-            .bearer_auth(&create_jwt_token())
+            .bearer_auth(&create_token())
             .queries([("username", &username), ("role", &role)])
             .send(create_router(env))
             .await;
@@ -217,7 +217,7 @@ mod tests {
         let username = String::from("bar@foo.com");
         let url = format!("{}{}", &get_admin_url(env), &env.get_user_endpoint);
         let res = RequestBuilder::new(url, Method::GET)
-            .bearer_auth(&create_jwt_token())
+            .bearer_auth(&create_token())
             .queries([("username", &username), ("role", &role)])
             .send(create_router(env))
             .await;
@@ -231,7 +231,7 @@ mod tests {
         let body = String::from(r#"{"username":"foo@bar.com", "password":"newSecretPassword", "role":"user"}"#);
         let url = format!("{}{}", &get_admin_url(env), &env.update_password_endpoint);
         let res = RequestBuilder::new(url, Method::PATCH)
-            .bearer_auth(&create_jwt_token())
+            .bearer_auth(&create_token())
             .raw_json(&body)
             .send(create_router(env))
             .await;
@@ -245,7 +245,7 @@ mod tests {
         let body = String::from(r#"{"username":"bar@foo.com", "password":"newSecretPassword", "role":"user"}"#);
         let url = format!("{}{}", &get_admin_url(env), &env.update_password_endpoint);
         let res = RequestBuilder::new(url, Method::PATCH)
-            .bearer_auth(&create_jwt_token())
+            .bearer_auth(&create_token())
             .raw_json(&body)
             .send(create_router(env))
             .await;
@@ -260,7 +260,7 @@ mod tests {
         let username = String::from("foo@bar.com");
         let url = format!("{}{}", &get_admin_url(env), &env.delete_user_endpoint);
         let res = RequestBuilder::new(url, Method::DELETE)
-            .bearer_auth(&create_jwt_token())
+            .bearer_auth(&create_token())
              .queries([("username", &username), ("role", &role)])
             .send(create_router(env))
             .await;
@@ -275,7 +275,7 @@ mod tests {
         let username = String::from("bar@foo.com");
         let url = format!("{}{}", &get_admin_url(env), &env.delete_user_endpoint);
         let res = RequestBuilder::new(url, Method::DELETE)
-            .bearer_auth(&create_jwt_token())
+            .bearer_auth(&create_token())
             .queries([("username", &username), ("role", &role)])
             .send(create_router(env))
             .await;
@@ -291,7 +291,7 @@ mod tests {
         let role = String::from("user");
         let url = format!("{}{}", &get_api_url(env), &env.get_geojson_endpoint);
         let res = RequestBuilder::new(url, Method::GET)
-            .bearer_auth(&create_jwt_token())
+            .bearer_auth(&create_token())
             .queries([("columns", &columns), ("table", &table), ("role", &role)])
             .send(create_router(env))
             .await;
@@ -307,7 +307,7 @@ mod tests {
         let table = String::from("offices");
         let url = format!("{}{}", &get_api_url(env), &env.get_geojson_endpoint);
         let res = RequestBuilder::new(url, Method::GET)
-            .bearer_auth(&create_jwt_token())
+            .bearer_auth(&create_token())
             .queries([("columns", &columns), ("table", &table), ("role", &role)])
             .send(create_router(env))
             .await;

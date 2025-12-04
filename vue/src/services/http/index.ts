@@ -16,32 +16,32 @@ export default class HttpService {
     this.#httpClient = httpClient
   }
 
-  async delete(endpoint: string, query: HttpRequest, jwtToken: string): Promise<HttpResponse> {
-    this.#httpClient.defaults.headers.delete[Header.Authorization] = `${Header.Bearer} ${jwtToken}`
+  async delete(endpoint: string, query: HttpRequest, token: string): Promise<HttpResponse> {
+    this.#httpClient.defaults.headers.delete[Header.Authorization] = `${Header.Bearer} ${token}`
     return this.#httpClient
       .delete<HttpResponse>(endpoint, query)
       .then(({ data }): HttpResponse => data)
       .catch(({ message, response }: IHttpResponseError) => this.#catchError({ message, response }))
   }
 
-  async get(endpoint: string, query: HttpRequest, jwtToken?: string): Promise<HttpResponse> {
-    if (jwtToken) this.#httpClient.defaults.headers.get[Header.Authorization] = `${Header.Bearer} ${jwtToken}`
+  async get(endpoint: string, query: HttpRequest, token?: string): Promise<HttpResponse> {
+    if (token) this.#httpClient.defaults.headers.get[Header.Authorization] = `${Header.Bearer} ${token}`
     return this.#httpClient
       .get<HttpResponse>(endpoint, query)
       .then(({ data }): HttpResponse => data)
       .catch(({ message, response }: IHttpResponseError) => this.#catchError({ message, response }))
   }
 
-  async patch(endpoint: string, body: HttpRequest, jwtToken: string): Promise<HttpResponse> {
-    this.#httpClient.defaults.headers.patch[Header.Authorization] = `${Header.Bearer} ${jwtToken}`
+  async patch(endpoint: string, body: HttpRequest, token: string): Promise<HttpResponse> {
+    this.#httpClient.defaults.headers.patch[Header.Authorization] = `${Header.Bearer} ${token}`
     return this.#httpClient
       .patch<HttpResponse>(endpoint, body)
       .then(({ data }): HttpResponse => data)
       .catch(({ message, response }: IHttpResponseError) => this.#catchError({ message, response }))
   }
 
-  async post(endpoint: string, body: HttpRequest, jwtToken?: string): Promise<HttpResponse> {
-    if (jwtToken) this.#httpClient.defaults.headers.post[Header.Authorization] = `${Header.Bearer} ${jwtToken}`
+  async post(endpoint: string, body: HttpRequest, token?: string): Promise<HttpResponse> {
+    if (token) this.#httpClient.defaults.headers.post[Header.Authorization] = `${Header.Bearer} ${token}`
     return this.#httpClient
       .post<HttpResponse>(endpoint, body)
       .then(({ data }): HttpResponse => data)

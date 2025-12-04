@@ -42,9 +42,9 @@ export default class AuthenticationService {
     return authState
   }
 
-  async #setMarkerFeatures({ jwtToken }: IAuthState): Promise<void> {
+  async #setMarkerFeatures({ token }: IAuthState): Promise<void> {
     const { setMarkerFeatures } = Container.get(MarkerService)
-    await setMarkerFeatures(jwtToken)
+    await setMarkerFeatures(token)
   }
 
   async #setRoute(route: string): Promise<void> {

@@ -12,9 +12,9 @@ describe('ApiService test suite 1', (): void => {
   test('getGeoJsonFeatureCollection method should be called with a return', async (): Promise<void> => {
     const { geoJsonParams } = testData as { geoJsonParams: IGeoJsonParam },
       spy = vi.spyOn(apiService, 'getGeoJsonFeatureCollection')
-    await apiService.getGeoJsonFeatureCollection(geoJsonParams, credentials, window.jwtToken)
+    await apiService.getGeoJsonFeatureCollection(geoJsonParams, credentials, window.token)
     expect(spy).toBeCalled()
-    expect(spy).toBeCalledWith(geoJsonParams, credentials, window.jwtToken)
+    expect(spy).toBeCalledWith(geoJsonParams, credentials, window.token)
     expect(spy).toHaveReturned()
   })
 })

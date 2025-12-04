@@ -15,7 +15,7 @@ describe('AuthenticationService test suite', (): void => {
 
   afterEach(async (): Promise<void> => {
     const { deleteUser } = Container.get(AdminService)
-    await deleteUser(credentials, window.jwtToken)
+    await deleteUser(credentials, window.token)
   })
 
   test('login method should be called', async (): Promise<void> => {

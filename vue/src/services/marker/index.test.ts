@@ -33,7 +33,7 @@ describe('MarkerService test suite', (): void => {
 
   test('setMarkerFeatures method should be called', async (): Promise<void> => {
     const spy = vi.spyOn(markerService, 'setMarkerFeatures')
-    await markerService.setMarkerFeatures(window.jwtToken)
+    await markerService.setMarkerFeatures(window.token)
     expect(spy).toBeCalled()
   })
 })
