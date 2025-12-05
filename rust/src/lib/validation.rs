@@ -63,31 +63,24 @@ mod tests {
         assert!(result.is_ok());
     }
 
+    #[rustfmt::skip]
     #[test]
-    fn validate_user_ok() {
+    fn validate_user_ok_password() {
         let role = String::from("user");
         let username = String::from("foo@bar.com");
-        let password = String::from("secretPassword");
-        let text_password = TextPassword(password);
-        let user = User::new(&username, &Some(&text_password), &role);
+        let password = Some(TextPassword(String::from("secretPassword")));
+        let user = User { username, password, role };
         let result = Validation::validate_user(&user);
         assert!(result.is_ok());
     }
 
+    #[rustfmt::skip]
     #[test]
-    fn validate_user_no_password_ok() {
+    fn validate_user_ok_no_password() {
         let role = String::from("user");
         let username = String::from("foo@bar.com");
-        let user = User::new(&&username, &None, &role);
-        let result = Validation::validate_user(&user);
-        assert!(result.is_ok());
-    }
-
-    #[test]
-    fn validate_role_ok() {
-        let role = String::from("user");
-        let username = String::from("foo@bar.com");
-        let user = User::new(&&username, &None, &role);
+        let password: Option<TextPassword> = None;
+        let user = User { username, password, role };
         let result = Validation::validate_user(&user);
         assert!(result.is_ok());
     }

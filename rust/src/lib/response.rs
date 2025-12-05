@@ -45,14 +45,17 @@ impl<T: Serialize> Scribe for Payload<T> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::model::User;
+    use crate::{model::User, password::TextPassword};
 
+    #[rustfmt::skip]
     #[test]
     fn new_payload() {
+        let role = String::from("user");
         let username = String::from("foo@bar.com");
-        let user = User::new(&username, &None, "");
+        let password: Option<TextPassword> = None;
+        let user = User { username, password, role };
         let payload = Payload {
-            data: PayloadType::Type(user.to_owned()),
+            data: PayloadType::Type(user.clone()),
             status_code: StatusCode::OK,
         };
         let result = Payload::new(user.into(), StatusCode::OK);

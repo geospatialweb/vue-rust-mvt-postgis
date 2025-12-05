@@ -151,18 +151,18 @@ mod tests {
         }
     }
 
+    #[rustfmt::skip]
     async fn insert_test_user(pool: &PgPool) {
         let role = String::from("user");
         let username = String::from("foo@bar.com");
-        let password = String::from("secretPassword");
-        let text_password = TextPassword(password);
-        let user = User::new(&username, &Some(&text_password), &role);
+        let password = Some(TextPassword(String::from("secretPassword")));
+        let user = User { username, password, role };
         let _ = <Query as QueryMethod>::insert_user(pool, &user).await;
     }
 
     #[tokio::test]
     async fn get_json_features_ok() {
-        let test_pool = Query::get_test_pool().await.unwrap();
+        let test_pool = Query::get_test_pool().await.expect("expected a PgPool test pool connection");
         let feature = String::from(
             r#"{"type": "Feature", "geometry": {"type":"Point","coordinates":[-76.011422,44.384362]}, "properties": {"name": "Frontenac Arch Biosphere Office", "description": "19 Reynolds Road, Lansdowne, ON. Open Monday to Friday 8:30am - 4:30pm"}}"#,
         );
@@ -176,68 +176,80 @@ mod tests {
         assert_eq!(result.unwrap(), json_features);
     }
 
+    #[rustfmt::skip]
     #[tokio::test]
     async fn delete_user_ok() {
-        let test_pool = Query::get_test_pool().await.unwrap();
+        let test_pool = Query::get_test_pool().await.expect("expected a PgPool test pool connection");
         insert_test_user(&test_pool).await;
+        let role = String::from("user");
         let username = String::from("foo@bar.com");
-        let user = User::new(&username, &None, "");
+        let password: Option<TextPassword> = None;
+        let user = User { username, password, role };
+        let username = String::from("foo@bar.com");
         let user_name = UserName { username };
         let result = <Query as QueryMethod>::delete_user(&test_pool, &user).await;
         assert!(result.is_ok());
         assert_eq!(result.unwrap(), user_name);
     }
 
+    #[rustfmt::skip]
     #[tokio::test]
     async fn get_user_ok() {
-        let test_pool = Query::get_test_pool().await.unwrap();
+        let test_pool = Query::get_test_pool().await.expect("expected a PgPool test pool connection");
         insert_test_user(&test_pool).await;
         let role = String::from("user");
         let username = String::from("foo@bar.com");
-        let user = User::new(&username, &None, &role);
+        let password: Option<TextPassword> = None;
+        let user = User { username, password, role };
+        let username = String::from("foo@bar.com");
         let user_name = UserName { username };
         let result = <Query as QueryMethod>::get_user(&test_pool, &user).await;
         assert!(result.is_ok());
         assert_eq!(result.unwrap(), user_name);
     }
 
+    #[rustfmt::skip]
     #[tokio::test]
     async fn insert_user_ok() {
-        let test_pool = Query::get_test_pool().await.unwrap();
+        let test_pool = Query::get_test_pool().await.expect("expected a PgPool test pool connection");
         let role = String::from("user");
         let username = String::from("foo@bar.com");
-        let password = String::from("secretPassword");
-        let text_password = TextPassword(password);
-        let user = User::new(&username, &Some(&text_password), &role);
+        let password = Some(TextPassword(String::from("secretPassword")));
+        let user = User { username, password, role };
+        let username = String::from("foo@bar.com");
         let user_name = UserName { username };
         let result = <Query as QueryMethod>::insert_user(&test_pool, &user).await;
         assert!(result.is_ok());
         assert_eq!(result.unwrap(), user_name);
     }
 
+    #[rustfmt::skip]
     #[tokio::test]
     async fn get_password_ok() {
-        let test_pool = Query::get_test_pool().await.unwrap();
+        let test_pool = Query::get_test_pool().await.expect("expected a PgPool test pool connection");
         insert_test_user(&test_pool).await;
+        let role = String::from("user");
         let username = String::from("foo@bar.com");
-        let password = String::from(
+        let password: Option<TextPassword> = None;
+        let user = User { username, password, role };
+        let hashed_password = HashedPassword(String::from(
             "$argon2id$v=19$m=19456,t=2,p=1$bnVMV1RsQVpxTks5c3hNQQ$r4g+fMtNBV5srD2zgiVsTU/8EkWREGgy6epi7Ux6d+c",
-        );
-        let user = User::new(&username, &None, "");
-        let hashed_password = HashedPassword(password);
+        ));
         let result = <Query as QueryMethod>::get_password(&test_pool, &user).await;
         assert!(result.is_ok());
         assert_eq!(result.unwrap(), hashed_password);
     }
 
+    #[rustfmt::skip]
     #[tokio::test]
     async fn update_password_ok() {
-        let test_pool = Query::get_test_pool().await.unwrap();
+        let test_pool = Query::get_test_pool().await.expect("expected a PgPool test pool connection");
         insert_test_user(&test_pool).await;
+        let role = String::from("user");
         let username = String::from("foo@bar.com");
-        let password = String::from("newSecretPassword");
-        let text_password = TextPassword(password);
-        let user = User::new(&username, &Some(&text_password), "");
+        let password = Some(TextPassword(String::from("secretPassword")));
+        let user = User { username, password, role };
+        let username = String::from("foo@bar.com");
         let user_name = UserName { username };
         let result = <Query as QueryMethod>::update_password(&test_pool, &user).await;
         assert!(result.is_ok());
