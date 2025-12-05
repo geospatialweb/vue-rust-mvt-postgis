@@ -1,10 +1,10 @@
 use garde::Validate;
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;
 use sqlx::FromRow;
 use std::fmt::{Debug, Formatter, Result};
 
 /// Plain text password string tuple struct containing query URL param with [`garde`] validation.
-#[derive(Clone, Deserialize, PartialEq, Serialize, Validate)]
+#[derive(Clone, Deserialize, PartialEq, Validate)]
 pub struct TextPassword(#[garde(ascii)] pub String);
 
 impl TextPassword {
@@ -52,7 +52,7 @@ mod tests {
     #[test]
     fn text_password_as_str() {
         let password = String::from("secretPassword");
-        let text_password = TextPassword(password.to_owned());
+        let text_password = TextPassword(password.clone());
         let result = text_password.as_str();
         assert_eq!(result, &password);
     }
@@ -60,7 +60,7 @@ mod tests {
     #[test]
     fn hashed_password_as_str() {
         let password = String::from("secretPassword");
-        let hashed_password = TextPassword(password.to_owned());
+        let hashed_password = TextPassword(password.clone());
         let result = hashed_password.as_str();
         assert_eq!(result, &password);
     }
