@@ -53,25 +53,6 @@ mod tests {
     use super::*;
     use crate::auth::Jwt;
 
-    fn get_base_url(env: &'static Env) -> String {
-        format!("http://{}:{}", &env.dev_server_host, &env.server_port)
-    }
-
-    fn get_admin_url(env: &'static Env) -> String {
-        let base_url = get_base_url(env);
-        format!("{}{}", &base_url, &env.admin_path_prefix)
-    }
-
-    fn get_api_url(env: &'static Env) -> String {
-        let base_url = get_base_url(env);
-        format!("{}{}", &base_url, &env.api_path_prefix)
-    }
-
-    fn get_credentials_url(env: &'static Env) -> String {
-        let base_url = get_base_url(env);
-        format!("{}{}", &base_url, &env.credentials_path_prefix)
-    }
-
     fn create_token() -> String {
         let role = String::from("user");
         let username = String::from("foo@bar.com");
@@ -79,18 +60,18 @@ mod tests {
         jwt.token
     }
 
-    fn create_router(env: &'static Env) -> Router {
-        ApiRouter::new(env)
+    fn get_base_url(env: &'static Env) -> String {
+        format!("http://{}:{}", &env.dev_server_host, &env.server_port)
     }
 
     #[tokio::test]
     async fn a_register_endpoint_err() {
         let env = Env::get_env();
         let body = String::from(r#"{"username":"foo@bar.com", "password":"secretPassword", "role":"user"}"#);
-        let url = format!("{}{}", &get_credentials_url(env), &env.register_endpoint);
+        let url = format!("{}{}{}", &get_base_url(env), &env.credentials_path_prefix, &env.register_endpoint);
         let res = RequestBuilder::new(url, Method::POST)
             .raw_json(&body)
-            .send(create_router(env))
+            .send(ApiRouter::new(env))
             .await;
         let status_code = res.status_code.unwrap();
         assert_eq!(status_code, StatusCode::INTERNAL_SERVER_ERROR);
@@ -100,10 +81,10 @@ mod tests {
     async fn b_register_endpoint_ok() {
         let env = Env::get_env();
         let body = String::from(r#"{"username":"foo@bar.com", "password":"secretPassword", "role":"user"}"#);
-        let url = format!("{}{}", &get_credentials_url(env), &env.register_endpoint);
+        let url = format!("{}{}{}", &get_base_url(env), &env.credentials_path_prefix, &env.register_endpoint);
         let res = RequestBuilder::new(url, Method::POST)
             .raw_json(&body)
-            .send(create_router(env))
+            .send(ApiRouter::new(env))
             .await;
         let status_code = res.status_code.unwrap();
         assert_eq!(status_code, StatusCode::CREATED);
@@ -114,10 +95,10 @@ mod tests {
         let env = Env::get_env();
         let role = String::from("user");
         let username = String::from("foo@bar.com");
-        let url = format!("{}{}", &get_credentials_url(env), &env.validate_user_endpoint);
+        let url = format!("{}{}{}", &get_base_url(env), &env.credentials_path_prefix, &env.validate_user_endpoint);
         let res = RequestBuilder::new(url, Method::GET)
             .queries([("username", &username), ("role", &role)])
-            .send(create_router(env))
+            .send(ApiRouter::new(env))
             .await;
         let status_code = res.status_code.unwrap();
         assert_eq!(status_code, StatusCode::OK);
@@ -128,10 +109,10 @@ mod tests {
         let env = Env::get_env();
         let role = String::from("user");
         let username = String::from("bar@foo.com");
-        let url = format!("{}{}", &get_credentials_url(env), &env.validate_user_endpoint);
+        let url = format!("{}{}{}", &get_base_url(env), &env.credentials_path_prefix, &env.validate_user_endpoint);
         let res = RequestBuilder::new(url, Method::GET)
             .queries([("username", &username), ("role", &role)])
-            .send(create_router(env))
+            .send(ApiRouter::new(env))
             .await;
         let status_code = res.status_code.unwrap();
         assert_eq!(status_code, StatusCode::INTERNAL_SERVER_ERROR);
@@ -143,10 +124,10 @@ mod tests {
         let role = String::from("user");
         let username = String::from("foo@bar.com");
         let password = String::from("secretPassword");
-        let url = format!("{}{}", &get_credentials_url(env), &env.login_endpoint);
+        let url = format!("{}{}{}", &get_base_url(env), &env.credentials_path_prefix, &env.login_endpoint);
         let res = RequestBuilder::new(url, Method::GET)
             .queries([("username", &username), ("password", &password), ("role", &role)])
-            .send(create_router(env))
+            .send(ApiRouter::new(env))
             .await;
         let status_code = res.status_code.unwrap();
         assert_eq!(status_code, StatusCode::OK);
@@ -158,10 +139,10 @@ mod tests {
         let role = String::from("user");
         let username = String::from("bar@foo.com");
         let password = String::from("secretPassword");
-        let url = format!("{}{}", &get_credentials_url(env), &env.login_endpoint);
+        let url = format!("{}{}{}", &get_base_url(env), &env.credentials_path_prefix, &env.login_endpoint);
         let res = RequestBuilder::new(url, Method::GET)
             .queries([("username", &username), ("password", &password), ("role", &role)])
-            .send(create_router(env))
+            .send(ApiRouter::new(env))
             .await;
         let status_code = res.status_code.unwrap();
         assert_eq!(status_code, StatusCode::INTERNAL_SERVER_ERROR);
@@ -172,10 +153,10 @@ mod tests {
         let env = Env::get_env();
         let role = String::from("user");
         let username = String::from("foo@bar.com");
-        let url = format!("{}{}", &get_credentials_url(env), &env.get_auth_endpoint);
+        let url = format!("{}{}{}", &get_base_url(env), &env.credentials_path_prefix, &env.get_auth_endpoint);
         let res = RequestBuilder::new(url, Method::GET)
             .queries([("username", &username), ("role", &role)])
-            .send(create_router(env))
+            .send(ApiRouter::new(env))
             .await;
         let status_code = res.status_code.unwrap();
         assert_eq!(status_code, StatusCode::OK);
@@ -186,10 +167,10 @@ mod tests {
         let env = Env::get_env();
         let role = String::from("test");
         let username = String::from("foo@bar.com");
-        let url = format!("{}{}", &get_credentials_url(env), &env.get_auth_endpoint);
+        let url = format!("{}{}{}", &get_base_url(env), &env.credentials_path_prefix, &env.get_auth_endpoint);
         let res = RequestBuilder::new(url, Method::GET)
             .queries([("username", &username), ("role", &role)])
-            .send(create_router(env))
+            .send(ApiRouter::new(env))
             .await;
         let status_code = res.status_code.unwrap();
         assert_eq!(status_code, StatusCode::BAD_REQUEST);
@@ -200,11 +181,11 @@ mod tests {
         let env = Env::get_env();
         let role = String::from("user");
         let username = String::from("foo@bar.com");
-        let url = format!("{}{}", &get_admin_url(env), &env.get_user_endpoint);
+        let url = format!("{}{}{}", &get_base_url(env), &env.admin_path_prefix, &env.get_user_endpoint);
         let res = RequestBuilder::new(url, Method::GET)
             .bearer_auth(&create_token())
             .queries([("username", &username), ("role", &role)])
-            .send(create_router(env))
+            .send(ApiRouter::new(env))
             .await;
         let status_code = res.status_code.unwrap();
         assert_eq!(status_code, StatusCode::OK);
@@ -215,11 +196,11 @@ mod tests {
         let env = Env::get_env();
         let role = String::from("user");
         let username = String::from("bar@foo.com");
-        let url = format!("{}{}", &get_admin_url(env), &env.get_user_endpoint);
+        let url = format!("{}{}{}", &get_base_url(env), &env.admin_path_prefix, &env.get_user_endpoint);
         let res = RequestBuilder::new(url, Method::GET)
             .bearer_auth(&create_token())
             .queries([("username", &username), ("role", &role)])
-            .send(create_router(env))
+            .send(ApiRouter::new(env))
             .await;
         let status_code = res.status_code.unwrap();
         assert_eq!(status_code, StatusCode::INTERNAL_SERVER_ERROR);
@@ -229,11 +210,11 @@ mod tests {
     async fn k_update_password_endpoint_ok() {
         let env = Env::get_env();
         let body = String::from(r#"{"username":"foo@bar.com", "password":"newSecretPassword", "role":"user"}"#);
-        let url = format!("{}{}", &get_admin_url(env), &env.update_password_endpoint);
+        let url = format!("{}{}{}", &get_base_url(env),  &env.admin_path_prefix, &env.update_password_endpoint);
         let res = RequestBuilder::new(url, Method::PATCH)
             .bearer_auth(&create_token())
             .raw_json(&body)
-            .send(create_router(env))
+            .send(ApiRouter::new(env))
             .await;
         let status_code = res.status_code.unwrap();
         assert_eq!(status_code, StatusCode::OK);
@@ -243,11 +224,11 @@ mod tests {
     async fn l_update_password_endpoint_err() {
         let env = Env::get_env();
         let body = String::from(r#"{"username":"bar@foo.com", "password":"newSecretPassword", "role":"user"}"#);
-        let url = format!("{}{}", &get_admin_url(env), &env.update_password_endpoint);
+        let url = format!("{}{}{}", &get_base_url(env), &env.admin_path_prefix, &env.update_password_endpoint);
         let res = RequestBuilder::new(url, Method::PATCH)
             .bearer_auth(&create_token())
             .raw_json(&body)
-            .send(create_router(env))
+            .send(ApiRouter::new(env))
             .await;
         let status_code = res.status_code.unwrap();
         assert_eq!(status_code, StatusCode::INTERNAL_SERVER_ERROR);
@@ -258,11 +239,11 @@ mod tests {
         let env = Env::get_env();
         let role = String::from("user");
         let username = String::from("foo@bar.com");
-        let url = format!("{}{}", &get_admin_url(env), &env.delete_user_endpoint);
+        let url = format!("{}{}{}", &get_base_url(env), &env.admin_path_prefix, &env.delete_user_endpoint);
         let res = RequestBuilder::new(url, Method::DELETE)
             .bearer_auth(&create_token())
-             .queries([("username", &username), ("role", &role)])
-            .send(create_router(env))
+            .queries([("username", &username), ("role", &role)])
+            .send(ApiRouter::new(env))
             .await;
         let status_code = res.status_code.unwrap();
         assert_eq!(status_code, StatusCode::OK);
@@ -273,11 +254,11 @@ mod tests {
         let env = Env::get_env();
         let role = String::from("user");
         let username = String::from("bar@foo.com");
-        let url = format!("{}{}", &get_admin_url(env), &env.delete_user_endpoint);
+        let url = format!("{}{}{}", &get_base_url(env), &env.admin_path_prefix, &env.delete_user_endpoint);
         let res = RequestBuilder::new(url, Method::DELETE)
             .bearer_auth(&create_token())
             .queries([("username", &username), ("role", &role)])
-            .send(create_router(env))
+            .send(ApiRouter::new(env))
             .await;
         let status_code = res.status_code.unwrap();
         assert_eq!(status_code, StatusCode::INTERNAL_SERVER_ERROR);
@@ -286,14 +267,14 @@ mod tests {
     #[tokio::test]
     async fn o_get_geojson_endpoint_ok() {
         let env = Env::get_env();
+        let role = String::from("user");
         let columns = String::from("name,description,geom");
         let table = String::from("office");
-        let role = String::from("user");
-        let url = format!("{}{}", &get_api_url(env), &env.get_geojson_endpoint);
+        let url = format!("{}{}{}", &get_base_url(env), &env.api_path_prefix, &env.get_geojson_endpoint);
         let res = RequestBuilder::new(url, Method::GET)
             .bearer_auth(&create_token())
             .queries([("columns", &columns), ("table", &table), ("role", &role)])
-            .send(create_router(env))
+            .send(ApiRouter::new(env))
             .await;
         let status_code = res.status_code.unwrap();
         assert_eq!(status_code, StatusCode::OK);
@@ -305,11 +286,11 @@ mod tests {
         let role = String::from("user");
         let columns = String::from("name,description,geom");
         let table = String::from("offices");
-        let url = format!("{}{}", &get_api_url(env), &env.get_geojson_endpoint);
+        let url = format!("{}{}{}", &get_base_url(env), &env.api_path_prefix, &env.get_geojson_endpoint);
         let res = RequestBuilder::new(url, Method::GET)
             .bearer_auth(&create_token())
             .queries([("columns", &columns), ("table", &table), ("role", &role)])
-            .send(create_router(env))
+            .send(ApiRouter::new(env))
             .await;
         let status_code = res.status_code.unwrap();
         assert_eq!(status_code, StatusCode::BAD_REQUEST);
