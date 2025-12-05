@@ -1,10 +1,9 @@
-#![cfg_attr(rustfmt, rustfmt_skip)]
-
 /// [`Helpers`] unit struct.
 pub struct Helpers;
 
 impl Helpers {
     /// Split a string slice into a string vector.
+    #[rustfmt::skip]
     pub fn create_string_vector(target: &str) -> Vec<String> {
         let vec: Vec<String> = target
             .split(',')

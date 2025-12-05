@@ -1,5 +1,3 @@
-#![cfg_attr(rustfmt, rustfmt_skip)]
-
 use salvo::{
     Listener, Service,
     catch_panic::CatchPanic,
@@ -20,6 +18,7 @@ pub struct Server;
 
 impl Server {
     /// Set [`HTTP/1.1`] development server.
+    #[rustfmt::skip]
     pub async fn set_http_server(env: &'static Env) -> AppResult {
         let host = format!("{}:{}", &env.dev_server_host, &env.server_port);
         let acceptor = TcpListener::new(host)
@@ -34,6 +33,7 @@ impl Server {
     }
 
     /// Set [`HTTP/2`] production server with TLS.
+    #[rustfmt::skip]
     pub async fn set_https_server(env: &'static Env, cert: &str, key: &str) -> AppResult {
         let host = format!("{}:{}", &env.prod_server_host, &env.server_port);
         let config = RustlsConfig::new(

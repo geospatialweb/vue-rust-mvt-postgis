@@ -1,5 +1,3 @@
-#![cfg_attr(rustfmt, rustfmt_skip)]
-
 use salvo::{
     Response,
     cors::{Cors, CorsHandler},
@@ -27,6 +25,7 @@ pub fn handle_cors() -> CorsHandler {
 }
 
 /// Create JWT authentication middleware handler with [`JwtClaims`] validation.
+#[rustfmt::skip]
 pub fn handle_jwt_auth(env: &'static Env) -> JwtAuth<JwtClaims, ConstDecoder> {
     let mut validation = Validation::default();
     let claims = Helpers::create_string_vector(&env.jwt_claims);
@@ -43,6 +42,7 @@ pub fn handle_jwt_auth(env: &'static Env) -> JwtAuth<JwtClaims, ConstDecoder> {
 }
 
 /// Set [`Response`] header handler.
+#[rustfmt::skip]
 #[handler]
 pub fn handle_response_header(res: &mut Response) {
     res.headers_mut()
