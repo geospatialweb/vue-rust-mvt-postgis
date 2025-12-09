@@ -5,9 +5,11 @@ use tracing::warn;
 
 use crate::{errors::ResponseError, types::GeoJsonResult};
 
-/// [`JsonFeature`] string tuple struct with a json formatted GeoJSON feature returned from the [`get_json_featuresN`] query).
+/// [`JsonFeature`] struct with a json formatted GeoJSON feature returned from the [`get_json_features`] query.
 #[derive(Debug, FromRow, PartialEq)]
-pub struct JsonFeature(pub String);
+pub struct JsonFeature {
+    pub feature: String,
+}
 
 /// [`FeatureCollection`] unit struct.
 pub struct FeatureCollection;
@@ -40,7 +42,7 @@ impl FeatureCollection {
 fn create_features(json_features: &[JsonFeature]) -> Result<Vec<Feature>, Error> {
     json_features
         .iter()
-        .map(|json_feature| Feature::from_str(&json_feature.0))
+        .map(|json_feature| Feature::from_str(&json_feature.feature))
         .collect()
 }
 
@@ -57,7 +59,7 @@ mod tests {
     #[test]
     fn create_feature_collection_ok() {
         let feature = create_feature();
-        let json_features = vec![JsonFeature(feature)];
+        let json_features = vec![JsonFeature { feature }];
         let fc = String::from(
             r#"{"features":[{"geometry":{"coordinates":[-76.011422,44.384362],"type":"Point"},"properties":{"description":"19 Reynolds Road, Lansdowne, ON. Open Monday to Friday 8:30am - 4:30pm","name":"Frontenac Arch Biosphere Office"},"type":"Feature"}],"type":"FeatureCollection"}"#,
         );
@@ -85,7 +87,7 @@ mod tests {
         let feature = create_feature();
         let geojson_feature = Feature::from_str(&feature).unwrap();
         let expected_geojson_features = vec![geojson_feature];
-        let json_features = vec![JsonFeature(feature)];
+        let json_features = vec![JsonFeature { feature }];
         let result = create_features(&json_features);
         assert!(result.is_ok());
         assert_eq!(result.unwrap(), expected_geojson_features);
@@ -94,7 +96,7 @@ mod tests {
     #[test]
     fn create_features_err() {
         let feature = create_feature().replace("Feature", "FeatureCollection");
-        let json_features = vec![JsonFeature(feature)];
+        let json_features = vec![JsonFeature { feature }];
         let result = create_features(&json_features);
         assert!(matches!(result, Err(_)));
     }
