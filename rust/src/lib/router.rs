@@ -91,7 +91,20 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn c_validate_user_endpoint_ok() {
+    async fn c_register_endpoint_no_password_err() {
+        let env = Env::get_env();
+        let body = String::from(r#"{"username":"foo@bar.com", "role":"user"}"#);
+        let url = format!("{}{}{}", &get_base_url(env), &env.credentials_path_prefix, &env.register_endpoint);
+        let res = RequestBuilder::new(url, Method::POST)
+            .raw_json(&body)
+            .send(ApiRouter::new(env))
+            .await;
+        let status_code = res.status_code.unwrap();
+        assert_eq!(status_code, StatusCode::BAD_REQUEST);
+    }
+
+    #[tokio::test]
+    async fn d_validate_user_endpoint_ok() {
         let env = Env::get_env();
         let role = String::from("user");
         let username = String::from("foo@bar.com");
@@ -105,7 +118,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn d_validate_user_endpoint_err() {
+    async fn e_validate_user_endpoint_err() {
         let env = Env::get_env();
         let role = String::from("user");
         let username = String::from("bar@foo.com");
@@ -119,7 +132,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn e_login_endpoint_ok() {
+    async fn f_login_endpoint_ok() {
         let env = Env::get_env();
         let role = String::from("user");
         let username = String::from("foo@bar.com");
@@ -134,7 +147,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn f_login_endpoint_err() {
+    async fn g_login_endpoint_err() {
         let env = Env::get_env();
         let role = String::from("user");
         let username = String::from("bar@foo.com");
@@ -149,7 +162,21 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn g_get_auth_ok() {
+    async fn h_login_endpoint_no_password_err() {
+        let env = Env::get_env();
+        let role = String::from("user");
+        let username = String::from("bar@foo.com");
+        let url = format!("{}{}{}", &get_base_url(env), &env.credentials_path_prefix, &env.login_endpoint);
+        let res = RequestBuilder::new(url, Method::GET)
+            .queries([("username", &username), ("role", &role)])
+            .send(ApiRouter::new(env))
+            .await;
+        let status_code = res.status_code.unwrap();
+        assert_eq!(status_code, StatusCode::BAD_REQUEST);
+    }
+
+    #[tokio::test]
+    async fn i_get_auth_ok() {
         let env = Env::get_env();
         let role = String::from("user");
         let username = String::from("foo@bar.com");
@@ -163,7 +190,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn h_get_auth_err() {
+    async fn j_get_auth_err() {
         let env = Env::get_env();
         let role = String::from("test");
         let username = String::from("foo@bar.com");
@@ -177,7 +204,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn i_get_user_endpoint_ok() {
+    async fn k_get_user_endpoint_ok() {
         let env = Env::get_env();
         let role = String::from("user");
         let username = String::from("foo@bar.com");
@@ -192,7 +219,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn j_get_user_endpoint_err() {
+    async fn l_get_user_endpoint_err() {
         let env = Env::get_env();
         let role = String::from("user");
         let username = String::from("bar@foo.com");
@@ -207,7 +234,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn k_update_password_endpoint_ok() {
+    async fn m_update_password_endpoint_ok() {
         let env = Env::get_env();
         let body = String::from(r#"{"username":"foo@bar.com", "password":"newSecretPassword", "role":"user"}"#);
         let url = format!("{}{}{}", &get_base_url(env),  &env.admin_path_prefix, &env.update_password_endpoint);
@@ -221,7 +248,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn l_update_password_endpoint_err() {
+    async fn n_update_password_endpoint_err() {
         let env = Env::get_env();
         let body = String::from(r#"{"username":"bar@foo.com", "password":"newSecretPassword", "role":"user"}"#);
         let url = format!("{}{}{}", &get_base_url(env), &env.admin_path_prefix, &env.update_password_endpoint);
@@ -235,7 +262,21 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn m_delete_user_endpoint_ok() {
+    async fn o_update_password_endpoint_no_password_err() {
+        let env = Env::get_env();
+        let body = String::from(r#"{"username":"foo@bar.com", "role":"user"}"#);
+        let url = format!("{}{}{}", &get_base_url(env), &env.admin_path_prefix, &env.update_password_endpoint);
+        let res = RequestBuilder::new(url, Method::PATCH)
+            .bearer_auth(&create_token())
+            .raw_json(&body)
+            .send(ApiRouter::new(env))
+            .await;
+        let status_code = res.status_code.unwrap();
+        assert_eq!(status_code, StatusCode::BAD_REQUEST);
+    }
+
+    #[tokio::test]
+    async fn p_delete_user_endpoint_ok() {
         let env = Env::get_env();
         let role = String::from("user");
         let username = String::from("foo@bar.com");
@@ -250,7 +291,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn n_delete_user_endpoint_err() {
+    async fn q_delete_user_endpoint_err() {
         let env = Env::get_env();
         let role = String::from("user");
         let username = String::from("bar@foo.com");
@@ -265,7 +306,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn o_get_geojson_endpoint_ok() {
+    async fn r_get_geojson_endpoint_ok() {
         let env = Env::get_env();
         let role = String::from("user");
         let columns = String::from("name,description,geom");
@@ -281,7 +322,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn p_get_geojson_endpoint_err() {
+    async fn s_get_geojson_endpoint_err() {
         let env = Env::get_env();
         let role = String::from("user");
         let columns = String::from("name,description,geom");
