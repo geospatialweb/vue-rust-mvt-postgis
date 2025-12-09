@@ -64,6 +64,7 @@ fn create_service(env: &'static Env) -> Service {
 }
 
 /// Set listen for the shutdown signal.
+#[rustfmt::skip]
 async fn set_listen_shutdown_signal(handle: ServerHandle) {
     let ctrl_c = async {
         signal::ctrl_c()
