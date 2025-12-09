@@ -1,7 +1,4 @@
-use salvo::{
-    Depot, Request, Response, Scribe, Writer, async_trait,
-    http::{ParseError, StatusCode},
-};
+use salvo::{Depot, Request, Response, Scribe, Writer, async_trait, http::StatusCode};
 use serde_json::json;
 use testcontainers_modules::testcontainers;
 use thiserror::Error;
@@ -25,22 +22,25 @@ pub enum AppError {
 /// Response error enum eith error variants.
 #[derive(Debug, Error)]
 pub enum ResponseError {
-    #[error("jwt error: {0}")]
+    #[error("auth error: {0}")]
     Auth(#[from] jsonwebtoken::errors::Error),
 
     #[error("geojson error: {0}")]
     GeoJson(#[from] geojson::Error),
 
-    #[error("argon2 error: {0}")]
+    #[error("hash error: {0}")]
     Hash(#[from] argon2::Error),
 
     #[error("parse int error: {0}")]
     ParseInt(#[from] std::num::ParseIntError),
 
-    #[error("http request parse error: {0}")]
-    ParseRequest(#[from] ParseError),
+    #[error("parse http request error: {0}")]
+    ParseRequest(#[from] salvo::http::ParseError),
 
-    #[error("database query error: {0}")]
+    #[error("password error: {0}")]
+    Password(#[from] salvo::Error),
+
+    #[error("query error: {0}")]
     Query(#[from] sqlx::Error),
 
     #[error("jwt forbidden")]
@@ -68,6 +68,7 @@ impl ResponseError {
             Self::Hash(_) => StatusCode::UNAUTHORIZED,
             Self::ParseInt(_) => StatusCode::INTERNAL_SERVER_ERROR,
             Self::ParseRequest(_) => StatusCode::BAD_REQUEST,
+            Self::Password(_) => StatusCode::BAD_REQUEST,
             Self::Query(_) => StatusCode::INTERNAL_SERVER_ERROR,
             Self::JwtForbidden => StatusCode::FORBIDDEN,
             Self::JwtUnauthorized => StatusCode::UNAUTHORIZED,
