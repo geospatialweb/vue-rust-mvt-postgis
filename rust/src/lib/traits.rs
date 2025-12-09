@@ -8,21 +8,22 @@ use crate::{
     geojson::JsonFeature,
     model::{Layer, User, UserName},
     password::{HashedPassword, TextPassword},
+    query::Query,
     types::{AppResult, AuthResult, GeoJsonResult, HashResult, QueryResult, TestcontainersResult, ValidationResult},
 };
 
 /// [`Auth`] trait signature.
-pub trait Auth {
+pub trait AuthHandler {
     fn create_jwt(username: &str, role: &str) -> AuthResult<Jwt>;
 }
 
 /// [`GeoJson`] trait signature.
-pub trait GeoJson {
+pub trait GeoJsonHandler {
     fn create_feature_collection(json_features: &[JsonFeature]) -> GeoJsonResult<FeatureCollection>;
 }
 
 /// [`HashPassword`] trait signatures.
-pub trait HashPassword {
+pub trait HashHandler {
     fn generate_hashed_password(password: &TextPassword) -> HashResult<HashedPassword>;
     fn verify_hashed_password_and_password(
         hashed_password: &HashedPassword,
@@ -40,19 +41,30 @@ pub trait Main {
 }
 
 /// [`Pool`] trait signature.
-pub trait Pool {
+pub trait PoolHandler {
     fn get_pool() -> PgPool;
 }
 
 /// [`QueryMethod`] trait signatures.
 #[async_trait]
-pub trait QueryMethod {
-    async fn get_json_features(pool: &PgPool, layer: &Layer) -> QueryResult<Vec<JsonFeature>>;
-    async fn delete_user(pool: &PgPool, user: &User) -> QueryResult<UserName>;
-    async fn get_user(pool: &PgPool, user: &User) -> QueryResult<UserName>;
-    async fn insert_user(pool: &PgPool, user: &User) -> QueryResult<UserName>;
-    async fn get_password(pool: &PgPool, user: &User) -> QueryResult<HashedPassword>;
-    async fn update_password(pool: &PgPool, user: &User) -> QueryResult<UserName>;
+pub trait QueryFunction<T> {
+    async fn get_json_features(query: &Query<Layer>) -> QueryResult<Vec<JsonFeature>>;
+    async fn delete_user(query: &Query<User>) -> QueryResult<UserName>;
+    async fn get_user(query: &Query<User>) -> QueryResult<UserName>;
+    async fn insert_user(query: &Query<User>) -> QueryResult<UserName>;
+    async fn get_password(query: &Query<User>) -> QueryResult<HashedPassword>;
+    async fn update_password(query: &Query<User>) -> QueryResult<UserName>;
+}
+
+/// [`QueryMethod`] trait signatures.
+#[async_trait]
+pub trait QueryHandler<T> {
+    async fn get_json_features(layer: Layer) -> QueryResult<Vec<JsonFeature>>;
+    async fn delete_user(user: User) -> QueryResult<UserName>;
+    async fn get_user(user: User) -> QueryResult<UserName>;
+    async fn insert_user(user: User) -> QueryResult<UserName>;
+    async fn get_password(user: User) -> QueryResult<HashedPassword>;
+    async fn update_password(user: User) -> QueryResult<UserName>;
 }
 
 /// [`QuerySql`] trait signatures.
@@ -72,7 +84,7 @@ pub trait Testcontainers {
 }
 
 /// [`Validate`] trait signatures.
-pub trait Validate {
+pub trait ValidationHandler {
     fn validate_layer(layer: &Layer) -> ValidationResult;
     fn validate_user(user: &User) -> ValidationResult;
 }
