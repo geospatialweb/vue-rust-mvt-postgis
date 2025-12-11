@@ -1,6 +1,6 @@
 import { Container } from 'typedi'
 
-import { Layer } from '@/enums'
+import { Layer } from '@/constants'
 import { MapboxService } from '@/services'
 import { mockMapImplementation, testData } from '@/test'
 

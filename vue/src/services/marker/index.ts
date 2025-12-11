@@ -2,7 +2,7 @@ import { Marker } from 'mapbox-gl'
 import { Container, Service } from 'typedi'
 
 import { geoJsonParams } from '@/configuration'
-import { Event } from '@/enums'
+import { Event } from '@/constants'
 import { ApiService, CredentialsService, LogService, PopupService } from '@/services'
 
 import type { Feature, FeatureCollection, GeoJsonProperties, Geometry, Point } from 'geojson'

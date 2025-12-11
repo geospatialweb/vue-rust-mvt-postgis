@@ -1,6 +1,6 @@
 import { Container, Service } from 'typedi'
 
-import { State } from '@/enums'
+import { State } from '@/constants'
 import { StoreService } from '@/services'
 
 import type { IHexagonLayerControllerSliderLabelsState } from '@/interfaces'

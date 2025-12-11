@@ -1,4 +1,4 @@
-import { Layer } from '@/enums'
+import { Layer } from '@/constants'
 
 export default {
   props: {

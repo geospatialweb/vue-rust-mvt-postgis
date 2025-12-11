@@ -1,6 +1,6 @@
 import { Service } from 'typedi'
 
-import { Color } from '@/enums'
+import { Color } from '@/constants'
 
 @Service()
 export default class LogService {

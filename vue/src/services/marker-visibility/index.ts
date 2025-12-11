@@ -1,7 +1,7 @@
 import { Marker } from 'mapbox-gl'
 import { Container, Service } from 'typedi'
 
-import { State } from '@/enums'
+import { State } from '@/constants'
 import { MapboxService, MarkerService, StoreService } from '@/services'
 
 import type { IMarkerVisibilityState } from '@/interfaces'

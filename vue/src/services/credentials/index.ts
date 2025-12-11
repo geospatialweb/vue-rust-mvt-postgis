@@ -1,6 +1,6 @@
 import { Container, Service } from 'typedi'
 
-import { State } from '@/enums'
+import { State } from '@/constants'
 import { EnvService, HttpService, StoreService } from '@/services'
 
 import type { IAuthState, ICredentialsState, IUser } from '@/interfaces'

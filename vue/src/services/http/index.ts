@@ -1,6 +1,6 @@
 import { Container, Service } from 'typedi'
 
-import { Auth, Header, Route } from '@/enums'
+import { Auth, Header, Route } from '@/constants'
 import { AxiosService, LogService, RouterService } from '@/services'
 
 import type { AxiosInstance } from 'axios'

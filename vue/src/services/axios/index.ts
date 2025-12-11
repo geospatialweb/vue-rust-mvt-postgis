@@ -1,7 +1,7 @@
 import axios from 'axios'
 import { Container, Service } from 'typedi'
 
-import { Axios } from '@/enums'
+import { Axios } from '@/constants'
 import { EnvService } from '@/services'
 
 import type { AxiosInstance, AxiosStatic } from 'axios'
@@ -24,7 +24,7 @@ export default class AxiosService {
     return this.#axios.create({
       baseURL: this.#setBaseURL(),
       headers: { Accept: Axios.AcceptHeader },
-      timeout: Number(Axios.Timeout)
+      timeout: Axios.Timeout
     })
   }
 

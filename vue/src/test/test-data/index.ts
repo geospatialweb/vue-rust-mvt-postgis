@@ -1,4 +1,4 @@
-import { Layer, MapboxStyle, Route, State } from '@/enums'
+import { Layer, MapboxStyle, Route, State } from '@/constants'
 import { Authentication, Deckgl, Mapbox, PageNotFound, Registration } from '@/views'
 
 const baseURL = import.meta.env.BASE_URL

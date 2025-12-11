@@ -1,7 +1,7 @@
 import { Container, Service } from 'typedi'
 import { createRouter, createWebHistory } from 'vue-router'
 
-import { Route } from '@/enums'
+import { Route } from '@/constants'
 import { AuthorizationService } from '@/services'
 import { Authentication, Deckgl, Mapbox, PageNotFound, Registration } from '@/views'
 

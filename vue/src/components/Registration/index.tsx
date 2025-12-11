@@ -2,7 +2,7 @@ import 'vue/jsx'
 import { Container } from 'typedi'
 import { defineComponent } from 'vue'
 
-import { Role, Route } from '@/enums'
+import { Role, Route } from '@/constants'
 import { CredentialsService, RegistrationService } from '@/services'
 import styles from './index.module.css'
 

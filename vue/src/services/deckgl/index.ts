@@ -4,7 +4,7 @@ import { Map } from 'mapbox-gl'
 import { Container, Service } from 'typedi'
 
 import { deckgl } from '@/configuration'
-import { Event, State } from '@/enums'
+import { Event, State } from '@/constants'
 import { AuthorizationService, HexagonLayerService, ModalService, StoreService } from '@/services'
 
 import type { LngLatLike } from 'mapbox-gl'

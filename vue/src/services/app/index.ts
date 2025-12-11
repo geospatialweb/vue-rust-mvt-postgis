@@ -1,7 +1,7 @@
 import { Container, Service } from 'typedi'
 
 import { mediaQueryCollection } from '@/configuration'
-import { State } from '@/enums'
+import { State } from '@/constants'
 import { DeckglService, MapboxService, StoreService, TrailService } from '@/services'
 
 import type { IAppState } from '@/interfaces'

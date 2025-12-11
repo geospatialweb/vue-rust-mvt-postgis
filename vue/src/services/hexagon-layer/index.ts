@@ -7,7 +7,7 @@ import { HexagonLayer } from '@deck.gl/aggregation-layers'
 import { Container, Service } from 'typedi'
 
 import { hexagonLayer } from '@/configuration'
-import { State } from '@/enums'
+import { State } from '@/constants'
 import { DeckglService, HexagonLayerDataService, StoreService } from '@/services'
 
 import type { IHexagonLayerControllerSliderInput, IHexagonLayerProp, IHexagonLayerState } from '@/interfaces'

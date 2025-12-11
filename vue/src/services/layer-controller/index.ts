@@ -1,6 +1,6 @@
 import { Container, Service } from 'typedi'
 
-import { Layer, State } from '@/enums'
+import { Layer, State } from '@/constants'
 import { LayerVisibilityService, MapboxService, MarkerVisibilityService, RouterService, StoreService } from '@/services'
 
 import type { ILayerControllerState } from '@/interfaces'

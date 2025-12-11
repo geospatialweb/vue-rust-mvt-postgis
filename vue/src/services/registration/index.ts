@@ -1,6 +1,6 @@
 import { Container, Service } from 'typedi'
 
-import { Route } from '@/enums'
+import { Route } from '@/constants'
 import { CredentialsService, RouterService } from '@/services'
 
 import type { ICredentialsState, IUser } from '@/interfaces'

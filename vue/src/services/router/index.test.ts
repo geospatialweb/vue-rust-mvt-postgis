@@ -3,7 +3,7 @@ import { Container } from 'typedi'
 import { createRouter, createWebHistory } from 'vue-router'
 
 import { layerControllerLayers } from '@/configuration'
-import { Route } from '@/enums'
+import { Route } from '@/constants'
 import { RouterService } from '@/services'
 import { testData } from '@/test'
 import { Authentication, Deckgl, Mapbox, PageNotFound, Registration } from '@/views'

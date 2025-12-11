@@ -3,7 +3,7 @@ import { Map, NavigationControl } from 'mapbox-gl'
 import { Container, Service } from 'typedi'
 
 import { mapbox, mapboxDraw } from '@/configuration'
-import { Event, Layer, State, Visibility } from '@/enums'
+import { Event, Layer, State, Visibility } from '@/constants'
 import {
   AppService,
   AuthorizationService,

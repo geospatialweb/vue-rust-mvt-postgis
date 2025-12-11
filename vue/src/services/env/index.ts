@@ -1,6 +1,6 @@
 import { Service } from 'typedi'
 
-import { Env } from '@/enums'
+import { Env } from '@/constants'
 
 import type { EnvHashmap } from '@/types'
 

@@ -14,7 +14,7 @@ import {
   markerVisibility,
   modal
 } from '@/configuration'
-import { State, Store } from '@/enums'
+import { State, Store } from '@/constants'
 
 import type {
   IAppState,

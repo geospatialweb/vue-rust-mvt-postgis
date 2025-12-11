@@ -2,7 +2,7 @@ import 'vue/jsx'
 import { Container } from 'typedi'
 import { defineComponent, onMounted, onUnmounted } from 'vue'
 
-import { Route } from '@/enums'
+import { Route } from '@/constants'
 import { RouterService } from '@/services'
 import styles from './index.module.css'
 

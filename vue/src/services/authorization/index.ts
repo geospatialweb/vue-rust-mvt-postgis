@@ -1,7 +1,7 @@
 import mapboxgl from 'mapbox-gl'
 import { Container, Service } from 'typedi'
 
-import { State } from '@/enums'
+import { State } from '@/constants'
 import { EnvService, StoreService } from '@/services'
 
 import type { IAuthState } from '@/interfaces'

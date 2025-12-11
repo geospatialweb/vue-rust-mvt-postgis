@@ -1,6 +1,6 @@
 import { Container } from 'typedi'
 
-import { Layer } from '@/enums'
+import { Layer } from '@/constants'
 import { LayerVisibilityService } from '@/services'
 import { testData } from '@/test'
 

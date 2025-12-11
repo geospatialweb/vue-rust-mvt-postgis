@@ -1,4 +1,4 @@
-import { Layer, LayerType } from '@/enums'
+import { Layer, LayerType } from '@/constants'
 
 const mvtBaseUrl = import.meta.env.VITE_MVT_BASE_URL
 

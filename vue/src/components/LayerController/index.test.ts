@@ -2,7 +2,7 @@ import userEvent from '@testing-library/user-event'
 import { RenderResult, render, screen, within } from '@testing-library/vue'
 
 import { LayerController } from '@/components'
-import { Layer } from '@/enums'
+import { Layer } from '@/constants'
 import { testData } from '@/test'
 
 describe('LayerController component test suite', (): void => {

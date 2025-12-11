@@ -1,4 +1,4 @@
-import { Layer, LayerType, MapboxStyle } from '@/enums'
+import { Layer, LayerType, MapboxStyle } from '@/constants'
 
 export default {
   navigationControl: {

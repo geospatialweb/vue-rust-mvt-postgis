@@ -1,4 +1,4 @@
-import { Store } from '@/enums'
+import { Store } from '@/constants'
 
 import type { AxiosRequestConfig } from 'axios'
 import type { DSVRowArray } from 'd3-dsv'
