@@ -1,5 +1,3 @@
-import { Store } from '@/constants'
-
 import type { AxiosRequestConfig } from 'axios'
 import type { DSVRowArray } from 'd3-dsv'
 import type { FeatureCollection } from 'geojson'
@@ -48,7 +46,7 @@ export type StoreState =
   | IMarkerVisibilityState
   | IModalState
 export type UseStoreDefinition = StoreDefinition<
-  Store.State,
+  'state',
   IStoreState,
   { getState: (state: IStoreState) => (id: string) => StoreState },
   { setState(id: string, state: StoreState): void }
