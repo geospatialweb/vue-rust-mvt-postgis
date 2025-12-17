@@ -31,6 +31,8 @@ afterAll(async (): Promise<void> => {
   await deleteUser(credentials, window.token)
 })
 
+HTMLCanvasElement.prototype.getContext = vi.fn()
+
 window.matchMedia = (query): MediaQueryList => ({
   matches: false,
   media: query,
