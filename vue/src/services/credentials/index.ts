@@ -30,7 +30,7 @@ export default class CredentialsService {
   getAuthState = async ({ username, role }: ICredentialsState): Promise<IAuthState> => {
     const { env } = Container.get(EnvService),
       query = <HttpRequest>{ params: { username, role } },
-      endpoint = `${this.#endpointPathPrefix}${env.getAuthEndpoint}`
+      endpoint = `${this.#endpointPathPrefix}${env.getJwtEndpoint}`
     return <IAuthState>await this.#httpService.get(endpoint, query)
   }
 
