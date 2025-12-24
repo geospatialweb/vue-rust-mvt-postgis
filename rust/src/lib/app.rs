@@ -1,7 +1,14 @@
 use salvo::async_trait;
 use tracing::error;
 
-use crate::{env::Env, errors::AppError, pool::Pool, server::Server, traits::Main, types::AppResult};
+use crate::{
+    env::Env,
+    errors::AppError,
+    pool::Pool,
+    server::Server,
+    traits::{EnvVar, Main},
+    types::AppResult,
+};
 
 /// [`App`] unit struct.
 pub struct App;
@@ -21,20 +28,28 @@ impl Main for App {
     }
 
     /// Set a static lifetime [`POOL`] connection.
-    async fn set_pool(env: &'static Env) -> AppResult {
-        Pool::set_pool(&env.postgres_dsn).await?;
+    async fn set_pool() -> AppResult {
+        Pool::set_pool().await?;
         Ok(())
     }
 
     /// Set a [`HTTP/1.1`] development server or a [`HTTP/2`] production server with TLS.
-    async fn set_server(env: &'static Env) -> AppResult {
+    async fn set_server() -> AppResult {
+        let env = App::get_env();
         if env.app_env == env.dev_env {
-            Server::set_http_server(env).await?;
+            Server::set_http_server().await?;
         } else if env.app_env == env.prod_env {
-            Server::set_https_server(env, &env.cert, &env.key).await?;
+            Server::set_https_server().await?;
         } else {
-            error!("app environment set incorrctly: {}", &env.app_env);
+            error!("app environment is set incorrctly: {}", &env.app_env);
         }
         Ok(())
+    }
+}
+
+impl EnvVar for App {
+    /// Set a static lifetime [`ENV`].
+    fn get_env() -> &'static Env {
+        Env::get_env()
     }
 }
