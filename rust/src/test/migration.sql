@@ -6,6 +6,15 @@ CREATE TABLE users (
   role TEXT NOT NULL,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
+ALTER TABLE users
+ADD CONSTRAINT users_username_unique UNIQUE (username);
+CREATE INDEX users_username_idx ON users (username);
+INSERT into users (username, password, role)
+VALUES (
+    'foo@bar.com',
+    '$argon2id$v=19$m=19456,t=2,p=1$bnVMV1RsQVpxTks5c3hNQQ$r4g+fMtNBV5srD2zgiVsTU/8EkWREGgy6epi7Ux6d+c',
+    'user'
+  );
 CREATE TABLE office (
   id SERIAL PRIMARY KEY,
   name TEXT NOT NULL,
