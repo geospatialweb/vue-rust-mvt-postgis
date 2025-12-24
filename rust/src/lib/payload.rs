@@ -1,4 +1,10 @@
-use salvo::{Response, Scribe, http::StatusCode};
+use salvo::{
+    Depot, Request, Response, Writer, async_trait,
+    http::{
+        StatusCode,
+        header::{CONTENT_TYPE, HeaderValue},
+    },
+};
 use serde::Serialize;
 use serde_json::json;
 
@@ -13,7 +19,7 @@ impl<T> From<T> for PayloadType<T> {
     /// Convert source type into a [`PayloadType<T>`] enum.
     #[inline]
     fn from(r#type: T) -> Self {
-        PayloadType::Type(r#type)
+        Self::Type(r#type)
     }
 }
 
@@ -33,10 +39,16 @@ impl<T> Payload<T> {
 }
 
 #[rustfmt::skip]
-impl<T: Serialize> Scribe for Payload<T> {
-    /// Set response status code and write Payload data.
+#[async_trait]
+impl<T> Writer for Payload<T>
+where
+    T: Serialize + Send,
+{
+    /// Set response status code and render the [`Payload`] data.
     #[inline]
-    fn render(self, res: &mut Response) {
+    async fn write(mut self, _req: &mut Request, _depot: &mut Depot, res: &mut Response) {
+        res.headers_mut()
+           .insert(CONTENT_TYPE, HeaderValue::from_static("application/json"));
         res.status_code(self.status_code)
            .render(json!(&self.data).to_string());
     }
