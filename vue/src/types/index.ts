@@ -21,7 +21,7 @@ import type {
 } from '@/interfaces'
 
 export type CsvData = DSVRowArray<string> | undefined
-export type HexagonLayerData = [] | number[][] | (() => Promise<number[][]>) | undefined
+export type HexagonLayerData = number[][] | undefined
 export type HttpRequest = AxiosRequestConfig<ICredentialsState> | AxiosRequestConfig<IGeoJsonParam>
 export type HttpResponse = FeatureCollection | IAuthState | IUser | boolean | undefined
 export type EnvHashmap = Record<string, string>

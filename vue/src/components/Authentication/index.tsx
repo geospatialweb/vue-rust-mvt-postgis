@@ -31,7 +31,7 @@ export default defineComponent({
       },
       jsx = ({ isCorrect, isValid, password, role, username }: ICredentialsState): JSX.Element => (
         <div class={credentials} role="presentation">
-          <p class={isCorrect ? inactive : active}>Username/password incorrect</p>
+          <p class={isCorrect ? inactive : active}>Password is incorrect</p>
           <p class={isValid ? inactive : active}>Username is not registered</p>
           <div class={spacer}></div>
           <form onSubmit={(evt): void => onSubmitHandler(evt)}>

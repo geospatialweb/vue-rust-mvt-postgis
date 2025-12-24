@@ -1,6 +1,5 @@
-import { LngLatLike } from 'mapbox-gl'
-
-import { MediaQuery } from '@/types'
+import type { LngLatLike } from 'mapbox-gl'
+import type { MediaQuery } from '@/types'
 
 export interface IAppState {
   initialZoom: MediaQuery
@@ -137,6 +136,11 @@ export interface ILayerVisibilityState {
   }
 }
 
+export interface IMapboxNavigationControl {
+  position: string
+  visualizePitch: boolean
+}
+
 export interface IMapboxOption {
   container: string
   doubleClickZoom: boolean
@@ -183,11 +187,6 @@ export interface IModalState {
   isActive: boolean
 }
 
-export interface INavigationControl {
-  position: string
-  visualizePitch: boolean
-}
-
 export interface IStoreState {
   app: IAppState
   auth: IAuthState
@@ -210,5 +209,6 @@ export interface ITrail {
 }
 
 export interface IUser {
+  role?: string | undefined
   username: string
 }
