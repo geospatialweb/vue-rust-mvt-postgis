@@ -22,7 +22,6 @@ module.exports = {
   },
   plugins: ['@typescript-eslint', 'jest-dom', 'prettier', 'testing-library'],
   rules: {
-    '@typescript-eslint/no-unused-expressions': 'off',
-    'testing-library/no-node-access': 'off'
+    '@typescript-eslint/no-unused-expressions': 'off'
   }
 }
