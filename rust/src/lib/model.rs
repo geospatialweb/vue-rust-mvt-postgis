@@ -1,12 +1,11 @@
 use garde::Validate;
 use serde::{Deserialize, Serialize};
-use sqlx::FromRow;
 use std::fmt::{Debug, Formatter, Result};
 
 use crate::password::TextPassword;
 
 /// [`Layer`] struct with fields containing query URL params with [`garde`] validation.
-#[derive(Clone, Deserialize, PartialEq, Validate)]
+#[derive(Deserialize, PartialEq, Validate)]
 pub struct Layer {
     #[garde(ascii)]
     pub columns: String,
@@ -17,13 +16,15 @@ pub struct Layer {
 }
 
 /// [`User`] struct with fields containing query URL params with [`garde`] validation.
-#[derive(Clone, Deserialize, PartialEq, Validate)]
+#[derive(Clone, Deserialize, PartialEq, Serialize, Validate)]
 pub struct User {
     #[garde(email)]
     pub username: String,
     #[garde(skip)]
+    #[serde(skip_serializing)]
     pub password: Option<TextPassword>,
     #[garde(ascii)]
+    #[serde(skip_serializing_if = "String::is_empty")]
     pub role: String,
 }
 
@@ -35,10 +36,4 @@ impl Debug for User {
          .field("password", &"<hidden>")
          .finish()
     }
-}
-
-/// [`UserName`] struct with a string username field.
-#[derive(Debug, FromRow, PartialEq, Serialize)]
-pub struct UserName {
-    pub username: String,
 }
