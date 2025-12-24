@@ -3,7 +3,7 @@ use sqlx::FromRow;
 use std::str::FromStr;
 use tracing::warn;
 
-use crate::{errors::ResponseError, types::GeoJsonResult};
+use crate::{errors::HandlerError, types::HandlerResult};
 
 /// [`JsonFeature`] struct with a json formatted GeoJSON feature returned from the [`get_json_features`] query.
 #[derive(Debug, FromRow, PartialEq)]
@@ -16,9 +16,9 @@ pub struct FeatureCollection;
 
 impl FeatureCollection {
     /// Create a GeoJSON feature collection from a vector of GeoJSON features.
-    pub fn create_feature_collection(json_features: &[JsonFeature]) -> GeoJsonResult<geojson::FeatureCollection> {
+    pub fn create_feature_collection(json_features: &[JsonFeature]) -> HandlerResult<geojson::FeatureCollection> {
         if !json_features.is_empty() {
-            let features = create_features(json_features).map_err(|err| Box::new(ResponseError::GeoJson(err)))?;
+            let features = create_features(json_features).map_err(|err| Box::new(HandlerError::GeoJson(err)))?;
             let fc = geojson::FeatureCollection {
                 bbox: None,
                 features,

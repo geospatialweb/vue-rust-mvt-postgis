@@ -1,4 +1,10 @@
-use salvo::{Depot, Request, Response, Scribe, Writer, async_trait, http::StatusCode};
+use salvo::{
+    Depot, Request, Response, Writer, async_trait,
+    http::{
+        StatusCode,
+        header::{CONTENT_TYPE, HeaderValue},
+    },
+};
 use serde_json::json;
 use testcontainers_modules::testcontainers;
 use thiserror::Error;
@@ -19,9 +25,9 @@ pub enum AppError {
     Server(#[from] std::io::Error),
 }
 
-/// Response error enum eith error variants.
+/// Handler error enum eith error variants.
 #[derive(Debug, Error)]
-pub enum ResponseError {
+pub enum HandlerError {
     #[error("auth error: {0}")]
     Auth(#[from] jsonwebtoken::errors::Error),
 
@@ -34,7 +40,7 @@ pub enum ResponseError {
     #[error("parse int error: {0}")]
     ParseInt(#[from] std::num::ParseIntError),
 
-    #[error("parse http request error: {0}")]
+    #[error("parse request error: {0}")]
     ParseRequest(#[from] salvo::http::ParseError),
 
     #[error("password error: {0}")]
@@ -59,8 +65,8 @@ pub enum ResponseError {
     UserValidation,
 }
 
-impl ResponseError {
-    /// Assign response status code to respective response error variant.
+impl HandlerError {
+    /// Assign response status code to respective Handler error variant.
     fn as_status_code(&self) -> StatusCode {
         match self {
             Self::Auth(_) => StatusCode::INTERNAL_SERVER_ERROR,
@@ -80,19 +86,14 @@ impl ResponseError {
 }
 
 #[rustfmt::skip]
-impl Scribe for ResponseError {
-    /// Set response status code and write response error message.
-    fn render(self, res: &mut Response) {
+#[async_trait]
+impl Writer for Box<HandlerError> {
+    /// Set response status code and render response error message.
+    async fn write(mut self, _req: &mut Request, _depot: &mut Depot, res: &mut Response) {
+        res.headers_mut()
+           .insert(CONTENT_TYPE, HeaderValue::from_static("application/json"));
         res.status_code(self.as_status_code())
            .render(json!(&self.to_string()).to_string());
-    }
-}
-
-#[async_trait]
-impl Writer for Box<ResponseError> {
-    /// Write data to [`Response`]. `(#[handler]` macro requires [`Writer`] implementation for [`Box<ResponseError>`]).
-    async fn write(self, _req: &mut Request, _depot: &mut Depot, res: &mut Response) {
-        self.render(res)
     }
 }
 
@@ -105,7 +106,7 @@ pub enum TestcontainersError {
     #[error("parse int error: {0}")]
     ParseInt(#[from] std::num::ParseIntError),
 
-    #[error("database pool error: {0}")]
+    #[error("pool error: {0}")]
     Pool(#[from] sqlx::Error),
 
     #[error("testcontainers error: {0}")]
