@@ -1,18 +1,37 @@
+use salvo::async_trait;
 use sqlx::PgPool;
 use testcontainers_modules::{
     postgres::Postgres,
     testcontainers::{ContainerAsync, ImageExt, runners::AsyncRunner},
 };
 
-use crate::{env::Env, errors::TestcontainersError, types::TestcontainersResult};
+use crate::{
+    env::Env,
+    errors::TestcontainersError,
+    traits::{EnvVar, Testcontainer},
+    types::TestcontainersResult,
+};
 
-/// Get a PgPool test pool connection enclosed within a temporary Docker container for testing purposes.
-pub async fn get_test_pool() -> TestcontainersResult<PgPool> {
-    let env = Env::get_env();
-    let container = create_container(env).await?;
-    let dsn = create_dsn(&container, env).await?;
-    let test_pool = create_test_pool(&dsn).await?;
-    Ok(test_pool)
+/// [`Testcontainers`] unit struct.
+pub struct Testcontainers;
+
+#[async_trait]
+impl Testcontainer for Testcontainers {
+    /// Get a PgPool test pool connection enclosed within a temporary Docker container for testing purposes.
+    async fn get_test_pool() -> TestcontainersResult<PgPool> {
+        let env = Self::get_env();
+        let container = create_container(env).await?;
+        let dsn = create_dsn(&container, &env.postgres_test_container_port).await?;
+        let pool = create_test_pool(&dsn).await?;
+        Ok(pool)
+    }
+}
+
+impl EnvVar for Testcontainers {
+    /// Set a static lifetime [`ENV`].
+    fn get_env() -> &'static Env {
+        Env::get_env()
+    }
 }
 
 /// Create a Postgres Docker container.
@@ -30,10 +49,9 @@ async fn create_container(env: &'static Env) -> TestcontainersResult<ContainerAs
     Ok(container)
 }
 
-/// Create a PgPool dsn.
-async fn create_dsn(container: &ContainerAsync<Postgres>, env: &'static Env) -> TestcontainersResult<String> {
-    let container_port = env
-        .postgres_test_container_port
+/// Create a PgPool DSN.
+async fn create_dsn(container: &ContainerAsync<Postgres>, port: &str) -> TestcontainersResult<String> {
+    let container_port = port
         .parse::<u16>()
         .map_err(|err| Box::new(TestcontainersError::ParseInt(err)))?;
     let host = container
@@ -53,17 +71,19 @@ async fn create_dsn(container: &ContainerAsync<Postgres>, env: &'static Env) -> 
 
 /// Create a PgPool test pool connection.
 async fn create_test_pool(dsn: &str) -> TestcontainersResult<PgPool> {
-    let test_pool = PgPool::connect(dsn)
+    let pool = PgPool::connect(dsn)
         .await
         .map_err(|err| Box::new(TestcontainersError::Pool(err)))?;
-    Ok(test_pool)
+    Ok(pool)
 }
 
 #[cfg(test)]
 mod tests {
+    use super::*;
+
     #[tokio::test]
     async fn get_test_pool_ok() {
-        let test_pool = super::get_test_pool().await;
-        assert!(test_pool.is_ok());
+        let pool = Testcontainers::get_test_pool().await;
+        assert!(pool.is_ok());
     }
 }
