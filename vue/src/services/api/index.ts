@@ -24,7 +24,7 @@ export default class ApiService {
   ): Promise<FeatureCollection> => {
     const { env } = Container.get(EnvService),
       query = <HttpRequest>{ params: { columns, table, role } },
-      endpoint = `${this.#endpointPathPrefix}${env.getGeojsonEndpoint}`
+      endpoint = `${this.#endpointPathPrefix}${env.getGeojsonFeatureCollectionEndpoint}`
     return <FeatureCollection>await this.#httpService.get(endpoint, query, token)
   }
 }

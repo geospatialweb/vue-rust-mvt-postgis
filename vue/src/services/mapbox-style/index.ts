@@ -7,9 +7,10 @@ import type { IMapboxStyle, IMapboxStyleState } from '@/interfaces'
 
 @Service()
 export default class MapboxStyleService {
-  #activeMapboxStyle = ''
+  #activeMapboxStyle: string
 
   constructor() {
+    this.#activeMapboxStyle = ''
     this.setActiveMapboxStyle()
   }
 

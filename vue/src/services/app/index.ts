@@ -2,14 +2,20 @@ import { Container, Service } from 'typedi'
 
 import { mediaQueryCollection } from '@/configuration'
 import { State } from '@/constants'
-import { DeckglService, MapboxService, StoreService, TrailService } from '@/services'
+import { DeckglService, LogService, MapboxService, StoreService, TrailService } from '@/services'
 
 import type { IAppState } from '@/interfaces'
 import type { MediaQuery, MediaQueryCollection } from '@/types'
 
 @Service()
 export default class AppService {
-  #mediaQueryCollection = <MediaQueryCollection>mediaQueryCollection
+  #mediaQueryCollection: MediaQueryCollection
+  #state: IAppState
+
+  constructor() {
+    this.#mediaQueryCollection = mediaQueryCollection
+    this.#state = { ...this.appState }
+  }
 
   get appState(): IAppState {
     const { getState } = Container.get(StoreService)
@@ -22,23 +28,24 @@ export default class AppService {
   }
 
   setAppState = (): void => {
-    const state = <IAppState>{ ...this.appState }
-    state.initialZoom = this.#getInitialZoom()
-    state.isMobile = this.#isMobile()
-    this.#appState = state
+    this.#state.initialZoom = this.#getInitialZoom()
+    this.#state.isMobile = this.#isMobile()
+    this.#appState = this.#state
   }
 
   setInitialZoom = (): void => {
     const { initialZoom } = this.appState
-    if (initialZoom && Reflect.ownKeys(initialZoom)?.length === 3) {
-      const { deckgl, mapbox, trail } = initialZoom,
-        { setInitialDeckZoomState } = Container.get(DeckglService),
-        { setInitialMapZoomState } = Container.get(MapboxService),
-        { setInitialZoom } = Container.get(TrailService)
-      setInitialDeckZoomState(deckgl)
-      setInitialMapZoomState(mapbox)
-      setInitialZoom(trail)
+    if (!initialZoom) {
+      const { logErrorMessage } = Container.get(LogService)
+      return logErrorMessage('initial zoom setting is missing')
     }
+    const { deckgl, mapbox, trail } = initialZoom,
+      { setInitialDeckglZoomState } = Container.get(DeckglService),
+      { setInitialMapboxZoomState } = Container.get(MapboxService),
+      { setInitialTrailZoomState } = Container.get(TrailService)
+    setInitialDeckglZoomState(deckgl)
+    setInitialMapboxZoomState(mapbox)
+    setInitialTrailZoomState(trail)
   }
 
   #getInitialZoom(): MediaQuery {

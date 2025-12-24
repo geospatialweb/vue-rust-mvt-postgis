@@ -6,9 +6,10 @@ import type { EnvHashmap } from '@/types'
 
 @Service()
 export default class EnvService {
-  #envHashmap = {}
+  #envHashmap: EnvHashmap
 
   constructor() {
+    this.#envHashmap = {}
     this.#createEnvHashmap()
   }
 
@@ -18,25 +19,25 @@ export default class EnvService {
 
   #createEnvHashmap(): void {
     this.#envHashmap = {
-      [Env.AdminPathPrefix]: this.#importEnv(Env.AdminPathPrefix),
-      [Env.ApiBaseUrlDev]: this.#importEnv(Env.ApiBaseUrlDev),
-      [Env.ApiBaseUrlProd]: this.#importEnv(Env.ApiBaseUrlProd),
-      [Env.ApiPathPrefix]: this.#importEnv(Env.ApiPathPrefix),
-      [Env.CredentialsPathPrefix]: this.#importEnv(Env.CredentialsPathPrefix),
-      [Env.DeleteUserEndpoint]: this.#importEnv(Env.DeleteUserEndpoint),
-      [Env.GetGeojsonEndpoint]: this.#importEnv(Env.GetGeojsonEndpoint),
-      [Env.GetJwtEndpoint]: this.#importEnv(Env.GetJwtEndpoint),
-      [Env.GetUserEndpoint]: this.#importEnv(Env.GetUserEndpoint),
-      [Env.HexagonLayerDataUrl]: this.#importEnv(Env.HexagonLayerDataUrl),
-      [Env.LoginEndpoint]: this.#importEnv(Env.LoginEndpoint),
-      [Env.MapboxAccessToken]: this.#importEnv(Env.MapboxAccessToken),
-      [Env.RegisterEndpoint]: this.#importEnv(Env.RegisterEndpoint),
-      [Env.UpdatePasswordEndpoint]: this.#importEnv(Env.UpdatePasswordEndpoint),
-      [Env.ValidateUserEndpoint]: this.#importEnv(Env.ValidateUserEndpoint)
+      [Env.AdminPathPrefix]: this.#importMetaEnv(Env.AdminPathPrefix),
+      [Env.ApiBaseUrlDev]: this.#importMetaEnv(Env.ApiBaseUrlDev),
+      [Env.ApiBaseUrlProd]: this.#importMetaEnv(Env.ApiBaseUrlProd),
+      [Env.ApiPathPrefix]: this.#importMetaEnv(Env.ApiPathPrefix),
+      [Env.CredentialsPathPrefix]: this.#importMetaEnv(Env.CredentialsPathPrefix),
+      [Env.DeleteUserEndpoint]: this.#importMetaEnv(Env.DeleteUserEndpoint),
+      [Env.GetGeojsonFeatureCollectionEndpoint]: this.#importMetaEnv(Env.GetGeojsonFeatureCollectionEndpoint),
+      [Env.GetJwtEndpoint]: this.#importMetaEnv(Env.GetJwtEndpoint),
+      [Env.GetUserEndpoint]: this.#importMetaEnv(Env.GetUserEndpoint),
+      [Env.HexagonLayerDataUrl]: this.#importMetaEnv(Env.HexagonLayerDataUrl),
+      [Env.MapboxAccessToken]: this.#importMetaEnv(Env.MapboxAccessToken),
+      [Env.RegisterUserEndpoint]: this.#importMetaEnv(Env.RegisterUserEndpoint),
+      [Env.UpdatePasswordEndpoint]: this.#importMetaEnv(Env.UpdatePasswordEndpoint),
+      [Env.VerifyPasswordEndpoint]: this.#importMetaEnv(Env.VerifyPasswordEndpoint),
+      [Env.VerifyUsernameEndpoint]: this.#importMetaEnv(Env.VerifyUsernameEndpoint)
     }
   }
 
-  #importEnv(str: string): string {
+  #importMetaEnv(str: string): string {
     return import.meta.env[import.meta.env.VITE_.concat('', this.#convertCamelCaseToUpperSnakeCase(str))]
   }
 

@@ -10,8 +10,8 @@ const { credentials } = testData as { credentials: ICredentialsState },
 
 describe('AdminService test suite 1', (): void => {
   beforeEach(async (): Promise<void> => {
-    const { register } = Container.get(CredentialsService)
-    await register(credentials)
+    const { registerUser } = Container.get(CredentialsService)
+    await registerUser(credentials)
   })
 
   afterEach(async (): Promise<void> => {
@@ -37,8 +37,8 @@ describe('AdminService test suite 1', (): void => {
 
 describe('AdminService test suite 2', (): void => {
   beforeEach(async (): Promise<void> => {
-    const { register } = Container.get(CredentialsService)
-    await register(credentials)
+    const { registerUser } = Container.get(CredentialsService)
+    await registerUser(credentials)
   })
 
   test('deleteUser method should be called with a return', async (): Promise<void> => {

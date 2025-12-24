@@ -15,9 +15,16 @@ import type { HexagonLayerData } from '@/types'
 
 @Service()
 export default class HexagonLayerService {
-  #hexagonLayerData = <HexagonLayerData>[]
-  #hexagonLayerInitialState = <IHexagonLayerState>hexagonLayer.state
-  #hexagonLayerProps = <IHexagonLayerProp>hexagonLayer.props
+  #hexagonLayerData: HexagonLayerData
+  #hexagonLayerInitialState: IHexagonLayerState
+  #hexagonLayerProps: IHexagonLayerProp
+
+  constructor() {
+    const { props, state } = hexagonLayer
+    this.#hexagonLayerData = []
+    this.#hexagonLayerInitialState = { ...state }
+    this.#hexagonLayerProps = { ...props }
+  }
 
   get hexagonLayerState(): IHexagonLayerState {
     const { getState } = Container.get(StoreService)
@@ -29,7 +36,6 @@ export default class HexagonLayerService {
     setState(State.HexagonLayer, state)
   }
 
-  /* eslint-disable */
   renderHexagonLayer = async (): Promise<void> => {
     await this.#setHexagonLayerData()
     const { deck } = Container.get(DeckglService),
@@ -41,7 +47,6 @@ export default class HexagonLayerService {
       })
     deck.setProps({ layers: [hexagonLayer] })
   }
-  /* eslint-enable */
 
   setHexagonLayerState = ({ id, value }: IHexagonLayerControllerSliderInput): void => {
     const state = <IHexagonLayerState>{ ...this.hexagonLayerState }

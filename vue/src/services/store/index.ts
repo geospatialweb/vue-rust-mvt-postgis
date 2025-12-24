@@ -14,7 +14,7 @@ import {
   markerVisibility,
   modal
 } from '@/configuration'
-import { State, Store } from '@/constants'
+import { State } from '@/constants'
 
 import type {
   IAppState,
@@ -35,23 +35,34 @@ import type { StoreState, UseStoreDefinition } from '@/types'
 
 @Service()
 export default class StoreService {
-  #app = <IAppState>{ ...app }
-  #auth = <IAuthState>{ ...auth }
-  #credentials = <ICredentialsState>{ ...credentials }
-  #deckglSettings = <IDeckglSettingsState>{ ...deckgl.settings }
-  #hexagonLayer = <IHexagonLayerState>{ ...hexagonLayer.state }
-  #hexagonLayerControllerSliderLabels = <IHexagonLayerControllerSliderLabelsState>{
-    ...hexagonLayerControllerSliderLabels
-  }
-  #layerController = <ILayerControllerState[]>[...layerControllerLayers]
-  #layerVisibility = <ILayerVisibilityState>{ ...layerVisibility }
-  #mapboxSettings = <IMapboxSettingsState>{ ...mapbox.settings }
-  #mapboxStyles = <IMapboxStyleState>{ ...mapbox.styles }
-  #markerVisibility = <IMarkerVisibilityState>{ ...markerVisibility }
-  #modal = <IModalState>{ ...modal }
-  #useStore: UseStoreDefinition = defineStore(Store.State, {})
+  #app: IAppState
+  #auth: IAuthState
+  #credentials: ICredentialsState
+  #deckglSettings: IDeckglSettingsState
+  #hexagonLayer: IHexagonLayerState
+  #hexagonLayerControllerSliderLabels: IHexagonLayerControllerSliderLabelsState
+  #layerController: ILayerControllerState[]
+  #layerVisibility: ILayerVisibilityState
+  #mapboxSettings: IMapboxSettingsState
+  #mapboxStyles: IMapboxStyleState
+  #markerVisibility: IMarkerVisibilityState
+  #modal: IModalState
+  #useStore: UseStoreDefinition
 
   constructor() {
+    this.#app = { ...app }
+    this.#auth = { ...auth }
+    this.#credentials = { ...credentials }
+    this.#deckglSettings = { ...deckgl.settings }
+    this.#hexagonLayer = { ...hexagonLayer.state }
+    this.#hexagonLayerControllerSliderLabels = { ...hexagonLayerControllerSliderLabels }
+    this.#layerController = [...layerControllerLayers]
+    this.#layerVisibility = { ...layerVisibility }
+    this.#mapboxSettings = { ...mapbox.settings }
+    this.#mapboxStyles = { ...mapbox.styles }
+    this.#markerVisibility = { ...markerVisibility }
+    this.#modal = { ...modal }
+    this.#useStore = defineStore('state', {})
     this.#defineUseStore()
   }
 
@@ -64,7 +75,7 @@ export default class StoreService {
   }
 
   #defineUseStore(): void {
-    this.#useStore = defineStore(Store.State, {
+    this.#useStore = defineStore('state', {
       state: (): IStoreState => ({
         [State.App]: this.#app,
         [State.Auth]: this.#auth,

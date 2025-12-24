@@ -8,11 +8,11 @@ import type { ICredentialsState, IUser } from '@/interfaces'
 @Service()
 export default class RegistrationService {
   register = async (credentials: ICredentialsState): Promise<void> => {
-    let user = await this.#validateUser(credentials)
+    let user = await this.#verifyUsername(credentials)
     if (user) {
       return this.#setCredentialsState({ ...credentials, isCorrect: true, isValid: false })
     }
-    user = await this.#register(credentials)
+    user = await this.#registerUser(credentials)
     if (!user) {
       return this.#setCredentialsState({ ...credentials, isCorrect: false, isValid: true })
     }
@@ -20,14 +20,14 @@ export default class RegistrationService {
     await this.#setRoute(Route.Login)
   }
 
-  async #validateUser(credentials: ICredentialsState): Promise<IUser> {
-    const { validateUser } = Container.get(CredentialsService)
-    return validateUser(credentials)
+  async #verifyUsername(credentials: ICredentialsState): Promise<IUser> {
+    const { verifyUsername } = Container.get(CredentialsService)
+    return verifyUsername(credentials)
   }
 
-  async #register(credentials: ICredentialsState): Promise<IUser> {
-    const { register } = Container.get(CredentialsService)
-    return register(credentials)
+  async #registerUser(credentials: ICredentialsState): Promise<IUser> {
+    const { registerUser } = Container.get(CredentialsService)
+    return registerUser(credentials)
   }
 
   async #setRoute(route: string): Promise<void> {

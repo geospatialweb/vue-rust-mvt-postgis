@@ -42,10 +42,10 @@ describe('MapboxService test suite', (): void => {
     expect(spy).toBeCalled()
   })
 
-  test('setInitialMapZoomState method should be called', (): void => {
+  test('setInitialMapboxZoomState method should be called', (): void => {
     const { initialZoom } = testData,
-      spy = vi.spyOn(mapboxService, 'setInitialMapZoomState').mockImplementation(mockMapImplementation)
-    mapboxService.setInitialMapZoomState(initialZoom)
+      spy = vi.spyOn(mapboxService, 'setInitialMapboxZoomState').mockImplementation(mockMapImplementation)
+    mapboxService.setInitialMapboxZoomState(initialZoom)
     expect(spy).toBeCalled()
     expect(spy).toBeCalledWith(initialZoom)
   })

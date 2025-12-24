@@ -19,15 +19,15 @@ export const Env = {
   ApiPathPrefix: 'apiPathPrefix',
   CredentialsPathPrefix: 'credentialsPathPrefix',
   DeleteUserEndpoint: 'deleteUserEndpoint',
-  GetGeojsonEndpoint: 'getGeojsonEndpoint',
+  GetGeojsonFeatureCollectionEndpoint: 'getGeojsonFeatureCollectionEndpoint',
   GetJwtEndpoint: 'getJwtEndpoint',
   GetUserEndpoint: 'getUserEndpoint',
   HexagonLayerDataUrl: 'hexagonLayerDataUrl',
-  LoginEndpoint: 'loginEndpoint',
   MapboxAccessToken: 'mapboxAccessToken',
-  RegisterEndpoint: 'registerEndpoint',
+  RegisterUserEndpoint: 'registerUserEndpoint',
   UpdatePasswordEndpoint: 'updatePasswordEndpoint',
-  ValidateUserEndpoint: 'validateUserEndpoint'
+  VerifyPasswordEndpoint: 'verifyPasswordEndpoint',
+  VerifyUsernameEndpoint: 'verifyUsernameEndpoint'
 } as const
 
 export const Event = {
@@ -98,12 +98,7 @@ export const State = {
   Modal: 'modal'
 } as const
 
-export const Store = {
-  State: 'state'
-} as const
-
 export const Visibility = {
   None: 'none',
-  Visibility: 'visibility',
   Visible: 'visible'
 } as const

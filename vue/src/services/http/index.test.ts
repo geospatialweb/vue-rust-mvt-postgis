@@ -12,8 +12,8 @@ const { credentials, credentials: { username, password, role } } = testData as {
 
 describe('HttpService test suite 1', (): void => {
   beforeEach(async (): Promise<void> => {
-    const { register } = Container.get(CredentialsService)
-    await register(credentials)
+    const { registerUser } = Container.get(CredentialsService)
+    await registerUser(credentials)
   })
 
   afterEach(async (): Promise<void> => {
@@ -24,7 +24,7 @@ describe('HttpService test suite 1', (): void => {
   test('get method should be called with a return', async (): Promise<void> => {
     const { env } = Container.get(EnvService),
       query = <HttpRequest>{ params: { username, role } },
-      endpoint = `${env.adminPathPrefix}${env.GetUserEndpoint}`,
+      endpoint = `${env.adminPathPrefix}${env.getUserEndpoint}`,
       spy = vi.spyOn(httpService, 'get')
     await httpService.get(endpoint, query, window.token)
     expect(spy).toBeCalled()
@@ -35,7 +35,7 @@ describe('HttpService test suite 1', (): void => {
   test('patch method should be called with a return', async (): Promise<void> => {
     const { env } = Container.get(EnvService),
       body = <HttpRequest>{ username, password, role },
-      endpoint = `${env.adminPathPrefix}${env.UpdatePasswordEndpoint}`,
+      endpoint = `${env.adminPathPrefix}${env.updatePasswordEndpoint}`,
       spy = vi.spyOn(httpService, 'patch')
     await httpService.patch(endpoint, body, window.token)
     expect(spy).toBeCalled()
@@ -48,7 +48,7 @@ describe('HttpService test suite 2', (): void => {
   test('post method should be called with a return', async (): Promise<void> => {
     const { env } = Container.get(EnvService),
       body = <HttpRequest>{ username, password, role },
-      endpoint = `${env.credentialsPathPrefix}${env.RegisterEndpoint}`,
+      endpoint = `${env.credentialsPathPrefix}${env.registerUserEndpoint}`,
       spy = vi.spyOn(httpService, 'post')
     await httpService.post(endpoint, body)
     expect(spy).toBeCalled()
@@ -59,7 +59,7 @@ describe('HttpService test suite 2', (): void => {
   test('delete method should be called with a return', async (): Promise<void> => {
     const { env } = Container.get(EnvService),
       query = <HttpRequest>{ params: { username, role } },
-      endpoint = `${env.adminPathPrefix}${env.DeleteUserEndpoint}`,
+      endpoint = `${env.adminPathPrefix}${env.deleteUserEndpoint}`,
       spy = vi.spyOn(httpService, 'delete')
     await httpService.delete(endpoint, query, window.token)
     expect(spy).toBeCalled()

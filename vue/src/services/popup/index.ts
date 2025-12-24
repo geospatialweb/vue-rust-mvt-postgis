@@ -1,7 +1,7 @@
 import { Popup } from 'mapbox-gl'
 import { Container, Service } from 'typedi'
 
-import { MapboxService } from '@/services'
+import { LogService, MapboxService } from '@/services'
 
 import type { Feature, GeoJsonProperties, Point } from 'geojson'
 import type { LngLat, LngLatLike } from 'mapbox-gl'
@@ -9,24 +9,24 @@ import type { IGeoJsonProperty } from '@/interfaces'
 
 @Service()
 export default class PopupService {
-  #popup = new Popup({ closeButton: false })
+  #popup: Popup
+
+  constructor() {
+    this.#popup = new Popup({ closeButton: false })
+  }
 
   addLayerPopup = (lngLat: LngLatLike, properties: GeoJsonProperties): void => {
-    if (properties && Reflect.ownKeys(properties)?.length) {
-      this.#setLayerPopupLngLat(lngLat)
-      this.#setPopupHTML(<IGeoJsonProperty>properties)
-      this.#setPopupOffset(4)
-      this.#addPopupToMap()
-    }
+    this.#setLayerPopupLngLat(lngLat)
+    this.#setPopupHTML(<IGeoJsonProperty>properties)
+    this.#setPopupOffset(4)
+    this.#addPopupToMap()
   }
 
   addMarkerPopup = ({ geometry, properties }: Feature): void => {
-    if (properties && Reflect.ownKeys(properties)?.length) {
-      this.#setMarkerPopupLngLat(<Feature>{ geometry, properties })
-      this.#setPopupHTML(<IGeoJsonProperty>properties)
-      this.#setPopupOffset(14)
-      this.#addPopupToMap()
-    }
+    this.#setMarkerPopupLngLat(<Feature>{ geometry, properties })
+    this.#setPopupHTML(<IGeoJsonProperty>properties)
+    this.#setPopupOffset(14)
+    this.#addPopupToMap()
   }
 
   removePopup = (): void => {
@@ -51,12 +51,14 @@ export default class PopupService {
   }
 
   #setPopupHTML({ description, name }: IGeoJsonProperty): void {
-    if (description && name) {
-      this.#popup.setHTML(
-        `<div class="bold">${name}</div>
-         <div>${description}</div>`
-      )
+    if (!description || !name) {
+      const { logErrorMessage } = Container.get(LogService)
+      return logErrorMessage('description or name property is missing')
     }
+    this.#popup.setHTML(
+      `<div class="bold">${name}</div>
+       <div>${description}</div>`
+    )
   }
 
   #setPopupOffset(offset: number): void {

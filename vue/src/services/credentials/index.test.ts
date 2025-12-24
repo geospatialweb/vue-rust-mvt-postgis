@@ -33,8 +33,8 @@ describe('CredentialsService test suite 1', (): void => {
 
 describe('CredentialsService test suite 2', (): void => {
   beforeEach(async (): Promise<void> => {
-    const { register } = credentialsService
-    await register(credentials)
+    const { registerUser } = credentialsService
+    await registerUser(credentials)
   })
 
   afterEach(async (): Promise<void> => {
@@ -42,17 +42,17 @@ describe('CredentialsService test suite 2', (): void => {
     await deleteUser(credentials, window.token)
   })
 
-  test('login method should be called with a return', async (): Promise<void> => {
-    const spy = vi.spyOn(credentialsService, 'login')
-    await credentialsService.login(credentials)
+  test('verifyPassword method should be called with a return', async (): Promise<void> => {
+    const spy = vi.spyOn(credentialsService, 'verifyPassword')
+    await credentialsService.verifyPassword(credentials)
     expect(spy).toBeCalled()
     expect(spy).toBeCalledWith(credentials)
     expect(spy).toHaveReturned()
   })
 
-  test('validateUser method should be called with a return', async (): Promise<void> => {
-    const spy = vi.spyOn(credentialsService, 'validateUser')
-    await credentialsService.validateUser(credentials)
+  test('verifyUsername method should be called with a return', async (): Promise<void> => {
+    const spy = vi.spyOn(credentialsService, 'verifyUsername')
+    await credentialsService.verifyUsername(credentials)
     expect(spy).toBeCalled()
     expect(spy).toBeCalledWith(credentials)
   })
@@ -64,9 +64,9 @@ describe('CredentialsService test suite 3', (): void => {
     await deleteUser(credentials, window.token)
   })
 
-  test('register method should be called with a return', async (): Promise<void> => {
-    const spy = vi.spyOn(credentialsService, 'register')
-    await credentialsService.register(credentials)
+  test('registerUserEndpoint method should be called with a return', async (): Promise<void> => {
+    const spy = vi.spyOn(credentialsService, 'registerUser')
+    await credentialsService.registerUser(credentials)
     expect(spy).toBeCalled()
     expect(spy).toBeCalledWith(credentials)
     expect(spy).toHaveReturned()

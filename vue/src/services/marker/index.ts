@@ -12,10 +12,17 @@ import type { MarkersHashmap, MarkersReverseHashmap } from '@/types'
 
 @Service()
 export default class MarkerService {
-  #geoJsonParams = <IGeoJsonParam[]>geoJsonParams
-  #markers = <Marker[][]>[]
-  #markersHashmap: MarkersHashmap = new Map()
-  #markersReverseHashmap: MarkersReverseHashmap = new Map()
+  #geoJsonParams: IGeoJsonParam[]
+  #markers: Marker[][]
+  #markersHashmap: MarkersHashmap
+  #markersReverseHashmap: MarkersReverseHashmap
+
+  constructor() {
+    this.#geoJsonParams = geoJsonParams
+    this.#markers = []
+    this.#markersHashmap = new Map()
+    this.#markersReverseHashmap = new Map()
+  }
 
   get markers(): Marker[][] {
     return this.#markers
@@ -53,11 +60,16 @@ export default class MarkerService {
   }
 
   #createMarkers(id: string, features: Feature<Geometry, GeoJsonProperties>[]): Marker[] {
-    const marker = (feature: Feature): Marker => {
+    const marker = (feature: Feature): Marker | undefined => {
+      const { properties } = feature
+      if (!properties || !Reflect.ownKeys(properties)?.length) {
+        const { logErrorMessage } = Container.get(LogService)
+        return <undefined>logErrorMessage('no marker properties found')
+      }
       const el = this.#createMarkerElement(id, feature)
       return this.#createMarker(el, feature)
     }
-    return features.map(marker)
+    return <Marker[]>features.map(marker)
   }
 
   #createMarkerElement(id: string, feature: Feature): HTMLDivElement {
@@ -72,10 +84,8 @@ export default class MarkerService {
   }
 
   #createMarker(el: HTMLDivElement, { geometry, properties }: Feature): Marker {
-    if (properties && Reflect.ownKeys(properties)?.length) {
-      const { lng, lat } = <LngLat>properties
-      if (lng && lat) return new Marker(el).setLngLat([lng, lat])
-    }
+    const { lng, lat } = <LngLat>properties
+    if (lng && lat) return new Marker(el).setLngLat([lng, lat])
     return new Marker(el).setLngLat(<LngLatLike>(<Point>geometry).coordinates)
   }
 

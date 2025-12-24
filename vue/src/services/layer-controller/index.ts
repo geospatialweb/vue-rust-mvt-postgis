@@ -1,16 +1,24 @@
 import { Container, Service } from 'typedi'
 
 import { Layer, State } from '@/constants'
-import { LayerVisibilityService, MapboxService, MarkerVisibilityService, RouterService, StoreService } from '@/services'
+import {
+  LayerVisibilityService,
+  MapboxService,
+  LogService,
+  MarkerVisibilityService,
+  RouterService,
+  StoreService
+} from '@/services'
 
 import type { ILayerControllerState } from '@/interfaces'
 import type { LayerControllerHashmap } from '@/types'
 
 @Service()
 export default class LayerControllerService {
-  #layerControllerHashmap = <LayerControllerHashmap>{}
+  #layerControllerHashmap: LayerControllerHashmap
 
   constructor() {
+    this.#layerControllerHashmap = {}
     this.#createLayerControllerHashmap()
   }
 
@@ -77,7 +85,11 @@ export default class LayerControllerService {
     const state = <ILayerControllerState[]>[...this.layerControllerState],
       layer = (layer: ILayerControllerState): boolean => layer.id === id,
       idx = state.findIndex(layer)
-    if (idx >= 0) state[idx].isActive = !state[idx].isActive
+    if (idx < 0 && state[idx].isActive) {
+      const { logErrorMessage } = Container.get(LogService)
+      return logErrorMessage('did not `findindex` in `layerControllerState`')
+    }
+    state[idx].isActive = !state[idx].isActive
     this.#layerControllerState = state
   }
 

@@ -9,8 +9,8 @@ describe('AuthenticationService test suite', (): void => {
   const { credentials } = testData as { credentials: ICredentialsState }
 
   beforeEach(async (): Promise<void> => {
-    const { register } = Container.get(CredentialsService)
-    await register(credentials)
+    const { registerUser } = Container.get(CredentialsService)
+    await registerUser(credentials)
   })
 
   afterEach(async (): Promise<void> => {

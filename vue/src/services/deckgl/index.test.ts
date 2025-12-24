@@ -32,10 +32,10 @@ describe('DeckglService test suite', (): void => {
     expect(spy).toBeCalled()
   })
 
-  test('setInitialDeckZoomState method should be called', (): void => {
+  test('setInitialDeckglZoomState method should be called', (): void => {
     const { initialZoom } = testData,
-      spy = vi.spyOn(deckglService, 'setInitialDeckZoomState').mockImplementation(mockDeckImplementation)
-    deckglService.setInitialDeckZoomState(initialZoom)
+      spy = vi.spyOn(deckglService, 'setInitialDeckglZoomState').mockImplementation(mockDeckImplementation)
+    deckglService.setInitialDeckglZoomState(initialZoom)
     expect(spy).toBeCalled()
     expect(spy).toBeCalledWith(initialZoom)
   })

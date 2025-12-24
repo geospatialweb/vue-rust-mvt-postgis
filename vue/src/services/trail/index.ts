@@ -19,11 +19,10 @@ export default class TrailService {
     trail && this.#mapFlyTo(trail)
   }
 
-  setInitialZoom = (zoom: number): void => {
+  setInitialTrailZoomState = (zoom: number): void => {
     const trails = [...this.#trails]
-    for (const trail of trails) {
-      trail.zoom = zoom
-    }
+    /* prettier-ignore */
+    for (const trail of trails) { trail.zoom = zoom }
     this.#trails = trails
   }
 

@@ -1,5 +1,4 @@
-/* eslint-disable */
-import { Deck } from '@deck.gl/core'
+import { Deck, Viewport } from '@deck.gl/core'
 import { Map } from 'mapbox-gl'
 import { Container, Service } from 'typedi'
 
@@ -12,13 +11,16 @@ import type { IDeckglOption, IDeckglSettingsState } from '@/interfaces'
 
 @Service()
 export default class DeckglService {
-  #deckglOptions = <IDeckglOption>deckgl.options
+  #deck: typeof Deck
+  #deckglOptions: IDeckglOption
 
   /* prettier-ignore */
-  constructor(private _deck: any, private _map: Map) {}
+  constructor(private _deck: typeof Deck, private _map: Map) {
+    this.#deckglOptions = deckgl.options
+  }
 
-  get deck(): any {
-    return this._deck
+  get deck(): typeof Deck {
+    return this.#deck
   }
 
   get map(): Map {
@@ -45,27 +47,23 @@ export default class DeckglService {
     this._map && this._map.remove()
   }
 
-  setInitialDeckZoomState = (zoom: number): void => {
+  setInitialDeckglZoomState = (zoom: number): void => {
     const state = <IDeckglSettingsState>{ ...this.#deckglSettingsState, zoom }
     this.#setDeckglSettingsState(state)
-  }
-
-  #mapJumpTo(): void {
-    this._map.jumpTo(this.#deckglSettingsState)
   }
 
   #loadDeck(): void {
     const { id, canvas, controller } = this.#deckglOptions,
       initialViewState = this.#deckglSettingsState
-    this._deck = new Deck({
+    this.#deck = new Deck({
       id,
       canvas,
       controller,
       initialViewState,
-      // @ts-ignore
-      onViewStateChange: ({ viewState }): void => {
-        const { bearing, latitude, longitude, maxPitch, maxZoom, minZoom, pitch, zoom }: IDeckglSettingsState =
-            viewState,
+      onViewStateChange: ({ viewState }: typeof Viewport): void => {
+        /* prettier-ignore */
+        const
+          { bearing, latitude, longitude, maxPitch, maxZoom, minZoom, pitch, zoom }: IDeckglSettingsState = viewState,
           center = <LngLatLike>[longitude, latitude],
           settings = <IDeckglSettingsState>{
             bearing,
@@ -88,6 +86,10 @@ export default class DeckglService {
         return null
       }
     })
+  }
+
+  #mapJumpTo(): void {
+    this._map.jumpTo(this.#deckglSettingsState)
   }
 
   #setDeckglSettingsState(state: IDeckglSettingsState): void {

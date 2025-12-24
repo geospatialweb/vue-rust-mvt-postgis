@@ -9,6 +9,7 @@ import {
   AuthorizationService,
   LayerControllerService,
   LayerVisibilityService,
+  LogService,
   MapboxStyleService,
   MarkerVisibilityService,
   ModalService,
@@ -21,21 +22,28 @@ import type { LayerSpecification, MapMouseEvent, SkyLayerSpecification } from 'm
 import type {
   ILayerControllerState,
   ILayerVisibilityState,
+  IMapboxNavigationControl,
   IMapboxOption,
   IMapboxSettingsState,
-  INavigationControl,
   ITrail
 } from '@/interfaces'
 import type { NavigationControlPosition } from '@/types'
 
 @Service()
 export default class MapboxService {
-  #mapboxDraw = new MapboxDraw(mapboxDraw.options)
-  #mapboxOptions = <IMapboxOption>mapbox.options
-  #navigationControl = <INavigationControl>mapbox.navigationControl
-  #skyLayer = <SkyLayerSpecification>mapbox.skyLayer
+  #mapboxDrawControl: MapboxDraw
+  #mapboxMavigationControl: IMapboxNavigationControl
+  #mapboxOptions: IMapboxOption
+  #skyLayer: SkyLayerSpecification
 
-  constructor(private _map: Map) {}
+  constructor(private _map: Map) {
+    const { options: mapboxDrawOptions } = mapboxDraw,
+      { navigationControl, options, skyLayer } = mapbox
+    this.#mapboxDrawControl = new MapboxDraw(mapboxDrawOptions)
+    this.#mapboxMavigationControl = navigationControl
+    this.#mapboxOptions = options
+    this.#skyLayer = <SkyLayerSpecification>skyLayer
+  }
 
   get map(): Map {
     return this._map
@@ -69,7 +77,7 @@ export default class MapboxService {
     this.#resetMapLayers()
   }
 
-  setInitialMapZoomState = (zoom: number): void => {
+  setInitialMapboxZoomState = (zoom: number): void => {
     const state = <IMapboxSettingsState>{ ...this.#mapboxSettingsState, zoom }
     this.#mapboxSettingsState = state
   }
@@ -81,19 +89,18 @@ export default class MapboxService {
     if (layerVisibilityState[id as keyof ILayerVisibilityState].isActive) {
       this.#setMapLayoutProperty(id, Visibility.Visible)
       if (id === `${Layer.Biosphere}` && !isMobile) this.#addLayerVisibilityEventListeners(id)
-    }
-    if (!layerVisibilityState[id as keyof ILayerVisibilityState].isActive) {
+    } else {
       this.#setMapLayoutProperty(id, Visibility.None)
       if (id === `${Layer.Biosphere}` && !isMobile) this.#removeLayerVisibilityEventListeners(id)
     }
   }
 
   async #loadMap(): Promise<void> {
-    const { position, visualizePitch } = this.#navigationControl,
+    const { position, visualizePitch } = this.#mapboxMavigationControl,
       { mapboxAccessToken, setMapboxAccessToken } = Container.get(AuthorizationService)
     if (!mapboxAccessToken) await setMapboxAccessToken()
     this._map = new Map({ ...this.#mapboxOptions, ...this.#mapboxSettingsState })
-      .addControl(this.#mapboxDraw)
+      .addControl(this.#mapboxDrawControl)
       .addControl(new NavigationControl({ visualizePitch }), <NavigationControlPosition>position)
       .on(Event.DrawModeChange, (): void => this.#drawModeChange())
       .on(Event.Idle, (): void => this.#setMapboxSettingsState())
@@ -109,10 +116,12 @@ export default class MapboxService {
       { layerControllerState } = layerControllerService,
       layer = (layer: ILayerControllerState): boolean => layer.id === id,
       idx = layerControllerState.findIndex(layer)
-    if (idx >= 0 && layerControllerState[idx].isActive) {
-      const { displayLayer } = layerControllerService
-      displayLayer(id)
+    if (idx < 0 && layerControllerState[idx].isActive) {
+      const { logErrorMessage } = Container.get(LogService)
+      return logErrorMessage('did not `findindex` in `layerControllerState`')
     }
+    const { displayLayer } = layerControllerService
+    displayLayer(id)
   }
 
   #setMapboxSettingsState(): void {
@@ -158,12 +167,12 @@ export default class MapboxService {
     }
   }
 
-  #getLayer(id: string): LayerSpecification | undefined {
-    return this._map.getLayer(id)
-  }
-
   #addLayer(layer: LayerSpecification): void {
     this._map.addLayer(layer)
+  }
+
+  #getLayer(id: string): LayerSpecification | undefined {
+    return this._map.getLayer(id)
   }
 
   #setHiddenMarkersVisibility(): void {
@@ -180,27 +189,31 @@ export default class MapboxService {
     this._map.setStyle(activeMapboxStyle)
   }
 
-  #setMapLayoutProperty(id: string, visibility: Visibility.Visible | Visibility.None): void {
-    this._map.setLayoutProperty(id, Visibility.Visibility, visibility)
+  #setMapLayoutProperty(id: string, visibility: 'visible' | 'none'): void {
+    this._map.setLayoutProperty(id, 'visibility', visibility)
   }
 
   #addLayerVisibilityEventListeners(id: string): void {
     this._map
-      .on(Event.Click, id, (evt: MapMouseEvent): void => this.#onMapClickHandler(evt))
+      .on(Event.Click, id, (evt: MapMouseEvent): void => this.#onLayerClickHandler(evt))
       .on(Event.Mouseenter, id, (): void => this.#onMapMouseEnterHandler())
       .on(Event.Mouseleave, id, (): void => this.#onMapMouseLeaveHandler())
   }
 
   #removeLayerVisibilityEventListeners(id: string): void {
     this._map
-      .off(Event.Click, id, (evt: MapMouseEvent): void => this.#onMapClickHandler(evt))
+      .off(Event.Click, id, (evt: MapMouseEvent): void => this.#onLayerClickHandler(evt))
       .off(Event.Mouseenter, id, (): void => this.#onMapMouseEnterHandler())
       .off(Event.Mouseleave, id, (): void => this.#onMapMouseLeaveHandler())
   }
 
-  #onMapClickHandler({ lngLat, point }: MapMouseEvent): void {
-    const { properties } = this._map.queryRenderedFeatures(point)[0],
-      { addLayerPopup } = Container.get(PopupService)
+  #onLayerClickHandler({ lngLat, point }: MapMouseEvent): void {
+    const { properties } = this._map.queryRenderedFeatures(point)[0]
+    if (!properties || !Reflect.ownKeys(properties)?.length) {
+      const { logErrorMessage } = Container.get(LogService)
+      return logErrorMessage('no layer properties found')
+    }
+    const { addLayerPopup } = Container.get(PopupService)
     addLayerPopup(lngLat, properties)
   }
 

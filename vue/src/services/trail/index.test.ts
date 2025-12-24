@@ -14,10 +14,10 @@ describe('TrailService test suite', (): void => {
     expect(spy).toBeCalledWith(name)
   })
 
-  test('setInitialZoom method should be called', (): void => {
+  test('setInitialTrailZoomState method should be called', (): void => {
     const { initialZoomFactor: factor } = testData,
-      spy = vi.spyOn(trailService, 'setInitialZoom')
-    trailService.setInitialZoom(factor)
+      spy = vi.spyOn(trailService, 'setInitialTrailZoomState')
+    trailService.setInitialTrailZoomState(factor)
     expect(spy).toBeCalled()
     expect(spy).toBeCalledWith(factor)
   })

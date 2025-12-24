@@ -8,12 +8,12 @@ import type { IAuthState, ICredentialsState, IUser } from '@/interfaces'
 @Service()
 export default class AuthenticationService {
   login = async (credentials: ICredentialsState): Promise<void> => {
-    const user = await this.#validateUser(credentials)
+    const user = await this.#verifyUsername(credentials)
     if (!user) {
       return this.#setCredentialsState({ ...credentials, isCorrect: true, isValid: false })
     }
-    const login = await this.#login(credentials)
-    if (!login) {
+    const isVerified = await this.#verifyPassword(credentials)
+    if (!isVerified) {
       return this.#setCredentialsState({ ...credentials, isCorrect: false, isValid: true })
     }
     this.#setCredentialsState({ ...credentials, isCorrect: true, isValid: true })
@@ -26,14 +26,14 @@ export default class AuthenticationService {
     await this.#setRoute(Route.Mapbox)
   }
 
-  async #validateUser(credentials: ICredentialsState): Promise<IUser> {
-    const { validateUser } = Container.get(CredentialsService)
-    return validateUser(credentials)
+  async #verifyUsername(credentials: ICredentialsState): Promise<IUser> {
+    const { verifyUsername } = Container.get(CredentialsService)
+    return verifyUsername(credentials)
   }
 
-  async #login(credentials: ICredentialsState): Promise<boolean> {
-    const { login } = Container.get(CredentialsService)
-    return login(credentials)
+  async #verifyPassword(credentials: ICredentialsState): Promise<boolean> {
+    const { verifyPassword } = Container.get(CredentialsService)
+    return verifyPassword(credentials)
   }
 
   async #getAuthState(credentials: ICredentialsState): Promise<IAuthState> {
@@ -52,13 +52,13 @@ export default class AuthenticationService {
     await setRoute(route)
   }
 
-  #setCredentialsState(state: ICredentialsState): void {
-    const credentialsService = Container.get(CredentialsService)
-    credentialsService.credentialsState = state
-  }
-
   #setAuthState(state: IAuthState): void {
     const authorizationService = Container.get(AuthorizationService)
     authorizationService.authState = state
+  }
+
+  #setCredentialsState(state: ICredentialsState): void {
+    const credentialsService = Container.get(CredentialsService)
+    credentialsService.credentialsState = state
   }
 }

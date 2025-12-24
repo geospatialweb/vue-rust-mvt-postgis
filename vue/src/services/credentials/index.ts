@@ -34,24 +34,24 @@ export default class CredentialsService {
     return <IAuthState>await this.#httpService.get(endpoint, query)
   }
 
-  login = async ({ username, password, role }: ICredentialsState): Promise<boolean> => {
-    const { env } = Container.get(EnvService),
-      query = <HttpRequest>{ params: { username, password, role } },
-      endpoint = `${this.#endpointPathPrefix}${env.loginEndpoint}`
-    return <boolean>await this.#httpService.get(endpoint, query)
-  }
-
-  register = async ({ username, password, role }: ICredentialsState): Promise<IUser> => {
+  registerUser = async ({ username, password, role }: ICredentialsState): Promise<IUser> => {
     const { env } = Container.get(EnvService),
       body = <HttpRequest>{ username, password, role },
-      endpoint = `${this.#endpointPathPrefix}${env.registerEndpoint}`
+      endpoint = `${this.#endpointPathPrefix}${env.registerUserEndpoint}`
     return <IUser>await this.#httpService.post(endpoint, body)
   }
 
-  validateUser = async ({ username, role }: ICredentialsState): Promise<IUser> => {
+  verifyPassword = async ({ username, password, role }: ICredentialsState): Promise<boolean> => {
+    const { env } = Container.get(EnvService),
+      query = <HttpRequest>{ params: { username, password, role } },
+      endpoint = `${this.#endpointPathPrefix}${env.verifyPasswordEndpoint}`
+    return <boolean>await this.#httpService.get(endpoint, query)
+  }
+
+  verifyUsername = async ({ username, role }: ICredentialsState): Promise<IUser> => {
     const { env } = Container.get(EnvService),
       query = <HttpRequest>{ params: { username, role } },
-      endpoint = `${this.#endpointPathPrefix}${env.validateUserEndpoint}`
+      endpoint = `${this.#endpointPathPrefix}${env.verifyUsernameEndpoint}`
     return <IUser>await this.#httpService.get(endpoint, query)
   }
 }
